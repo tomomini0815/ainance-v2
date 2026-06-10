@@ -72,7 +72,7 @@ const Contact: React.FC = () => {
                     <p className="text-xl text-slate-400 max-w-2xl mx-auto">
                         ご質問やご相談がございましたら、お気軽にお問い合わせください。
                         <br />
-                        専門スタッフが丁寧にサポートいたします。
+                        内容を確認のうえ、順次ご案内いたします。
                     </p>
                 </motion.div>
 
@@ -102,7 +102,7 @@ const Contact: React.FC = () => {
                                     <p className="text-slate-400">
                                         お問い合わせありがとうございます。
                                         <br />
-                                        24時間以内に返信いたします。
+                                        内容を確認のうえ、順次ご連絡いたします。
                                     </p>
                                 </motion.div>
                             ) : (
@@ -233,7 +233,7 @@ const Contact: React.FC = () => {
                                 </div>
                                 <div className="p-4 rounded-xl bg-[#030712]/30 border border-white/5">
                                     <h3 className="font-bold mb-2 text-white">サポートの対応時間を教えてください。</h3>
-                                    <p className="text-sm text-slate-400">平日10:00〜18:00となっております。お問い合わせフォームからは24時間受け付けております。</p>
+                                    <p className="text-sm text-slate-400">お問い合わせフォームはいつでも送信できます。内容を確認でき次第、順次ご案内いたします。</p>
                                 </div>
                                 <div className="p-4 rounded-xl bg-[#030712]/30 border border-white/5">
                                     <h3 className="font-bold mb-2 text-white">退会はいつでもできますか？</h3>

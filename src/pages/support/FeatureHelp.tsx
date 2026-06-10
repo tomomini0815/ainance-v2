@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Settings, Camera, MessageSquare, FileText, PieChart, ChevronDown, ChevronRight } from 'lucide-react';
+import { isSupportFeaturePlanned } from '../../utils/supportFeatureStatus';
 
 const FeatureHelp: React.FC = () => {
     const navigate = useNavigate();
@@ -156,20 +157,6 @@ const FeatureHelp: React.FC = () => {
                             <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mt-4">
                                 <p className="text-amber-400 text-sm">認識がうまくいかない場合は、数字をゆっくり区切って発音してください。</p>
                             </div>
-                        </div>
-                    )
-                },
-                {
-                    title: 'LINE連携の設定',
-                    content: (
-                        <div className="space-y-4">
-                            <p className="text-slate-400">LINEからレシート画像を送信するだけで自動記帳できます。</p>
-                            <ol className="list-decimal list-inside text-slate-300 space-y-3 ml-2">
-                                <li>「設定」→「外部連携」→「LINE連携」を開きます。</li>
-                                <li>表示されたQRコードをLINEで読み取ります。</li>
-                                <li>Ainance公式アカウントを友だち追加します。</li>
-                                <li>LINEトーク画面からレシート画像を送信できるようになります。</li>
-                            </ol>
                         </div>
                     )
                 },
@@ -418,6 +405,11 @@ const FeatureHelp: React.FC = () => {
                                                                     className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
                                                                 />
                                                                 <span className="text-slate-200">{item.title}</span>
+                                                                {isSupportFeaturePlanned(item.title) && (
+                                                                    <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-300">
+                                                                        今後実装予定
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                         </button>
                                                         <AnimatePresence>

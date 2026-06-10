@@ -440,7 +440,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
       {/* Tabs */}
       {/* Tabs */}
       {/* Tabs */}
-      <div className="flex bg-slate-100 dark:bg-slate-900/60 p-1 rounded-full mb-8 border border-slate-200 dark:border-slate-700/50 w-full shadow-inner backdrop-blur-md">
+      <div className="flex bg-slate-100 dark:bg-slate-900/60 p-1 rounded-full mt-4 mb-4 border border-slate-200 dark:border-slate-700/50 w-full shadow-inner backdrop-blur-md">
         <button
           type="button"
           onClick={() => setActiveTab('normal')}

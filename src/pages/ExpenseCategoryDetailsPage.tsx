@@ -4,6 +4,7 @@ import { ArrowLeft, Filter, Download } from 'lucide-react';
 import { useTransactions } from '../hooks/useTransactions';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
+import { useFiscalYear } from '../context/FiscalYearContext';
 import { Doughnut } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -18,17 +19,21 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 const ExpenseCategoryDetailsPage: React.FC = () => {
     const { currentBusinessType } = useBusinessTypeContext();
     const { user } = useAuth();
+    const { selectedYear } = useFiscalYear();
     const { transactions, loading } = useTransactions(user?.id, currentBusinessType?.business_type);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-    // Filter only valid expenses
+    // Filter only valid expenses for the selected year
     const expenseTransactions = useMemo(() => {
-        return transactions.filter(t =>
-            t.type === 'expense' &&
-            t.approval_status !== 'pending' &&
-            typeof t.amount === 'number' // Ensure valid amount
-        );
-    }, [transactions]);
+        return transactions.filter(t => {
+            if (t.type !== 'expense' || t.approval_status === 'pending' || typeof t.amount !== 'number') {
+                return false;
+            }
+            if (!t.date) return false;
+            const transactionYear = new Date(t.date).getFullYear();
+            return transactionYear === selectedYear;
+        });
+    }, [transactions, selectedYear]);
 
     // Calculate Category Data
     const categoryData = useMemo(() => {
@@ -85,7 +90,7 @@ const ExpenseCategoryDetailsPage: React.FC = () => {
                             <ArrowLeft className="w-6 h-6 text-text-muted" />
                         </Link>
                         <div>
-                            <h1 className="text-2xl font-bold text-text-main">支出カテゴリ詳細</h1>
+                            <h1 className="text-2xl font-bold text-text-main">支出カテゴリ詳細 ({selectedYear}年度)</h1>
                             <p className="text-sm text-text-muted">カテゴリ別の支出内訳と詳細分析</p>
                         </div>
                     </div>

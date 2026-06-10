@@ -10,6 +10,11 @@ import { createPortal } from 'react-dom'
 import { getReceipts } from '../services/receiptService'
 import { useTransactions } from '../hooks/useTransactions'
 import { useFiscalYear } from '../context/FiscalYearContext'
+import {
+  getNotificationPreferences,
+  NotificationPreferences,
+  sendBrowserNotifications
+} from '../services/notificationService'
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -36,11 +41,27 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
+  const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences>(
+    getNotificationPreferences(user?.user_metadata)
+  )
   const notificationRef = useRef<HTMLDivElement>(null)
   const { selectedYear, setSelectedYear, yearOptions } = useFiscalYear()
 
   const { pages, transactions: searchTransactions } = useGlobalSearch(searchTerm)
   const { transactions: allTransactions } = useTransactions(user?.id, currentBusinessType?.business_type)
+
+  useEffect(() => {
+    setNotificationPreferences(getNotificationPreferences(user?.user_metadata))
+  }, [user?.user_metadata])
+
+  useEffect(() => {
+    const handlePreferencesChanged = (event: Event) => {
+      setNotificationPreferences((event as CustomEvent<NotificationPreferences>).detail)
+    }
+
+    window.addEventListener('notificationPreferencesChanged', handlePreferencesChanged)
+    return () => window.removeEventListener('notificationPreferencesChanged', handlePreferencesChanged)
+  }, [])
 
   // 通知データの取得と生成
   useEffect(() => {
@@ -50,7 +71,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       const newNotifications: NotificationItem[] = [];
 
       // 1. 未処理のレシート (Inboxにあるもの)
-      try {
+      if (notificationPreferences.transaction) try {
         const receipts = await getReceipts(user.id);
         const pendingReceipts = receipts.filter(r => r.status === 'pending');
         if (pendingReceipts.length > 0) {
@@ -69,7 +90,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
       // 2. 承認待ちの取引 (AI登録など)
       // useTransactionsですでに取得しているデータを使用
-      const pendingTransactions = allTransactions.filter(t => t.approval_status === 'pending');
+      const pendingTransactions = notificationPreferences.transaction
+        ? allTransactions.filter(t => t.approval_status === 'pending')
+        : [];
       if (pendingTransactions.length > 0) {
         newNotifications.push({
           id: 'transactions-pending',
@@ -82,7 +105,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       }
 
       // 3. 確定申告期限 (個人事業主の場合)
-      if (currentBusinessType.business_type === 'individual') {
+      if (notificationPreferences.taxDeadline && currentBusinessType.business_type === 'individual') {
         const today = new Date();
         const currentYear = today.getFullYear();
         // 確定申告期間: 2/16 - 3/15 (翌年)
@@ -112,10 +135,20 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       }
 
       setNotifications(newNotifications);
+      if (notificationPreferences.push) {
+        sendBrowserNotifications(user.id, newNotifications);
+      }
     };
 
     fetchNotifications();
-  }, [user, currentBusinessType, allTransactions]);
+  }, [
+    user,
+    currentBusinessType,
+    allTransactions,
+    notificationPreferences.push,
+    notificationPreferences.transaction,
+    notificationPreferences.taxDeadline
+  ]);
 
   // クリック外側の検知（通知用）
   useEffect(() => {
@@ -424,7 +457,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                             <div className="h-px bg-white/5 my-2" />
 
                             <Link
-                              to="/integration-settings"
+                              to="/account-settings"
                               className="flex items-center px-3 py-2 text-sm text-text-secondary hover:bg-white/5 hover:text-white rounded-lg transition-colors"
                               onClick={() => setShowUserMenu(false)}
                             >

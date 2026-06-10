@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CreditCard, Wallet, Receipt, ChevronDown, ChevronRight } from 'lucide-react';
+import { isSupportFeaturePlanned } from '../../utils/supportFeatureStatus';
 
 const PaymentHelp: React.FC = () => {
     const navigate = useNavigate();
@@ -358,6 +359,11 @@ const PaymentHelp: React.FC = () => {
                                                                     className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
                                                                 />
                                                                 <span className="text-slate-200">{item.title}</span>
+                                                                {isSupportFeaturePlanned(item.title) && (
+                                                                    <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-300">
+                                                                        今後実装予定
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                         </button>
                                                         <AnimatePresence>

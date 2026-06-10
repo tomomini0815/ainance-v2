@@ -23,6 +23,7 @@ const BusinessAnalysis = React.lazy(() => import('./pages/BusinessAnalysis'));
 const ChatToBook = React.lazy(() => import('./pages/ChatToBook'));
 const BusinessConversion = React.lazy(() => import('./pages/BusinessConversion'));
 const IntegrationSettings = React.lazy(() => import('./pages/IntegrationSettings'));
+const AccountSettings = React.lazy(() => import('./pages/AccountSettings'));
 const TransactionHistory = React.lazy(() => import('./pages/TransactionHistory'));
 const ExpenseCategoryDetailsPage = React.lazy(() => import('./pages/ExpenseCategoryDetailsPage'));
 const AITransactionList = React.lazy(() => import('./pages/AITransactionList'));
@@ -221,6 +222,14 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <IntegrationSettings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/account-settings"
+                    element={
+                      <ProtectedRoute>
+                        <AccountSettings />
                       </ProtectedRoute>
                     }
                   />

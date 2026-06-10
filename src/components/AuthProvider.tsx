@@ -1,5 +1,6 @@
 import React, { createContext, useContext, ReactNode, useMemo, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { accountService } from '../services/accountService'
 // Firebaseのインポートを一時的に無効化しました
 // import { auth, googleProvider } from '../lib/firebase'
 // import { signInWithPopup, User as FirebaseUser } from 'firebase/auth'
@@ -70,6 +71,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
       setUser(session?.user || null)
       setLoading(false)
+      if (event === 'SIGNED_IN' && session?.user) {
+        const loginKey = `login-recorded:${session.access_token.slice(-12)}`
+        if (!sessionStorage.getItem(loginKey)) {
+          sessionStorage.setItem(loginKey, 'true')
+          void accountService.recordLogin(session.user.id)
+        }
+      }
     })
 
     return () => {
