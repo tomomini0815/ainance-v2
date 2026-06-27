@@ -1,4 +1,10 @@
 import { QuickTaxFilingData, TaxCalculationResult, ExpensesInfo } from '../types/quickTaxFiling';
+import {
+  calculateBasicDeduction,
+  calculatePersonalIncomeTax,
+  calculateReconstructionIncomeTax,
+  getEligibleBlueReturnDeductionFromOptions,
+} from './personalTaxReturnCalculationService';
 
 /**
  * 業種別の一般的な経費比率（売上に対する割合）
@@ -82,19 +88,20 @@ export const calculateTax = (data: QuickTaxFilingData): TaxCalculationResult => 
   const netIncome = totalIncome - totalExpenses;
   
   // 基礎控除（令和7年度からの新ルール：最大95万円）
-  let basicDeduction = 0;
-  if (netIncome <= 1320000) basicDeduction = 950000;
-  else if (netIncome <= 3360000) basicDeduction = 880000;
-  else if (netIncome <= 4890000) basicDeduction = 680000;
-  else if (netIncome <= 6550000) basicDeduction = 630000;
-  else if (netIncome <= 23500000) basicDeduction = 580000;
-  else if (netIncome <= 24000000) basicDeduction = 480000;
-  else if (netIncome <= 24500000) basicDeduction = 320000;
-  else if (netIncome <= 25000000) basicDeduction = 160000;
-  else basicDeduction = 0;
+  const fiscalYear = new Date().getFullYear() - 1;
+  const blueReturnEligibility = getEligibleBlueReturnDeductionFromOptions(
+    data.basicInfo.blueReturnOptions,
+    Math.max(0, netIncome),
+    data.basicInfo.filingType === 'blue'
+  );
+  const blueReturnDeduction = blueReturnEligibility.cappedDeduction;
+  const basicDeduction = calculateBasicDeduction(
+    fiscalYear,
+    Math.max(0, netIncome - blueReturnDeduction)
+  );
   
   // その他の控除合計
-  const totalDeductions = basicDeduction + Object.entries(data.deductions).reduce((sum, [key, val]) => {
+  const totalDeductions = basicDeduction + blueReturnDeduction + Object.entries(data.deductions).reduce((sum, [key, val]) => {
     if (key === 'dependentDetails') return sum;
     if (key === 'dependents') {
         // 詳細データがあればそこから計算
@@ -140,25 +147,10 @@ export const calculateTax = (data: QuickTaxFilingData): TaxCalculationResult => 
   const taxableIncome = Math.max(0, netIncome - totalDeductions);
   
   // 所得税額の計算（累進課税）
-  let incomeTax = 0;
-  if (taxableIncome <= 1950000) {
-    incomeTax = taxableIncome * 0.05;
-  } else if (taxableIncome <= 3300000) {
-    incomeTax = 1950000 * 0.05 + (taxableIncome - 1950000) * 0.10;
-  } else if (taxableIncome <= 6950000) {
-    incomeTax = 1950000 * 0.05 + 1350000 * 0.10 + (taxableIncome - 3300000) * 0.20;
-  } else if (taxableIncome <= 9000000) {
-    incomeTax = 1950000 * 0.05 + 1350000 * 0.10 + 3650000 * 0.20 + (taxableIncome - 6950000) * 0.23;
-  } else if (taxableIncome <= 18000000) {
-    incomeTax = 1950000 * 0.05 + 1350000 * 0.10 + 3650000 * 0.20 + 2050000 * 0.23 + (taxableIncome - 9000000) * 0.33;
-  } else if (taxableIncome <= 40000000) {
-    incomeTax = 1950000 * 0.05 + 1350000 * 0.10 + 3650000 * 0.20 + 2050000 * 0.23 + 9000000 * 0.33 + (taxableIncome - 18000000) * 0.40;
-  } else {
-    incomeTax = 1950000 * 0.05 + 1350000 * 0.10 + 3650000 * 0.20 + 2050000 * 0.23 + 9000000 * 0.33 + 22000000 * 0.40 + (taxableIncome - 40000000) * 0.45;
-  }
+  const incomeTax = calculatePersonalIncomeTax(taxableIncome);
   
   // 復興特別所得税（所得税額の2.1%）
-  const reconstructionTax = Math.floor(incomeTax * 0.021);
+  const reconstructionTax = calculateReconstructionIncomeTax(incomeTax);
   
   // 合計税額
   const totalTax = Math.floor(incomeTax) + reconstructionTax;

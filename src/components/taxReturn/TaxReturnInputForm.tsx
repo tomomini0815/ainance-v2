@@ -4,18 +4,21 @@ import { TaxReturnInputService } from '../../services/TaxReturnInputService';
 import { TaxReturnTable1Input } from './TaxReturnTable1Input';
 import { TaxReturnTable2Input } from './TaxReturnTable2Input';
 import { BlueReturnInput } from './BlueReturnInput';
-import { Save, RefreshCw, FileText, Activity, CreditCard, Download, Wrench, Eye, Upload } from 'lucide-react';
+import { TaxReturnPreflightCheck } from './TaxReturnPreflightCheck';
+import { Save, RefreshCw, FileText, Activity, CreditCard, Download, Wrench, Eye, Upload, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTransactions } from '../../hooks/useTransactions';
 import { useAuth } from '../../hooks/useAuth';
 import toast from 'react-hot-toast';
 import { generateFilledTaxForm, downloadPDF } from '../../services/pdfAutoFillService';
+import { buildTaxFormData } from '../../services/personalTaxReturnCalculationService';
 
 import { useBusinessTypeContext } from '../../context/BusinessTypeContext';
+import { useFiscalYear } from '../../context/FiscalYearContext';
 
 export const TaxReturnInputForm: React.FC = () => {
     const [data, setData] = useState<TaxReturnInputData>(initialTaxReturnInputData);
-    const [activeTab, setActiveTab] = useState<'table1' | 'table2' | 'blue'>('table1');
+    const [activeTab, setActiveTab] = useState<'check' | 'table1' | 'table2' | 'blue'>('check');
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -23,13 +26,20 @@ export const TaxReturnInputForm: React.FC = () => {
     const [previewBlobUrl, setPreviewBlobUrl] = useState<string | null>(null);
     const { user } = useAuth();
     const { currentBusinessType } = useBusinessTypeContext();
+    const { selectedYear } = useFiscalYear();
     const { transactions } = useTransactions(user?.id, currentBusinessType?.business_type || 'individual');
 
     // データ読み込み
     useEffect(() => {
-        const loadedData = TaxReturnInputService.getData();
-        setData(loadedData);
-    }, []);
+        setData(prev => {
+            if (prev.fiscalYear !== selectedYear && hasUnsavedChanges) {
+                TaxReturnInputService.saveData(prev);
+            }
+            return TaxReturnInputService.getData(selectedYear);
+        });
+        setHasUnsavedChanges(false);
+        setSaveStatus('idle');
+    }, [selectedYear]);
 
     // 変更ハンドラ wrapper
     const handleDataChange = (updates: Partial<TaxReturnInputData>) => {
@@ -50,7 +60,7 @@ export const TaxReturnInputForm: React.FC = () => {
         }
 
         try {
-            const calculatedData = TaxReturnInputService.calculateDataFromTransactions(transactions);
+            const calculatedData = TaxReturnInputService.calculateDataFromTransactions(transactions, data.fiscalYear);
             setData(prev => {
                 const newData = { ...prev };
                 if (calculatedData.income) {
@@ -115,84 +125,12 @@ export const TaxReturnInputForm: React.FC = () => {
 
     // TaxFormData変換ヘルパー
     const createTaxFormData = (isBlueReturn: boolean = false) => {
-        const totalIncome = (data.income.business_agriculture || 0) +
-            (data.income.employment || 0) +
-            (data.income.miscellaneous_other || 0);
-        const totalDeductions = (data.deductions.social_insurance || 0) +
-            (data.deductions.life_insurance || 0) +
-            (data.deductions.basic || 480000);
-        const taxableIncome = Math.max(0, totalIncome - totalDeductions);
-
-        return {
+        return buildTaxFormData(data, transactions, isBlueReturn, {
             name: currentBusinessType?.representative_name || user?.name || '',
             address: currentBusinessType?.address || '',
             phone: currentBusinessType?.phone || '',
             tradeName: currentBusinessType?.company_name || '',
-            year: new Date().getFullYear(),
-            month: 3,
-            day: 15,
-            revenue: data.income.business_agriculture || 0,
-            costOfGoods: 0,
-            expenses: 0,
-            netIncome: data.income.business_agriculture || 0,
-            expensesByCategory: [],
-            deductions: {
-                socialInsurance: data.deductions.social_insurance || 0,
-                lifeInsurance: data.deductions.life_insurance || 0,
-                basic: data.deductions.basic || 480000,
-                medicalExpenses: data.deductions.medical_expenses || 0,
-                blueReturn: isBlueReturn ? 650000 : 0,
-                withholdingTax: data.tax_calculation.withholding_tax || 0,
-            },
-            businessIncome: data.income.business_agriculture || 0,
-            salaryIncome: data.income.employment || 0,
-            miscellaneousIncome: (data.income.miscellaneous_other || 0) + (data.income.miscellaneous_public_pension || 0),
-            totalIncome: totalIncome,
-            taxableIncome: taxableIncome,
-            estimatedTax: 0,
-            fiscalYear: data.fiscalYear,
-            isBlueReturn: isBlueReturn,
-
-            // 第二表データ
-            withholdingTaxDetails: data.withholding_tax_details
-                .filter(d => d.payer_name || d.revenue_amount > 0)
-                .map(d => ({
-                    incomeCategory: d.income_category,
-                    payerName: d.payer_name,
-                    revenueAmount: d.revenue_amount,
-                    taxAmount: d.tax_amount,
-                })),
-            socialInsuranceDetails: data.insurance_premium_details.social_insurance
-                .filter(d => d.type || d.amount > 0)
-                .map(d => ({
-                    type: d.type,
-                    amount: d.amount,
-                })),
-            lifeInsuranceDetails: data.insurance_premium_details.life_insurance
-                .filter(d => d.insurance_company || d.payment_amount > 0)
-                .map(d => ({
-                    companyName: d.insurance_company,
-                    paymentAmount: d.payment_amount,
-                })),
-            earthquakeInsuranceDetails: data.insurance_premium_details.earthquake_insurance
-                .filter(d => d.insurance_company || d.payment_amount > 0)
-                .map(d => ({
-                    companyName: d.insurance_company,
-                    paymentAmount: d.payment_amount,
-                })),
-            spouseName: data.family_details.spouse?.name || undefined,
-            dependentNames: data.family_details.dependents
-                .filter(d => d.name)
-                .map(d => `${d.name}（${d.relationship}）`),
-            residentTaxMethod: data.resident_tax.collection_method,
-            employeeSalaries: data.employee_salaries?.map(emp => ({
-                name: emp.name,
-                monthsWorked: emp.months_worked,
-                salaryAmount: emp.salary_amount,
-                bonusAmount: emp.bonus_amount,
-                withholdingTax: emp.withholding_tax,
-            })) || [],
-        };
+        });
     };
 
     // PDF出力 - 確定申告書B
@@ -317,6 +255,7 @@ export const TaxReturnInputForm: React.FC = () => {
     };
 
     const tabDetails = {
+        check: { label: '申告前チェック', icon: ShieldCheck },
         table1: { label: '第一表（収入・控除）', icon: Activity },
         table2: { label: '第二表（内訳・詳細）', icon: CreditCard },
         blue: { label: '青色申告決算書', icon: FileText },
@@ -384,6 +323,9 @@ export const TaxReturnInputForm: React.FC = () => {
                 <div className="flex flex-col lg:flex-row bg-surface rounded-2xl shadow-xl border border-border overflow-hidden">
                     {/* Form Content */}
                     <div className="flex-1 p-6 overflow-auto">
+                        {activeTab === 'check' && (
+                            <TaxReturnPreflightCheck data={data} transactions={transactions} onChange={handleDataChange} />
+                        )}
                         {activeTab === 'table1' && (
                             <TaxReturnTable1Input data={data} onChange={handleDataChange} />
                         )}
@@ -434,12 +376,12 @@ export const TaxReturnInputForm: React.FC = () => {
 
                                 <div className="border-t border-border my-2"></div>
 
-                                {/* 公式PDF出力セクション */}
+                                {/* 確認用PDF出力セクション */}
                                 <div className="space-y-3">
                                     <div className="grid grid-cols-1 gap-1 border border-border rounded-xl overflow-hidden bg-surface shadow-inner">
                                         <div className="px-3 py-2 bg-surface-highlight text-[10px] font-bold text-text-muted uppercase border-b border-border tracking-wider flex items-center gap-2">
                                             <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                                            公式PDF書類出力
+                                            確認用PDF出力
                                         </div>
                                         <div className="divide-y divide-border">
                                             {personalPdfItems.map(item => (
@@ -472,8 +414,8 @@ export const TaxReturnInputForm: React.FC = () => {
                             <button
                                 onClick={() => {
                                     if (window.confirm('入力内容をすべてリセットしますか？')) {
-                                        TaxReturnInputService.resetData();
-                                        setData(initialTaxReturnInputData);
+                                        TaxReturnInputService.resetData(data.fiscalYear);
+                                        setData({ ...initialTaxReturnInputData, fiscalYear: data.fiscalYear });
                                         setHasUnsavedChanges(true);
                                     }
                                 }}
@@ -501,7 +443,7 @@ export const TaxReturnInputForm: React.FC = () => {
             {/* フッターナビ */}
             <div className="mt-8 flex justify-between">
                 <p className="text-sm text-text-muted">
-                    ※ ここで入力したデータはブラウザに保存され、PDF作成時に使用されます。
+                    ※ PDFは確認用の下書きです。正式提出は e-Tax または国税庁の確定申告書等作成コーナーで確認してください。
                 </p>
             </div>
 

@@ -763,12 +763,12 @@ const ReceiptProcessing: React.FC = () => {
                           <td className="px-4 py-3 text-sm text-text-main">
                             <span>{receipt.date}</span>
                           </td>
-                          <td className="px-4 py-3 text-sm text-text-main">
+                          <td className="px-4 py-3 text-sm text-text-main min-w-[220px]">
                             <div className="flex items-center gap-2">
                               <TransactionIcon item={receipt.merchant} category={receipt.category} size="sm" />
-                              <div className="flex flex-col">
-                                <span className="font-medium">{receipt.merchant}</span>
-                                <span className="text-[10px] text-text-muted mt-0.5">{receipt.category}</span>
+                              <div className="flex min-w-0 flex-col">
+                                <span className="font-medium whitespace-nowrap">{receipt.merchant}</span>
+                                <span className="text-[10px] text-text-muted mt-0.5 whitespace-nowrap">{receipt.category}</span>
                               </div>
                             </div>
                           </td>

@@ -13,6 +13,7 @@ import {
     Legend
 } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
+import type { BlueReturnFilingOptions } from '../types/taxReturnInput';
 
 ChartJS.register(
     ArcElement,
@@ -27,11 +28,19 @@ const TaxReportPage: React.FC = () => {
 
     // State for Blue Return Toggle (only relevant for individuals)
     const [enableBlueReturn, setEnableBlueReturn] = React.useState(false);
+    const [blueReturnOptions, setBlueReturnOptions] = React.useState<BlueReturnFilingOptions>({
+        uses_double_entry_bookkeeping: false,
+        has_profit_and_loss_statement: false,
+        has_balance_sheet: false,
+        filing_by_due_date: false,
+        uses_etax_or_electronic_books: false,
+        selected_deduction: 100000,
+    });
 
     // State for Selected Year
     const [selectedYear, setSelectedYear] = React.useState<number | undefined>(undefined);
 
-    const individualTaxData = useTaxCalculation(transactions, [], { enableBlueReturn, year: selectedYear });
+    const individualTaxData = useTaxCalculation(transactions, [], { enableBlueReturn, year: selectedYear, blueReturnOptions });
     const corporateTaxData = useCorporateTaxCalculation(transactions, [], { year: selectedYear });
     const isCorporation = currentBusinessType?.business_type === 'corporation';
     const taxData = isCorporation ? corporateTaxData : individualTaxData;
@@ -182,6 +191,52 @@ const TaxReportPage: React.FC = () => {
                                         </div>
                                         <span>-{(individualTaxData as any).deductions?.blueReturnDeduction.toLocaleString() || 0}円</span>
                                     </div>
+                                    {enableBlueReturn && (
+                                        <div className="rounded-lg border border-border bg-white/60 dark:bg-surface/60 p-3 space-y-3">
+                                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                                <span className="text-xs font-medium text-text-muted">青色控除の希望額</span>
+                                                <select
+                                                    value={blueReturnOptions.selected_deduction}
+                                                    onChange={(event) => setBlueReturnOptions({
+                                                        ...blueReturnOptions,
+                                                        selected_deduction: Number(event.target.value) as 650000 | 550000 | 100000,
+                                                    })}
+                                                    className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-text-main"
+                                                >
+                                                    <option value={100000}>10万円</option>
+                                                    <option value={550000}>55万円</option>
+                                                    <option value={650000}>65万円</option>
+                                                </select>
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                {[
+                                                    ['uses_double_entry_bookkeeping', '複式簿記'],
+                                                    ['has_profit_and_loss_statement', '損益計算書'],
+                                                    ['has_balance_sheet', '貸借対照表'],
+                                                    ['filing_by_due_date', '期限内申告'],
+                                                    ['uses_etax_or_electronic_books', 'e-Tax/電子帳簿'],
+                                                ].map(([key, label]) => (
+                                                    <label key={key} className="flex items-center gap-2 text-xs text-text-muted">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(blueReturnOptions[key as keyof BlueReturnFilingOptions])}
+                                                            onChange={(event) => setBlueReturnOptions({
+                                                                ...blueReturnOptions,
+                                                                [key]: event.target.checked,
+                                                            })}
+                                                            className="h-3.5 w-3.5 rounded border-border text-primary"
+                                                        />
+                                                        {label}
+                                                    </label>
+                                                ))}
+                                            </div>
+                                            {(individualTaxData as any).deductions?.blueReturnUnmetConditions?.length > 0 && (
+                                                <p className="text-xs text-amber-600">
+                                                    条件未確認: {(individualTaxData as any).deductions.blueReturnUnmetConditions.join('、')}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                     <div className="border-t border-gray-200 dark:border-gray-700 my-2 pt-2 flex justify-between items-center font-bold text-text-main">
                                         <span>課税所得金額</span>
                                         <span>{Math.round((individualTaxData as any).taxableIncome || 0).toLocaleString()}円</span>

@@ -1,3 +1,9 @@
+import {
+  calculateBasicDeduction,
+  getEligibleBlueReturnDeduction,
+  calculatePersonalIncomeTax,
+} from './personalTaxReturnCalculationService';
+
 /**
  * 確定申告サポートサービス
  * 取引データから確定申告に必要な情報を計算・生成
@@ -44,19 +50,8 @@ export interface Deduction {
   documents?: string[];
 }
 
-// 所得税の税率表（2024/2025年度）
-const TAX_BRACKETS = [
-  { min: 0, max: 1950000, rate: 0.05, deduction: 0 },
-  { min: 1950000, max: 3300000, rate: 0.10, deduction: 97500 },
-  { min: 3300000, max: 6950000, rate: 0.20, deduction: 427500 },
-  { min: 6950000, max: 9000000, rate: 0.23, deduction: 636000 },
-  { min: 9000000, max: 18000000, rate: 0.33, deduction: 1536000 },
-  { min: 18000000, max: 40000000, rate: 0.40, deduction: 2796000 },
-  { min: 40000000, max: Infinity, rate: 0.45, deduction: 4796000 },
-];
-
 // 青色申告特別控除
-const BLUE_RETURN_DEDUCTION = 650000;
+const BLUE_RETURN_DEDUCTION = 100000;
 
 // 基礎控除の初期値（令和7年度以降は最大95万円）
 const DEFAULT_BASIC_DEDUCTION = 480000;
@@ -182,15 +177,7 @@ export const calculateTaxFilingData = (
   // 基礎控除の動的計算（令和7年度改正対応：最大95万円）
   const appliedBlueReturn = deductions.find(d => d.type === 'blue_return' && d.isApplicable)?.amount || 0;
   const incomeForBasic = Math.max(0, netIncome - appliedBlueReturn);
-  let dynamicBasicDeduction = 0;
-  if (incomeForBasic <= 1320000) dynamicBasicDeduction = 950000;
-  else if (incomeForBasic <= 3360000) dynamicBasicDeduction = 880000;
-  else if (incomeForBasic <= 4890000) dynamicBasicDeduction = 680000;
-  else if (incomeForBasic <= 6550000) dynamicBasicDeduction = 630000;
-  else if (incomeForBasic <= 23500000) dynamicBasicDeduction = 580000;
-  else if (incomeForBasic <= 24000000) dynamicBasicDeduction = 480000;
-  else if (incomeForBasic <= 24500000) dynamicBasicDeduction = 320000;
-  else if (incomeForBasic <= 25000000) dynamicBasicDeduction = 160000;
+  const dynamicBasicDeduction = calculateBasicDeduction(fiscalYear, incomeForBasic);
 
   // 動的に計算した基礎控除を適用
   const updatedDeductions = deductions.map(d => {
@@ -229,12 +216,7 @@ export const calculateTaxFilingData = (
 
 // 所得税を計算
 export const calculateIncomeTax = (taxableIncome: number): number => {
-  for (const bracket of TAX_BRACKETS) {
-    if (taxableIncome <= bracket.max) {
-      return Math.floor(taxableIncome * bracket.rate - bracket.deduction);
-    }
-  }
-  return 0;
+  return calculatePersonalIncomeTax(taxableIncome);
 };
 
 // 初期控除を生成
@@ -258,7 +240,7 @@ export const generateInitialDeductions = (
       type: 'blue_return',
       name: '青色申告特別控除',
       amount: BLUE_RETURN_DEDUCTION,
-      description: '電子申告で最大65万円控除',
+      description: '条件確認前は安全側で10万円控除として扱います',
       isApplicable: true,
     });
   }
@@ -276,7 +258,7 @@ export const getAIDeductionSuggestions = async (
   
   // 青色申告の提案
   if (!taxData.deductions.find(d => d.type === 'blue_return')) {
-    suggestions.push('青色申告特別控除（65万円）の適用をご検討ください');
+    suggestions.push('青色申告特別控除の適用をご検討ください。65万円控除は複式簿記、貸借対照表、期限内申告、e-Tax等の条件確認が必要です');
   }
   
   // 経費が少ない場合
@@ -320,6 +302,12 @@ export const mergeTaxData = (
   autoData: TaxFilingData,
   manualData: TaxReturnInputData
 ): JpTaxFormData => {
+  const blueReturnEligibility = getEligibleBlueReturnDeduction(
+    manualData,
+    Math.max(0, autoData.netIncome),
+    true
+  );
+
   // 基本データ
   const base: JpTaxFormData = {
     fiscalYear: autoData.fiscalYear,
@@ -333,7 +321,7 @@ export const mergeTaxData = (
     // 以下、手動データで上書きまたは補完
     deductions: {
       basic: manualData.deductions.basic,
-      blueReturn: manualData.deductions.basic, // TODO: 青色申告特別控除のフィールド確認
+      blueReturn: blueReturnEligibility.cappedDeduction,
       socialInsurance: manualData.deductions.social_insurance,
       lifeInsurance: manualData.deductions.life_insurance,
     }

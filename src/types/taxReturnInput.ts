@@ -75,8 +75,20 @@ export interface TaxReturnInputData {
         items: BalanceSheetItem[];
     };
 
+    // 青色申告特別控除の適用条件
+    blue_return_options: BlueReturnFilingOptions;
+
     // 青色申告決算書：給料賃金の内訳
     employee_salaries: EmployeeSalary[];
+}
+
+export interface BlueReturnFilingOptions {
+    uses_double_entry_bookkeeping: boolean;
+    has_profit_and_loss_statement: boolean;
+    has_balance_sheet: boolean;
+    filing_by_due_date: boolean;
+    uses_etax_or_electronic_books: boolean;
+    selected_deduction: 650000 | 550000 | 100000;
 }
 
 export interface WithholdingTaxDetail {
@@ -195,6 +207,14 @@ export const initialTaxReturnInputData: TaxReturnInputData = {
             { id: '8', asset_liability_type: 'liability', account_name: '借入金', beginning_balance: 0, ending_balance: 0 },
             { id: '9', asset_liability_type: 'equity', account_name: '元入金', beginning_balance: 0, ending_balance: 0 },
         ],
+    },
+    blue_return_options: {
+        uses_double_entry_bookkeeping: false,
+        has_profit_and_loss_statement: false,
+        has_balance_sheet: false,
+        filing_by_due_date: false,
+        uses_etax_or_electronic_books: false,
+        selected_deduction: 650000,
     },
     employee_salaries: [],
 };

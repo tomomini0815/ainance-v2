@@ -54,6 +54,7 @@ import {
     generateBlueReturnPDF,
     JpTaxFormData,
 } from '../services/pdfJapaneseService';
+import { calculateBasicDeduction } from '../services/personalTaxReturnCalculationService';
 
 // ステップ定義
 const WIZARD_STEPS = [
@@ -288,6 +289,17 @@ const TaxFilingWizard: React.FC = () => {
             taxableIncome: Math.max(0, baseData.taxableIncome - depreciationAmount),
         };
     }, [transactions, fiscalYear, currentBusinessType, deductions, depreciationAmount, basicInfo]);
+
+    const blueReturnDeductionForPdf = hasBlueReturn
+        ? Math.min(
+            deductions.find(d => d.type === 'blue_return' && d.isApplicable)?.amount || 100000,
+            Math.max(0, taxData.netIncome)
+        )
+        : 0;
+    const basicDeductionForPdf = calculateBasicDeduction(
+        fiscalYear,
+        Math.max(0, taxData.netIncome - blueReturnDeductionForPdf)
+    );
 
     // ステップ移動
     const goToNextStep = () => {
@@ -835,8 +847,8 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
                             />
                             <div className="ml-3">
                                 <span className="font-medium text-text-main">青色申告</span>
-                                <span className="ml-2 text-xs text-success">最大65万円控除</span>
-                                <p className="text-sm text-text-muted mt-1">複式簿記で最大65万円の控除が受けられます</p>
+                                <span className="ml-2 text-xs text-success">条件により最大65万円控除</span>
+                                <p className="text-sm text-text-muted mt-1">65万円控除には複式簿記、貸借対照表、期限内申告、e-Tax等の条件確認が必要です</p>
                             </div>
                         </label>
                         <label className="flex items-center p-4 border border-border rounded-lg cursor-pointer hover:bg-surface-highlight transition-colors">
@@ -861,7 +873,7 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
                     <p className="text-sm text-text-main font-medium">青色申告がおすすめ！</p>
                     <p className="text-sm text-text-muted mt-1">
                         Ainanceで取引を記録していれば、複式簿記の要件を満たしています。
-                        65万円の控除で税金がお得になります。
+                        条件を満たすと最大65万円の控除が使えます。条件未確認のPDFでは安全側で10万円控除として扱います。
                     </p>
                 </div>
             </div>
@@ -1522,8 +1534,8 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
                                                     netIncome: taxData.netIncome,
                                                     expensesByCategory: taxData.expensesByCategory,
                                                     deductions: {
-                                                        basic: deductions.find(d => d.type === 'basic')?.amount || 480000,
-                                                        blueReturn: hasBlueReturn ? 650000 : 0,
+                                                        basic: basicDeductionForPdf,
+                                                        blueReturn: blueReturnDeductionForPdf,
                                                         socialInsurance: deductions.find(d => d.type === 'socialInsurance')?.amount,
                                                     },
                                                     taxableIncome: taxData.taxableIncome,
@@ -1559,7 +1571,7 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
                                                         netIncome: taxData.netIncome,
                                                         expensesByCategory: taxData.expensesByCategory,
                                                         deductions: {
-                                                            blueReturn: 650000,
+                                                            blueReturn: blueReturnDeductionForPdf,
                                                         },
                                                         taxableIncome: taxData.taxableIncome,
                                                         estimatedTax: taxData.estimatedTax,

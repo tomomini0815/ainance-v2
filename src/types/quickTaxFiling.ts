@@ -1,3 +1,5 @@
+import type { BlueReturnFilingOptions } from './taxReturnInput';
+
 // 駆け込み確定申告のデータ型定義
 
 export interface BasicInfo {
@@ -5,6 +7,7 @@ export interface BasicInfo {
   address: string;
   businessType: string;
   filingType: 'blue' | 'white';
+  blueReturnOptions: BlueReturnFilingOptions;
 }
 
 export interface IncomeInfo {

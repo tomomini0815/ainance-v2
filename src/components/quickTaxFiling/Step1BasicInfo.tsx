@@ -24,6 +24,16 @@ const Step1BasicInfo: React.FC<Step1BasicInfoProps> = ({ data, onChange, onNext 
         onChange({ ...data, [field]: value });
     };
 
+    const updateBlueReturnOptions = (updates: Partial<BasicInfo['blueReturnOptions']>) => {
+        onChange({
+            ...data,
+            blueReturnOptions: {
+                ...data.blueReturnOptions,
+                ...updates,
+            },
+        });
+    };
+
     const isValid = data.name && data.address && data.businessType && data.filingType;
 
     return (
@@ -108,7 +118,7 @@ const Step1BasicInfo: React.FC<Step1BasicInfoProps> = ({ data, onChange, onNext 
                                 }`}
                         >
                             <div className="font-semibold mb-1 text-base">青色申告</div>
-                            <div className="text-xs sm:text-sm opacity-80">65万円控除・節税効果大</div>
+                            <div className="text-xs sm:text-sm opacity-80">条件により最大65万円控除</div>
                             {data.filingType === 'blue' && (
                                 <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
                             )}
@@ -129,6 +139,54 @@ const Step1BasicInfo: React.FC<Step1BasicInfoProps> = ({ data, onChange, onNext 
                         </button>
                     </div>
                 </div>
+
+                {data.filingType === 'blue' && (
+                    <div className="rounded-lg border border-border bg-surface-highlight/40 p-4 space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-text-main mb-2">
+                                青色申告特別控除の希望額
+                            </label>
+                            <div className="grid grid-cols-3 gap-2">
+                                {[100000, 550000, 650000].map((amount) => (
+                                    <button
+                                        key={amount}
+                                        type="button"
+                                        onClick={() => updateBlueReturnOptions({ selected_deduction: amount as 100000 | 550000 | 650000 })}
+                                        className={`rounded-lg border px-3 py-2 text-sm font-medium ${
+                                            data.blueReturnOptions.selected_deduction === amount
+                                                ? 'border-primary bg-primary/10 text-primary'
+                                                : 'border-border text-text-muted hover:bg-surface'
+                                        }`}
+                                    >
+                                        {amount / 10000}万円
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {[
+                                ['uses_double_entry_bookkeeping', '複式簿記で記帳している'],
+                                ['has_profit_and_loss_statement', '損益計算書を作成できる'],
+                                ['has_balance_sheet', '貸借対照表を作成できる'],
+                                ['filing_by_due_date', '期限内に申告する予定がある'],
+                                ['uses_etax_or_electronic_books', 'e-Tax送信または電子帳簿保存に対応している'],
+                            ].map(([key, label]) => (
+                                <label key={key} className="flex items-center gap-2 text-sm text-text-muted">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(data.blueReturnOptions[key as keyof BasicInfo['blueReturnOptions']])}
+                                        onChange={(event) => updateBlueReturnOptions({ [key]: event.target.checked })}
+                                        className="h-4 w-4 rounded border-border text-primary"
+                                    />
+                                    {label}
+                                </label>
+                            ))}
+                        </div>
+                        <p className="text-xs text-text-muted">
+                            条件を満たさない場合、計算時に55万円または10万円へ自動的に下がります。
+                        </p>
+                    </div>
+                )}
             </div>
 
             {/* 次へボタン */}

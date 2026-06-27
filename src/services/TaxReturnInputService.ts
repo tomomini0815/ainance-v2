@@ -1,51 +1,119 @@
 import { TaxReturnInputData, initialTaxReturnInputData } from '../types/taxReturnInput';
+import { summarizePersonalTaxTransactions } from './personalTaxReturnCalculationService';
 
-const STORAGE_KEY = 'ainance_tax_return_input_data';
+const LEGACY_STORAGE_KEY = 'ainance_tax_return_input_data';
+const STORAGE_KEY_PREFIX = 'ainance_tax_return_input_data_by_year';
+
+const getDefaultFiscalYear = () => initialTaxReturnInputData.fiscalYear;
+
+const getStorageKey = (fiscalYear: number) => `${STORAGE_KEY_PREFIX}_${fiscalYear}`;
+
+const normalizeData = (data: Partial<TaxReturnInputData> | null | undefined, fiscalYear: number): TaxReturnInputData => ({
+    ...initialTaxReturnInputData,
+    ...data,
+    fiscalYear,
+    income: {
+        ...initialTaxReturnInputData.income,
+        ...data?.income,
+    },
+    deductions: {
+        ...initialTaxReturnInputData.deductions,
+        ...data?.deductions,
+    },
+    tax_calculation: {
+        ...initialTaxReturnInputData.tax_calculation,
+        ...data?.tax_calculation,
+    },
+    refund_account: {
+        ...initialTaxReturnInputData.refund_account,
+        ...data?.refund_account,
+    },
+    insurance_premium_details: {
+        life_insurance: data?.insurance_premium_details?.life_insurance || [],
+        earthquake_insurance: data?.insurance_premium_details?.earthquake_insurance || [],
+        social_insurance: data?.insurance_premium_details?.social_insurance || [],
+    },
+    family_details: {
+        spouse: data?.family_details?.spouse || null,
+        dependents: data?.family_details?.dependents || [],
+    },
+    resident_tax: {
+        ...initialTaxReturnInputData.resident_tax,
+        ...data?.resident_tax,
+    },
+    blue_return_pl: {
+        ...initialTaxReturnInputData.blue_return_pl,
+        ...data?.blue_return_pl,
+    },
+    blue_return_bs: {
+        items: data?.blue_return_bs?.items || initialTaxReturnInputData.blue_return_bs.items,
+    },
+    blue_return_options: {
+        ...initialTaxReturnInputData.blue_return_options,
+        ...data?.blue_return_options,
+    },
+    withholding_tax_details: data?.withholding_tax_details || [],
+    employee_salaries: data?.employee_salaries || [],
+});
 
 export const TaxReturnInputService = {
     // データを保存
     saveData: (data: TaxReturnInputData): void => {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            localStorage.setItem(getStorageKey(data.fiscalYear), JSON.stringify(data));
         } catch (error) {
             console.error('Failed to save tax return input data:', error);
         }
     },
 
     // データを取得
-    getData: (): TaxReturnInputData => {
+    getData: (fiscalYear: number = getDefaultFiscalYear()): TaxReturnInputData => {
         try {
-            const storedData = localStorage.getItem(STORAGE_KEY);
+            const storedData = localStorage.getItem(getStorageKey(fiscalYear));
             if (storedData) {
                 const parsed = JSON.parse(storedData);
                 // マージして新しいフィールドがあれば初期値で補完
-                return { ...initialTaxReturnInputData, ...parsed };
+                return normalizeData(parsed, fiscalYear);
+            }
+
+            const legacyStoredData = localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (legacyStoredData) {
+                const parsed = JSON.parse(legacyStoredData);
+                const legacyFiscalYear = Number(parsed?.fiscalYear || getDefaultFiscalYear());
+                if (legacyFiscalYear === fiscalYear) {
+                    const migratedData = normalizeData(parsed, fiscalYear);
+                    TaxReturnInputService.saveData(migratedData);
+                    return migratedData;
+                }
             }
         } catch (error) {
             console.error('Failed to load tax return input data:', error);
         }
-        return initialTaxReturnInputData;
+        return normalizeData(null, fiscalYear);
     },
 
     // データをリセット
-    resetData: (): void => {
+    resetData: (fiscalYear: number = getDefaultFiscalYear()): void => {
         try {
-            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(getStorageKey(fiscalYear));
         } catch (error) {
             console.error('Failed to reset tax return input data:', error);
         }
     },
 
     // 特定のフィールドを更新 (Deep Merge的な簡易実装)
-    updateData: (updates: Partial<TaxReturnInputData>): TaxReturnInputData => {
-        const currentData = TaxReturnInputService.getData();
+    updateData: (updates: Partial<TaxReturnInputData>, fiscalYear: number = getDefaultFiscalYear()): TaxReturnInputData => {
+        const currentData = TaxReturnInputService.getData(fiscalYear);
         const newData = { ...currentData, ...updates };
         TaxReturnInputService.saveData(newData);
         return newData;
     },
 
-    calculateDataFromTransactions: (transactions: any[]): Partial<TaxReturnInputData> => {
+    calculateDataFromTransactions: (transactions: any[], fiscalYear: number = getDefaultFiscalYear()): Partial<TaxReturnInputData> => {
+        const currentData = TaxReturnInputService.getData(fiscalYear);
+        const transactionSummary = summarizePersonalTaxTransactions(transactions, currentData.fiscalYear);
         const result: Partial<TaxReturnInputData> = {
+            fiscalYear: currentData.fiscalYear,
             income: { ...initialTaxReturnInputData.income },
             deductions: { ...initialTaxReturnInputData.deductions },
             withholding_tax_details: [],
@@ -62,19 +130,21 @@ export const TaxReturnInputService = {
             if (typeof t.amount === 'string') return parseFloat(t.amount.replace(/,/g, ''));
             return 0;
         };
+        const isTargetYearTransaction = (t: any) => {
+            const date = new Date(t.date);
+            return !Number.isNaN(date.getTime()) && date.getFullYear() === currentData.fiscalYear && t.approval_status !== 'rejected';
+        };
 
         // 1. 事業収入の計算
-        const businessIncome = transactions
-            .filter(t => t.type === 'income')
-            .reduce((sum, t) => sum + getAmount(t), 0);
+        const businessIncome = transactionSummary.revenue;
         
         if (result.income) {
             result.income.business_agriculture = businessIncome;
         }
 
         // 2. 控除の計算（カテゴリ名による簡易マッチング）と第二表の明細の抽出
-        transactions.filter(t => t.type === 'expense').forEach((t, i) => {
-            const amount = getAmount(t);
+        transactions.filter(t => isTargetYearTransaction(t) && (t.type === 'expense' || getAmount(t) < 0)).forEach((t, i) => {
+            const amount = Math.abs(getAmount(t));
             const category = (t.category || '').toString();
             const item = (t.item || '').toString();
             const description = (t.description || '').toString();
@@ -119,8 +189,8 @@ export const TaxReturnInputService = {
         });
 
         // 3. 源泉徴収税額の抽出 (売上から引かれている、または「源泉」というキーワードがある場合)
-        transactions.filter(t => t.type === 'income').forEach((t, i) => {
-            const amount = getAmount(t);
+        transactions.filter(t => isTargetYearTransaction(t) && (t.type === 'income' || getAmount(t) > 0)).forEach((t, i) => {
+            const amount = Math.abs(getAmount(t));
             const category = (t.category || '').toString();
             const item = (t.item || '').toString();
             const description = (t.description || '').toString();

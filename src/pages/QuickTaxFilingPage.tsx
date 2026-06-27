@@ -33,7 +33,15 @@ const QuickTaxFilingPage: React.FC = () => {
             name: '',
             address: '',
             businessType: '',
-            filingType: 'blue'
+            filingType: 'blue',
+            blueReturnOptions: {
+                uses_double_entry_bookkeeping: false,
+                has_profit_and_loss_statement: false,
+                has_balance_sheet: false,
+                filing_by_due_date: false,
+                uses_etax_or_electronic_books: false,
+                selected_deduction: 100000,
+            }
         },
         income: {
             totalRevenue: 0,
@@ -71,7 +79,21 @@ const QuickTaxFilingPage: React.FC = () => {
         if (user?.id) {
             const savedData = loadQuickTaxFilingData(user.id);
             if (savedData) {
-                setData(savedData);
+                setData({
+                    ...savedData,
+                    basicInfo: {
+                        ...savedData.basicInfo,
+                        blueReturnOptions: {
+                            uses_double_entry_bookkeeping: false,
+                            has_profit_and_loss_statement: false,
+                            has_balance_sheet: false,
+                            filing_by_due_date: false,
+                            uses_etax_or_electronic_books: false,
+                            selected_deduction: 100000,
+                            ...savedData.basicInfo.blueReturnOptions,
+                        },
+                    },
+                });
             }
         }
     }, [user]);

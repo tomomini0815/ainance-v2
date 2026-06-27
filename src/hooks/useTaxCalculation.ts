@@ -1,8 +1,14 @@
 import { useMemo } from 'react';
 import { Transaction } from '../types/transaction';
 import { Receipt } from '../services/receiptService';
+import {
+    calculateBasicDeduction,
+    calculatePersonalIncomeTax,
+    getEligibleBlueReturnDeductionFromOptions,
+} from '../services/personalTaxReturnCalculationService';
+import type { BlueReturnFilingOptions } from '../types/taxReturnInput';
 
-export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt[] = [], options: { enableBlueReturn?: boolean, year?: number } = {}) => {
+export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt[] = [], options: { enableBlueReturn?: boolean, year?: number, blueReturnOptions?: BlueReturnFilingOptions } = {}) => {
     return useMemo(() => {
         const now = new Date();
         const currentYear = now.getFullYear();
@@ -90,21 +96,24 @@ export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt
         const monthsPassed = currentMonth + 1;
         const projectedAnnualProfit = (ytdProfit / monthsPassed) * 12;
 
-        // Calculate Income for Basic Deduction purposes (Profit - Blue Return if applicable)
-        const blueReturnDeduction = options.enableBlueReturn ? 650000 : 0;
+        const blueReturnOptions = options.blueReturnOptions || {
+            uses_double_entry_bookkeeping: false,
+            has_profit_and_loss_statement: false,
+            has_balance_sheet: false,
+            filing_by_due_date: false,
+            uses_etax_or_electronic_books: false,
+            selected_deduction: 100000,
+        };
+        const blueReturnEligibility = getEligibleBlueReturnDeductionFromOptions(
+            blueReturnOptions,
+            projectedAnnualProfit,
+            Boolean(options.enableBlueReturn)
+        );
+        const blueReturnDeduction = blueReturnEligibility.cappedDeduction;
         const totalIncomeForBasic = Math.max(0, projectedAnnualProfit - blueReturnDeduction);
 
         // 令和7年度からの新・基礎控除ルールの適用（最大95万円）
-        let basicDeduction = 0;
-        if (totalIncomeForBasic <= 1320000) basicDeduction = 950000;
-        else if (totalIncomeForBasic <= 3360000) basicDeduction = 880000;
-        else if (totalIncomeForBasic <= 4890000) basicDeduction = 680000;
-        else if (totalIncomeForBasic <= 6550000) basicDeduction = 630000;
-        else if (totalIncomeForBasic <= 23500000) basicDeduction = 580000;
-        else if (totalIncomeForBasic <= 24000000) basicDeduction = 480000;
-        else if (totalIncomeForBasic <= 24500000) basicDeduction = 320000;
-        else if (totalIncomeForBasic <= 25000000) basicDeduction = 160000;
-        else basicDeduction = 0;
+        const basicDeduction = calculateBasicDeduction(targetYear, totalIncomeForBasic);
 
         const totalDeduction = basicDeduction + blueReturnDeduction;
 
@@ -123,20 +132,7 @@ export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt
             taxableIncome
         });
 
-        // Simplified Japanese Tax Estimation (Approximate)
-        // Use Taxable Income for Income Tax calculation
-        let incomeTax = 0;
-        if (taxableIncome > 18000000) incomeTax = taxableIncome * 0.40 - 2796000;
-        else if (taxableIncome > 9000000) incomeTax = taxableIncome * 0.33 - 1536000;
-        else if (taxableIncome > 6950000) incomeTax = taxableIncome * 0.23 - 636000;
-        else if (taxableIncome > 3300000) incomeTax = taxableIncome * 0.20 - 427500;
-        else if (taxableIncome > 1950000) incomeTax = taxableIncome * 0.10 - 97500;
-        else incomeTax = taxableIncome * 0.05;
-
-        // Ensure tax is not calculated for negative profit
-        if (taxableIncome <= 0) {
-            incomeTax = 0;
-        }
+        const incomeTax = calculatePersonalIncomeTax(taxableIncome);
 
         // Resident Tax (approx 10% of Taxable Income)
         const residentTax = taxableIncome * 0.10;
@@ -183,6 +179,9 @@ export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt
             deductions: {
                 basicDeduction,
                 blueReturnDeduction,
+                blueReturnEligibleTier: blueReturnEligibility.eligibleTier,
+                blueReturnRequestedDeduction: blueReturnEligibility.requestedDeduction,
+                blueReturnUnmetConditions: blueReturnEligibility.unmetConditions,
                 total: totalDeduction
             },
             chartData,
@@ -191,5 +190,5 @@ export const useTaxCalculation = (transactions: Transaction[], receipts: Receipt
             ytdExpense,
             calculationYear: targetYear
         };
-    }, [transactions, receipts, options.enableBlueReturn, options.year]);
+    }, [transactions, receipts, options.enableBlueReturn, options.year, options.blueReturnOptions]);
 };

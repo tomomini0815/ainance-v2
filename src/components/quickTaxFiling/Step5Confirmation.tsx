@@ -3,6 +3,10 @@ import { QuickTaxFilingData, TaxCalculationResult } from '../../types/quickTaxFi
 import { calculateTax } from '../../services/quickTaxFilingService';
 import { FileText, Download, CheckCircle, AlertCircle } from 'lucide-react';
 import { generateTaxReturnBPDF, generateBlueReturnPDF, JpTaxFormData } from '../../services/pdfJapaneseService';
+import {
+    calculateBasicDeduction,
+    getEligibleBlueReturnDeductionFromOptions,
+} from '../../services/personalTaxReturnCalculationService';
 
 interface Step5ConfirmationProps {
     data: QuickTaxFilingData;
@@ -16,6 +20,18 @@ const Step5Confirmation: React.FC<Step5ConfirmationProps> = ({ data, onBack, onC
 
     // 駆け込み申告データをPDF生成用データへ変換
     const mapQuickDataToPdfData = (quickData: QuickTaxFilingData, result: TaxCalculationResult): JpTaxFormData => {
+        const fiscalYear = new Date().getFullYear() - 1;
+        const blueEligibility = getEligibleBlueReturnDeductionFromOptions(
+            quickData.basicInfo.blueReturnOptions,
+            Math.max(0, result.netIncome),
+            quickData.basicInfo.filingType === 'blue'
+        );
+        const blueReturnDeduction = blueEligibility.cappedDeduction;
+        const basicDeduction = calculateBasicDeduction(
+            fiscalYear,
+            Math.max(0, result.netIncome - blueReturnDeduction)
+        );
+
         // 経費カテゴリのマッピング（カテゴリ名で集計して重複を防ぐ）
         const expensesMap: Record<string, number> = {};
         Object.entries(quickData.expenses).forEach(([key, amount]) => {
@@ -64,7 +80,7 @@ const Step5Confirmation: React.FC<Step5ConfirmationProps> = ({ data, onBack, onC
             companyName: quickData.basicInfo.name, // 個人名を使用
             representativeName: quickData.basicInfo.name,
             address: quickData.basicInfo.address,
-            fiscalYear: new Date().getFullYear() - 1, // 前年分
+            fiscalYear, // 前年分
             businessType: quickData.basicInfo.businessType === 'corporate' ? 'individual' : 'individual', // 基本個人
             revenue: quickData.income.totalRevenue,
             expenses: result.totalExpenses,
@@ -73,8 +89,8 @@ const Step5Confirmation: React.FC<Step5ConfirmationProps> = ({ data, onBack, onC
             taxableIncome: result.taxableIncome,
             estimatedTax: result.incomeTax,
             deductions: {
-                basic: 480000,
-                blueReturn: quickData.basicInfo.filingType === 'blue' ? 650000 : 100000,
+                basic: basicDeduction,
+                blueReturn: blueReturnDeduction,
                 socialInsurance: quickData.deductions.socialInsurance,
                 lifeInsurance: quickData.deductions.lifeInsurance
             },
@@ -324,7 +340,7 @@ const Step5Confirmation: React.FC<Step5ConfirmationProps> = ({ data, onBack, onC
                         <p className="font-bold mb-1">重要な注意事項</p>
                         <ul className="list-disc list-inside space-y-1 opacity-90">
                             <li>この計算結果は概算です。正確な税額は税務署で確認してください。</li>
-                            <li>青色申告の場合、別途青色申告特別控除（最大65万円）が適用されます。</li>
+                            <li>青色申告特別控除は、基本情報で入力した条件に応じて65万円・55万円・10万円を判定します。</li>
                             <li>確定申告書類の提出期限は3月15日です。</li>
                         </ul>
                     </div>
