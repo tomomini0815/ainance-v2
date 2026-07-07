@@ -11,11 +11,12 @@ export const GEMINI_API_KEY_LOADED = !!GEMINI_API_KEY;
 // 利用可能なモデル（優先順位順）
 // ユーザーの環境（Trusted Tester等）に合わせて利用可能なモデルを定義
 const GEMINI_MODELS = [
-  'gemini-2.0-flash',        // 最新高速モデル
-  'gemini-1.5-flash-latest', // 安定高速モデル
-  'gemini-1.5-pro-latest',   // 高性能モデル
-  'gemini-flash-latest',     // エイリアス
-  'gemini-pro-latest',       // エイリアス
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-flash-lite-latest',
+  'gemini-flash-latest',
 ];
 
 // デフォルトのAPI URL
@@ -23,6 +24,17 @@ const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/
 
 const getApiUrl = (model: string) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+const isGeminiAuthError = (error: any): boolean => {
+  const message = typeof error === 'string' ? error : error?.message || JSON.stringify(error);
+  return (
+    message.includes('401') ||
+    message.includes('403') ||
+    message.includes('PERMISSION_DENIED') ||
+    message.includes('API key not valid') ||
+    message.includes('API key was reported as leaked')
+  );
+};
 
 import { determineCategoryByKeyword, standardizeItemName } from './keywordCategoryService';
 
@@ -293,6 +305,9 @@ export async function analyzeReceiptWithVision(
       return await analyzeReceiptWithModel(imageBase64, model);
     } catch (error: any) {
       console.warn(`Model ${model} failed:`, error);
+      if (isGeminiAuthError(error)) {
+        throw error;
+      }
       // 最後のモデルだった場合はエラーをスロー
       if (model === GEMINI_MODELS[GEMINI_MODELS.length - 1]) {
         throw error;
@@ -656,7 +671,7 @@ export function getAIStatus(): { enabled: boolean; provider: string; model: stri
   return {
     enabled: isAIEnabled(),
     provider: 'Google Gemini',
-    model: 'gemini-1.5-flash'
+    model: GEMINI_MODELS[0]
   };
 }
 

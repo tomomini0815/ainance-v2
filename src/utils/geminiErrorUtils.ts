@@ -18,6 +18,13 @@ export const parseGeminiError = (error: any): string => {
         return '【AI利用制限】短時間の利用上限に達しました。1分ほど待ってから再試行してください。（プランの制限によるものです）';
     }
 
+    if (
+        errorMessage.includes('API key was reported as leaked') ||
+        errorMessage.includes('PERMISSION_DENIED')
+    ) {
+        return 'Gemini APIキーが漏洩済みとして無効化されています。Google AI Studioで新しいAPIキーを発行し、.envのVITE_GEMINI_API_KEYに設定してください。';
+    }
+
     // 400 Bad Request
     if (errorMessage.includes('400') || errorMessage.includes('INVALID_ARGUMENT')) {
         return '画像の形式が正しくないか、読み込めませんでした。別の画像を試すか、画像サイズを小さくしてください。';
