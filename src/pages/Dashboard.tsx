@@ -283,7 +283,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen p-4 sm:p-0">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3.5 gap-4">
         <div className="flex items-center">
           <div>
             <div>
@@ -326,22 +326,22 @@ const Dashboard: React.FC = () => {
 
 
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <Suspense fallback={<div className="h-[620px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[620px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3.5">
+        <Suspense fallback={<div className="h-[580px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
+          <div className="h-[580px]">
             <RevenueChart transactions={transactions} selectedYear={selectedYear} />
           </div>
         </Suspense>
-        <Suspense fallback={<div className="h-[620px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[620px]">
+        <Suspense fallback={<div className="h-[580px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
+          <div className="h-[580px]">
             <ExpenseChart transactions={transactions} selectedYear={selectedYear} />
           </div>
         </Suspense>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-        <Suspense fallback={<div className="h-[650px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[650px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <Suspense fallback={<div className="h-[480px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
+          <div className="h-[480px]">
             <TransactionTable
               transactions={transactions}
               onOpenCreateModal={() => setShowCreateForm(true)}
@@ -350,8 +350,8 @@ const Dashboard: React.FC = () => {
             />
           </div>
         </Suspense>
-        <Suspense fallback={<div className="h-[650px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[650px]">
+        <Suspense fallback={<div className="h-[480px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
+          <div className="h-[480px]">
             <BudgetControlCard
               transactions={transactions}
               receipts={receipts}

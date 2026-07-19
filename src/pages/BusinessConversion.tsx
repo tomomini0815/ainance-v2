@@ -753,8 +753,8 @@ const BusinessConversion: React.FC = () => {
     <div className="min-h-screen bg-background">
       {/* HeaderコンポーネントはApp.tsxでレンダリングされるため、ここでは削除 */}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
+        <div className="mb-4">
           <Link to="/dashboard" className="flex items-center text-primary hover:text-primary/80 mb-4">
             <ArrowLeft className="h-5 w-5 mr-2" />
             ダッシュボードに戻る
@@ -764,7 +764,7 @@ const BusinessConversion: React.FC = () => {
         </div>
 
         {/* 業態変換ガイド */}
-        <div className="bg-surface rounded-lg shadow-md p-6 mb-8 border border-border">
+        <div className="bg-surface rounded-lg shadow-md p-4 mb-4 border border-border">
           <h2 className="text-xl font-semibold text-text-main mb-4">変換手順</h2>
           <div className="space-y-4">
             {currentSteps.map((step) => (
@@ -782,8 +782,8 @@ const BusinessConversion: React.FC = () => {
         </div>
 
         {/* 必要な書類テンプレート */}
-        <div className="bg-surface rounded-lg shadow-md p-6 border border-border">
-          <div className="flex justify-between items-center mb-6">
+        <div className="bg-surface rounded-lg shadow-md p-4 border border-border">
+          <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-semibold text-text-main">必要な書類テンプレート</h2>
             <div className="flex space-x-2">
               <button
@@ -804,7 +804,7 @@ const BusinessConversion: React.FC = () => {
           </div>
 
           {/* 検索とフィルター */}
-          <div className="mb-6 flex flex-col sm:flex-row gap-4">
+          <div className="mb-4 flex flex-col sm:flex-row gap-3">
             <div className="flex-1">
               <input
                 type="text"
@@ -839,7 +839,7 @@ const BusinessConversion: React.FC = () => {
           </div>
 
           {/* 書類リスト */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {filteredDocuments.map((document) => (
               <div key={document.id} className="bg-surface border border-border rounded-lg p-4 hover:shadow-md transition-shadow">
                 {editingId === document.id ? (

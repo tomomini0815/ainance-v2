@@ -146,9 +146,9 @@ const BudgetAnalysisPage: React.FC = () => {
 
     return (
         <div className="min-h-screen pb-20 bg-background">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-4">
                         <Link to="/" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
                             <ArrowLeft className="w-6 h-6 text-text-muted" />
@@ -165,7 +165,7 @@ const BudgetAnalysisPage: React.FC = () => {
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                     <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
                         <div className="text-[10px] text-text-muted mb-0.5">総予算</div>
                         <div className="text-lg font-bold text-text-main">{budget.toLocaleString()}円</div>
@@ -206,16 +206,16 @@ const BudgetAnalysisPage: React.FC = () => {
                 </div>
 
                 {/* Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                    <div className="lg:col-span-2 bg-white dark:bg-surface p-6 rounded-2xl border border-border shadow-sm">
-                        <h3 className="text-lg font-bold text-text-main mb-6">カテゴリ別 予実対比</h3>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                    <div className="lg:col-span-2 bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm">
+                        <h3 className="text-lg font-bold text-text-main mb-4">カテゴリ別 予実対比</h3>
                         <div className="h-80">
                             <Bar data={barChartData} options={barChartOptions} />
                         </div>
                     </div>
 
                     {/* Breakdown List */}
-                    <div className="bg-white dark:bg-surface p-6 rounded-2xl border border-border shadow-sm">
+                    <div className="bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm">
                         <h3 className="text-lg font-bold text-text-main mb-4">支出内訳トップ</h3>
                         <div className="space-y-4 overflow-y-auto max-h-80 pr-2">
                             {analysis.categories.map((cat, i) => (

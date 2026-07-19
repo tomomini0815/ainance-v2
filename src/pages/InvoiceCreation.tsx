@@ -811,7 +811,7 @@ const InvoiceCreation: React.FC = () => {
   }, [creatorId])
 
   return (
-    <div className="min-h-screen bg-background p-3 sm:p-4 md:p-8">
+    <div className="min-h-screen bg-background p-2 sm:p-3 md:p-4">
       <div className="max-w-6xl mx-auto">
         {/* ヘッダー */}
         {/* ヘッダー */}

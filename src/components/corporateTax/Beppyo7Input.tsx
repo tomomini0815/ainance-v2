@@ -38,7 +38,7 @@ export const Beppyo7Input: React.FC<Props> = ({ data, onChange }) => {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <h3 className="text-lg font-bold text-text-main">別表七（一）欠損金又は災害損失金の損金算入等に関する明細書</h3>
 
             <div className="grid grid-cols-2 gap-4">

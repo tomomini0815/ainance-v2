@@ -295,9 +295,9 @@ const AITransactionList: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
         {/* 強化されたヘッダー */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4">
           <div className="flex items-center mb-4 lg:mb-0">
             <Link to="/dashboard" className="mr-4 p-2 rounded-lg bg-surface hover:bg-surface-highlight transition-colors">
               <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
@@ -357,9 +357,9 @@ const AITransactionList: React.FC = () => {
 
         {/* AI学習システム詳細 */}
         {showLearningDetails && (
-          <div className="mb-8 space-y-6">
+          <div className="mb-4 space-y-4">
             {/* メイン統計カード */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="bg-surface p-6 rounded-xl shadow-sm border border-border relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-full -mr-10 -mt-10"></div>
                 <div className="relative">
@@ -552,7 +552,7 @@ const AITransactionList: React.FC = () => {
         )}
 
         {/* 検索・フィルター */}
-        <div className="bg-surface p-6 rounded-xl shadow-sm border border-border mb-6">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-border mb-4">
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="relative">

@@ -57,7 +57,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
     const calculatedIncome = data.beppyo4.netIncomeFromPL + totalAdditions - totalSubtractions;
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <div className="bg-info/5 border border-info/20 rounded-lg p-3 flex items-start gap-3 mb-4">
                 <Info className="w-4 h-4 text-info shrink-0 mt-0.5" />
                 <p className="text-xs text-text-muted">
@@ -67,9 +67,9 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
             </div>
 
             {/* 当期純利益 */}
-            <div className="bg-surface p-5 rounded-xl border border-border shadow-sm">
+            <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
                 <div className="flex items-center gap-3 mb-4">
-                    <span className="w-8 h-8 flex items-center justify-center bg-slate-800 text-white rounded font-bold text-sm">1</span>
+                    <span className="w-8 h-8 flex items-center justify-center bg-surface-highlight text-text-main rounded font-bold text-sm">1</span>
                     <label className="block text-sm font-bold text-text-main">当期利益又は当期欠損の額</label>
                 </div>
                 <MoneyInput
@@ -80,10 +80,10 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
             </div>
 
             {/* 加算項目 */}
-            <div className="bg-surface p-5 rounded-xl border border-border shadow-sm">
-                <div className="flex justify-between items-center mb-6">
+            <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
+                <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
-                        <span className="w-8 h-8 flex items-center justify-center bg-red-600 text-white rounded font-bold text-sm">＋</span>
+                        <span className="w-8 h-8 flex items-center justify-center bg-error text-white rounded font-bold text-sm">＋</span>
                         <h4 className="font-bold text-text-main text-lg">加算（損金不算入・益金算入）</h4>
                     </div>
                 </div>
@@ -91,7 +91,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                 <div className="space-y-4">
                     {/* Fixed Addition Items */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-4 bg-white dark:bg-slate-800 rounded-lg border border-border">
+                        <div className="p-4 bg-error/5 rounded-lg border border-error/10">
                             <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">法人税・住民税の損金不算入</label>
                             <MoneyInput
                                 value={data.beppyo4.nonDeductibleTaxes}
@@ -99,7 +99,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                                 className="input-base w-full font-mono text-base"
                             />
                         </div>
-                        <div className="p-4 bg-white dark:bg-slate-800/50 rounded-lg border border-border">
+                        <div className="p-4 bg-error/5 rounded-lg border border-error/10">
                             <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">交際費等の損金不算入</label>
                             <MoneyInput
                                 value={data.beppyo4.nonDeductibleEntertainment}
@@ -107,8 +107,8 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                                 className="input-base w-full font-mono text-base"
                             />
                         </div>
-                        <div className="p-4 bg-white dark:bg-slate-800 rounded-lg border border-border">
-                            <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">減価償却の償却超過額</label>
+                        <div className="p-4 bg-error/5 rounded-lg border border-error/10">
+                            <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">減価償却 of 償却超過額</label>
                             <MoneyInput
                                 value={data.beppyo4.excessDepreciation}
                                 onChange={(val) => handleChange('excessDepreciation', val)}
@@ -141,7 +141,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                                         onChange={(val) => handleItemChange('otherAdditions', item.id, 'amount', val)}
                                         className="input-base w-full font-mono text-right py-1.5"
                                     />
-                                    <button onClick={() => handleRemoveItem('otherAdditions', item.id)} className="text-text-muted hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button onClick={() => handleRemoveItem('otherAdditions', item.id)} className="text-text-muted hover:text-error p-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                         <Trash2 className="w-4 h-4" />
                                     </button>
                                 </div>
@@ -151,16 +151,16 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
 
                     <div className="pt-4 mt-2 border-t border-border flex justify-end items-center gap-4">
                         <span className="text-sm font-bold text-text-muted">加算計</span>
-                        <span className="text-xl font-mono font-bold text-red-500">¥{totalAdditions.toLocaleString()}</span>
+                        <span className="text-xl font-mono font-bold text-error">¥{totalAdditions.toLocaleString()}</span>
                     </div>
                 </div>
             </div>
 
             {/* 減算項目 */}
-            <div className="bg-surface p-5 rounded-xl border border-border shadow-sm">
-                <div className="flex justify-between items-center mb-6">
+            <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
+                <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
-                        <span className="w-8 h-8 flex items-center justify-center bg-blue-600 text-white rounded font-bold text-sm">－</span>
+                        <span className="w-8 h-8 flex items-center justify-center bg-primary text-white rounded font-bold text-sm">－</span>
                         <h4 className="font-bold text-text-main text-lg">減算（損金算入・益金不算入）</h4>
                     </div>
                 </div>
@@ -168,7 +168,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                 <div className="space-y-4">
                     {/* Fixed Subtraction Items */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-4 bg-blue-50/20 dark:bg-blue-900/20 rounded-lg border border-border">
+                        <div className="p-4 bg-primary/5 rounded-lg border border-primary/10">
                             <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">事業税等の損金算入</label>
                             <MoneyInput
                                 value={data.beppyo4.deductibleEnterpriseTax}
@@ -176,7 +176,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                                 className="input-base w-full font-mono text-base"
                             />
                         </div>
-                        <div className="p-4 bg-blue-50/20 dark:bg-blue-900/20 rounded-lg border border-border">
+                        <div className="p-4 bg-primary/5 rounded-lg border border-primary/10">
                             <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">受取配当等の益金不算入</label>
                             <MoneyInput
                                 value={data.beppyo4.dividendExclusion}
@@ -210,7 +210,7 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                                         onChange={(val) => handleItemChange('otherSubtractions', item.id, 'amount', val)}
                                         className="input-base w-full font-mono text-right py-1.5"
                                     />
-                                    <button onClick={() => handleRemoveItem('otherSubtractions', item.id)} className="text-text-muted hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button onClick={() => handleRemoveItem('otherSubtractions', item.id)} className="text-text-muted hover:text-error p-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                         <Trash2 className="w-4 h-4" />
                                     </button>
                                 </div>
@@ -220,29 +220,29 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
 
                     <div className="pt-4 mt-2 border-t border-border flex justify-end items-center gap-4">
                         <span className="text-sm font-bold text-text-muted">減算計</span>
-                        <span className="text-xl font-mono font-bold text-blue-500">¥{totalSubtractions.toLocaleString()}</span>
+                        <span className="text-xl font-mono font-bold text-primary">¥{totalSubtractions.toLocaleString()}</span>
                     </div>
                 </div>
             </div>
 
             {/* 所得金額 */}
-            <div className="bg-gradient-to-r from-primary to-primary-light p-8 rounded-2xl border border-primary/20 shadow-xl shadow-primary/10 transition-all hover:shadow-2xl hover:shadow-primary/20">
-                <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <div className="flex items-center gap-2 mb-2">
-                            <span className="w-10 h-10 flex items-center justify-center bg-white/20 backdrop-blur-md text-white rounded-lg font-bold text-lg">48</span>
-                            <label className="text-xl font-bold text-white">所得金額又は欠損金額</label>
+                            <span className="w-8 h-8 flex items-center justify-center bg-primary/10 text-primary rounded font-bold text-sm">48</span>
+                            <label className="text-lg font-bold text-text-main">所得金額又は欠損金額</label>
                         </div>
-                        <p className="text-primary-light/80 text-sm max-w-sm">
-                            （1 + 加算計 - 減算計）
+                        <p className="text-text-muted text-xs max-w-sm leading-relaxed">
+                            （1 + 加算計 - 減算計）<br />
                             この金額が別表一の「課税標準額」の計算の基礎となります。
                         </p>
                     </div>
                     <div className="text-right">
-                        <div className="text-4xl md:text-5xl font-mono font-black text-white drop-shadow-lg">
+                        <div className="text-3xl font-mono font-black text-primary">
                             ¥{calculatedIncome.toLocaleString()}
                         </div>
-                        <div className="mt-2 text-white/60 text-xs font-medium uppercase tracking-widest">Calculated Taxable Income</div>
+                        <div className="mt-1 text-text-muted text-[10px] font-medium uppercase tracking-widest">Calculated Taxable Income</div>
                     </div>
                 </div>
             </div>

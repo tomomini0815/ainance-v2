@@ -301,17 +301,17 @@ const AutoImport: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex items-center mb-6">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
+        <div className="flex items-center mb-4">
           <Link to="/tax-filing-support" className="mr-4">
             <ArrowLeft className="w-6 h-6 text-gray-600 hover:text-gray-900" />
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">{documentDetails.name} 自動取り込み</h1>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
               <h2 className="text-lg font-medium text-gray-900 mb-4">ファイルアップロード</h2>
 
               <div
@@ -527,7 +527,7 @@ const AutoImport: React.FC = () => {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
               <h2 className="text-lg font-medium text-gray-900 mb-4">書類情報</h2>
               <dl className="space-y-2">
                 <div>
@@ -547,7 +547,7 @@ const AutoImport: React.FC = () => {
               </dl>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
               <h2 className="text-lg font-medium text-gray-900 mb-4">テンプレート</h2>
               <div className="space-y-3">
                 <select

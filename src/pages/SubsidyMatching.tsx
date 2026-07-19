@@ -152,7 +152,7 @@ const SubsidyMatching: React.FC = () => {
         <div className="bg-background min-h-full p-4 sm:p-0">
             <div className="mx-auto">
                 {/* ヘッダー */}
-                <div className="flex items-center mb-6">
+                <div className="flex items-center mb-4">
                     <Link to="/dashboard" className="mr-4">
                         <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
                     </Link>
@@ -347,8 +347,8 @@ const SubsidyMatching: React.FC = () => {
                         {applicationDraft && selectedSubsidy && (
                             <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                                 <div className="bg-surface border border-border rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-                                    <div className="p-6">
-                                        <div className="flex items-center justify-between mb-6">
+                                    <div className="p-4">
+                                        <div className="flex items-center justify-between mb-4">
                                             <div>
                                                 <h2 className="text-2xl font-bold text-text-main">
                                                     {isDraftCompleted ? 'AI申請書下書き' : 'AI申請概要ガイド'}
@@ -367,7 +367,7 @@ const SubsidyMatching: React.FC = () => {
                                         </div>
 
                                         {/* 所要時間 */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                             <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
                                                 <div className="flex items-center gap-2">
                                                     <Clock className="w-5 h-5 text-blue-500" />
@@ -393,7 +393,7 @@ const SubsidyMatching: React.FC = () => {
                                         </div>
 
                                         {applicationDraft.strategicAdvice && applicationDraft.strategicAdvice.length > 0 && (
-                                            <div className="border border-amber-200 bg-amber-50/50 rounded-lg p-4 mb-6">
+                                            <div className="border border-amber-200 bg-amber-50/50 rounded-lg p-3 mb-4">
                                                 <h4 className="text-xs font-bold text-amber-900 mb-2 flex items-center gap-1">
                                                     <Lightbulb className="w-3 h-3" />
                                                     さらに採択率を上げるためのアドバイス
@@ -410,7 +410,7 @@ const SubsidyMatching: React.FC = () => {
                                         )}
 
                                         {/* セクション */}
-                                        <div className="space-y-6 mb-6">
+                                        <div className="space-y-4 mb-4">
                                             {applicationDraft.sections.map((section, index) => (
                                                 <div key={index} className="border border-border rounded-lg p-4 bg-background">
                                                     <div className="flex items-center justify-between mb-3">
@@ -457,7 +457,7 @@ const SubsidyMatching: React.FC = () => {
                                         </div>
 
                                         {/* チェックリスト */}
-                                        <div className="border border-border rounded-lg p-4 mb-6">
+                                        <div className="border border-border rounded-lg p-3 mb-4">
                                             <h3 className="text-lg font-bold text-text-main mb-3">提出前チェックリスト</h3>
                                             <ul className="space-y-2">
                                                 {applicationDraft.checklist.map((item, index) => (

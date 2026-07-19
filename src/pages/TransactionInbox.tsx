@@ -114,7 +114,7 @@ const TransactionInbox: React.FC = () => {
     }
 
     return (
-        <div className="container mx-auto px-4 py-8 max-w-5xl">
+        <div className="container mx-auto px-2 py-3 max-w-5xl">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
                     <button

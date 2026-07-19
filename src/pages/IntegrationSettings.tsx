@@ -241,9 +241,9 @@ const IntegrationSettings: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
         {/* Under Development Notice */}
-        <div className="bg-surface border border-border rounded-lg p-4 mb-6 flex items-start gap-4 shadow-sm">
+        <div className="bg-surface border border-border rounded-lg p-4 mb-4 flex items-start gap-4 shadow-sm">
           <AlertCircle className="w-5 h-5 text-amber-500/80 shrink-0 mt-0.5" />
           <div className="text-sm">
             <h3 className="text-base font-semibold text-text-main mb-1">
@@ -256,7 +256,7 @@ const IntegrationSettings: React.FC = () => {
           </div>
         </div>
         {/* ヘッダー */}
-        <div className="flex items-center mb-6">
+        <div className="flex items-center mb-4">
           <Link to="/dashboard" className="mr-4">
             <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
           </Link>
@@ -267,7 +267,7 @@ const IntegrationSettings: React.FC = () => {
         </div>
 
         {/* タブナビゲーション */}
-        <div className="bg-surface rounded-xl shadow-sm border border-border mb-6 overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
           <div>
             <nav className="flex space-x-8 px-6">
               <button

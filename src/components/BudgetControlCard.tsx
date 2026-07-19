@@ -387,7 +387,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                                     <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-gray-300"></div>目安</div>
                                 </div>
                             </div>
-                            <div className="relative" style={{ height: `${Math.max(120, budgetData.chartData.labels.length * 35)}px` }}>
+                            <div className="relative" style={{ height: `${Math.max(100, budgetData.chartData.labels.length * 25)}px` }}>
                                 <Bar data={budgetData.chartData} options={chartOptions} />
                             </div>
                         </div>
@@ -446,7 +446,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                                     <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-emerald-500"></div>累計実績</div>
                                 </div>
                             </div>
-                            <div className="relative" style={{ height: `${Math.max(120, totalBudgetData.chartData.labels.length * 35)}px` }}>
+                            <div className="relative" style={{ height: `${Math.max(100, totalBudgetData.chartData.labels.length * 25)}px` }}>
                                 <Bar data={totalBudgetData.chartData} options={chartOptions} />
                             </div>
                         </div>

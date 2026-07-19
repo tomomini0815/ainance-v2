@@ -1790,7 +1790,7 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
 
     return (
         <div className="min-h-screen bg-background">
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div className="w-full px-2 sm:px-4 lg:px-5 py-3">
                 {/* ヘッダー */}
                 <div className="mb-4">
                     <div className="flex items-center justify-between mb-3">

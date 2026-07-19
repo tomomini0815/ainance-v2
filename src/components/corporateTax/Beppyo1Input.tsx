@@ -39,7 +39,7 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
     const finalNationalTax = data.beppyo1.corporateTaxAmount - data.beppyo1.specialTaxCredit - data.beppyo1.nationalInterimPayment;
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
             {/* National Tax Section */}
             <div className="space-y-4">
                 <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
@@ -49,7 +49,7 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
                         <div className="flex items-center gap-3 mb-3">
-                            <span className="w-6 h-6 flex items-center justify-center bg-slate-800 text-white rounded font-bold text-xs">1</span>
+                            <span className="w-6 h-6 flex items-center justify-center bg-surface-highlight text-text-main rounded font-bold text-xs">1</span>
                             <label className="block text-xs font-bold text-text-main">法人税 課税標準額</label>
                         </div>
                         <MoneyInput
@@ -60,7 +60,7 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                     <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
                         <div className="flex items-center gap-3 mb-3">
-                            <span className="w-6 h-6 flex items-center justify-center bg-slate-800 text-white rounded font-bold text-xs">2</span>
+                            <span className="w-6 h-6 flex items-center justify-center bg-surface-highlight text-text-main rounded font-bold text-xs">2</span>
                             <label className="block text-xs font-bold text-text-main">法人税 算出税額</label>
                         </div>
                         <MoneyInput
@@ -71,7 +71,7 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                     <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
                         <div className="flex items-center gap-3 mb-3">
-                            <span className="w-6 h-6 flex items-center justify-center bg-slate-800 text-white rounded font-bold text-xs">10</span>
+                            <span className="w-6 h-6 flex items-center justify-center bg-surface-highlight text-text-main rounded font-bold text-xs">10</span>
                             <label className="block text-xs font-bold text-text-main">法人税 税額控除額</label>
                         </div>
                         <MoneyInput
@@ -80,21 +80,21 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                             className="input-base w-full font-mono text-base"
                         />
                     </div>
-                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-blue-500">
+                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-primary">
                         <div className="flex items-center gap-3 mb-3">
-                            <span className="w-6 h-6 flex items-center justify-center bg-blue-600 text-white rounded font-bold text-xs">12</span>
-                            <label className="block text-xs font-bold text-text-main font-bold text-blue-600">法人税 中間納付額</label>
+                            <span className="w-6 h-6 flex items-center justify-center bg-primary text-white rounded font-bold text-xs">12</span>
+                            <label className="block text-xs font-bold text-text-main font-bold text-primary">法人税 中間納付額</label>
                         </div>
                         <MoneyInput
                             value={data.beppyo1.nationalInterimPayment}
                             onChange={(val) => handleChange('nationalInterimPayment', val)}
-                            className="input-base w-full font-mono text-base border-blue-200 focus:border-blue-500"
+                            className="input-base w-full font-mono text-base border-primary/20 focus:border-primary"
                         />
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm bg-white dark:bg-slate-800">
+                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm">
                         <label className="block text-xs font-bold text-text-muted mb-3 uppercase tracking-wider">地方法人税 算出税額 (法人税×10.3%)</label>
                         <MoneyInput
                             value={data.beppyo1.localCorporateTaxAmount}
@@ -102,12 +102,12 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                             className="input-base w-full font-mono text-base bg-transparent"
                         />
                     </div>
-                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-blue-500">
-                        <label className="block text-xs font-bold text-blue-600 mb-3 uppercase tracking-wider">地方法人税 中間納付額</label>
+                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-primary">
+                        <label className="block text-xs font-bold text-primary mb-3 uppercase tracking-wider">地方法人税 中間納付額</label>
                         <MoneyInput
                             value={data.beppyo1.localInterimPayment}
                             onChange={(val) => handleChange('localInterimPayment', val)}
-                            className="input-base w-full font-mono text-base border-blue-200 focus:border-blue-500"
+                            className="input-base w-full font-mono text-base border-primary/20 focus:border-primary"
                         />
                     </div>
                 </div>
@@ -162,15 +162,15 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-blue-500">
-                        <label className="block text-xs font-bold text-blue-600 mb-3">地方税 中間納付合計</label>
+                    <div className="bg-surface p-4 rounded-xl border border-border shadow-sm border-l-4 border-l-primary">
+                        <label className="block text-xs font-bold text-primary mb-3">地方税 中間納付合計</label>
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
                                 <span className="text-[10px] text-text-muted w-12">住民税:</span>
                                 <MoneyInput
                                     value={data.beppyo1.inhabitantInterimPayment}
                                     onChange={(val) => handleChange('inhabitantInterimPayment', val)}
-                                    className="input-base flex-1 font-mono text-sm py-1 border-blue-100"
+                                    className="input-base flex-1 font-mono text-sm py-1 border-primary/10"
                                 />
                             </div>
                             <div className="flex items-center gap-2">
@@ -187,12 +187,10 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
             </div>
 
             {/* 確定税額 (法人税のみ) */}
-            <div className="bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 p-8 rounded-2xl border border-primary/20 dark:border-white/5 shadow-xl shadow-primary/5 dark:shadow-2xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
-                    <Calculator size={120} />
-                </div>
+            <div className="bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 p-4 rounded-2xl border border-primary/20 dark:border-white/5 shadow-xl shadow-primary/5 dark:shadow-2xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-full -mr-10 -mt-10" />
 
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
+                <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
                         <div className="flex items-center gap-3 mb-3">
                             <span className="w-10 h-10 flex items-center justify-center bg-primary text-white rounded-lg font-bold text-lg shadow-lg shadow-primary/30">13</span>
@@ -219,8 +217,8 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
             </div>
 
             {/* 高精度キャリブレーション（印字位置微調整） */}
-            <div className="mt-8 bg-surface-highlight/10 border border-primary/20 rounded-2xl p-6 backdrop-blur-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="mt-4 bg-surface-highlight/10 border border-primary/20 rounded-2xl p-4 backdrop-blur-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-primary/20 rounded-lg">
                             <MousePointer2 className="w-5 h-5 text-primary" />
@@ -243,7 +241,7 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* 左右調整 (X軸) */}
                     <div className="space-y-4">
                         <div className="flex justify-between items-end">
@@ -287,9 +285,9 @@ export const Beppyo1Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                 </div>
 
-                <div className="mt-6 flex items-start gap-2 p-3 bg-blue-500/5 dark:bg-blue-900/20 rounded-xl border border-blue-500/10">
-                    <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                    <p className="text-[10px] text-blue-600/80 leading-relaxed">
+                <div className="mt-6 flex items-start gap-2 p-3 bg-primary/5 rounded-xl border border-primary/10">
+                    <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <p className="text-[10px] text-primary/80 leading-relaxed">
                         印字が枠のあとに続く場合は「右方向・下方向」に、枠の前に来る場合は「左方向・上方向」にスライダーを動かしてください。
                         一度調整してPDFを出力し、結果を確認しながら微調整を行うのが最も確実です。
                     </p>

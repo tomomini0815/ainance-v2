@@ -137,9 +137,9 @@ const CumulativeAnalysisPage: React.FC = () => {
 
     return (
         <div className="min-h-screen pb-20 bg-background">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-4">
                         <Link to="/" className="p-2 hover:bg-surface-highlight rounded-full transition-colors border border-border">
                             <ArrowLeft className="w-6 h-6 text-text-muted" />
@@ -156,7 +156,7 @@ const CumulativeAnalysisPage: React.FC = () => {
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                     <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
                         <div className="text-[10px] text-text-muted mb-0.5">累計予算合計</div>
                         <div className="text-lg font-bold text-text-main">{analysis.cumulativeBudget.toLocaleString()}円</div>
@@ -197,9 +197,9 @@ const CumulativeAnalysisPage: React.FC = () => {
                 </div>
 
                 {/* Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                    <div className="lg:col-span-2 bg-white dark:bg-surface p-6 rounded-2xl border border-border shadow-sm">
-                        <div className="flex items-center justify-between mb-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                    <div className="lg:col-span-2 bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm">
+                        <div className="flex items-center justify-between mb-4">
                             <h3 className="text-lg font-bold text-text-main">累計支出内訳（カテゴリ別）</h3>
                             <History className="w-5 h-5 text-text-muted" />
                         </div>
@@ -209,7 +209,7 @@ const CumulativeAnalysisPage: React.FC = () => {
                     </div>
 
                     {/* Breakdown List */}
-                    <div className="bg-white dark:bg-surface p-6 rounded-2xl border border-border shadow-sm flex flex-col">
+                    <div className="bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm flex flex-col">
                         <h3 className="text-lg font-bold text-text-main mb-4">累計ランキング</h3>
                         <div className="space-y-4 overflow-y-auto flex-1 pr-2 custom-scrollbar">
                             {analysis.categories.map((cat, i) => (

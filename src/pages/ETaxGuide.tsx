@@ -72,15 +72,15 @@ const ETaxGuide: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex items-center mb-6">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
+        <div className="flex items-center mb-4">
           <Link to="/tax-filing-support" className="mr-4">
             <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
           </Link>
           <h1 className="text-2xl font-bold text-text-main">電子申告システム(e-Tax)利用ガイド</h1>
         </div>
 
-        <div className="bg-surface rounded-xl shadow-sm border border-border p-6 mb-6">
+        <div className="bg-surface rounded-xl shadow-sm border border-border p-4 mb-4">
           <div className="flex items-center mb-4">
             <ExternalLink className="h-8 w-8 text-primary mr-3" />
             <h2 className="text-xl font-bold text-text-main">e-Taxとは</h2>

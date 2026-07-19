@@ -277,7 +277,7 @@ export const CorporateTaxInputForm: React.FC = () => {
                 <div>
                     <p className="font-bold">公式様式PDFを出力しました</p>
                     <p className="text-xs mt-1">成功: {successes.join(', ')}</p>
-                    {errors.length > 0 && <p className="text-xs text-red-500 mt-1">失敗: {errors.join(', ')}</p>}
+                    {errors.length > 0 && <p className="text-xs text-error mt-1">失敗: {errors.join(', ')}</p>}
                 </div>
             );
         } catch (error: any) {
@@ -401,9 +401,9 @@ export const CorporateTaxInputForm: React.FC = () => {
 
     return (
         <div className="bg-background min-h-screen">
-            <div className="max-w-[1280px] mx-auto px-4 py-8">
+            <div className="max-w-[1280px] mx-auto px-2 py-3">
                 {/* Main Page Header */}
-                <div className="mb-6 sm:mb-8">
+                <div className="mb-4 sm:mb-5">
                     <h1 className="text-xl sm:text-2xl font-bold text-text-main whitespace-nowrap">法人税申告書エディタ</h1>
                     <p className="text-xs sm:text-base text-text-muted mt-1">
                         法人税申告書類の各項目を詳細に入力・編集します
@@ -411,63 +411,50 @@ export const CorporateTaxInputForm: React.FC = () => {
                 </div>
 
                 {/* Styled Tabs Section */}
-                <div className="mb-6 overflow-x-auto pb-2 scrollbar-hide">
-                    <nav className="inline-flex bg-white dark:bg-[#1e293b]/80 backdrop-blur-md p-1 rounded-full border border-transparent dark:border-white/10 shadow-sm dark:shadow-none min-w-max items-stretch">
-                        {Object.entries(tabDetails).map(([id, detail]) => {
-                            const Icon = detail.icon;
-                            const isActive = activeTab === id;
+                <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
+                    <div className="overflow-x-auto scrollbar-hide">
+                        <nav className="flex space-x-6 px-4">
+                            {Object.entries(tabDetails).map(([id, detail]) => {
+                                const Icon = detail.icon;
+                                const isActive = activeTab === id;
 
-                            // Split label: Main + (Sub)
-                            const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
-                            const mainLabel = match ? match[1] : detail.label;
-                            const subLabel = match ? match[2].replace(/[（()）]/g, '') : null; // Strip parens for cleaner 2nd line? 
-                            // User said "()の部分" (The part in parens). Usually implies keeping the content.
-                            // I will render it small.
+                                // Split label: Main + (Sub)
+                                const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
+                                const mainLabel = match ? match[1] : detail.label;
+                                const subLabel = match ? match[2].replace(/[（()）]/g, '') : null;
 
-                            return (
-                                <button
-                                    key={id}
-                                    onClick={() => setActiveTab(id as any)}
-                                    className={`
-                                        relative flex flex-col items-center justify-center px-4 py-2 rounded-full transition-colors duration-200 min-h-[56px] min-w-[100px] overflow-hidden
-                                        ${isActive
-                                            ? 'text-primary bg-white dark:bg-transparent'
-                                            : 'text-slate-500 bg-white hover:text-slate-700 hover:bg-slate-50 dark:text-slate-400 dark:bg-transparent dark:hover:text-slate-200 dark:hover:bg-white/5'
-                                        }
-                                    `}
-                                >
-                                    {isActive && (
-                                        <motion.div
-                                            layoutId="activeTabIndicator"
-                                            className="absolute bottom-0 left-3 right-3 h-[4px] bg-primary rounded-sm shadow-[0_-2px_8px_rgba(var(--color-primary),0.5)]"
-                                            transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
-                                        />
-                                    )}
-
-                                    <div className="relative z-10 flex flex-col items-center leading-tight">
+                                return (
+                                    <button
+                                        key={id}
+                                        onClick={() => setActiveTab(id as any)}
+                                        className={`flex flex-col items-center justify-center py-3 px-1 border-b-2 font-medium text-sm transition-all whitespace-nowrap min-w-[90px] ${isActive
+                                            ? 'border-primary text-primary'
+                                            : 'border-transparent text-text-muted hover:text-text-main'
+                                            }`}
+                                    >
                                         <div className="flex items-center gap-1.5 mb-0.5">
-                                            <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-primary' : 'text-slate-500 dark:text-slate-400'}`} />
-                                            <span className="text-sm font-bold tracking-tight whitespace-nowrap">{mainLabel}</span>
+                                            <Icon className="w-3.5 h-3.5" />
+                                            <span className="font-bold tracking-tight">{mainLabel}</span>
                                         </div>
                                         {subLabel && (
-                                            <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-primary/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                            <span className="text-[10px] opacity-80">
                                                 {subLabel}
                                             </span>
                                         )}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </nav>
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    </div>
                 </div>
 
                 {/* Unified Card Container (Form + Sidebar) */}
                 <div className="bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
                     <div className="flex flex-col lg:flex-row">
                         {/* Main Content Area */}
-                        <div className="flex-1 p-3 lg:p-8 min-w-0">
+                        <div className="flex-1 p-3 lg:p-5 min-w-0">
                             {/* Dynamic Document Title & Description */}
-                            <div className="mb-8 pb-6 border-b border-border">
+                            <div className="mb-4 pb-4 border-b border-border">
                                 <h2 className="text-xl font-bold text-text-main flex items-center gap-2">
                                     {React.createElement(tabDetails[activeTab].icon, { className: "w-6 h-6 text-primary" })}
                                     {tabDetails[activeTab].title}
@@ -518,8 +505,8 @@ export const CorporateTaxInputForm: React.FC = () => {
 
                         {/* Right Sidebar */}
                         <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-border bg-surface-highlight/5">
-                            <div className="p-6 sticky top-0">
-                                <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider mb-4">アクション</h3>
+                            <div className="p-4 sticky top-0">
+                                <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider mb-3">アクション</h3>
                                 <div className="space-y-3">
                                     {/* 取引データ転記 */}
                                     <button
@@ -660,7 +647,7 @@ export const CorporateTaxInputForm: React.FC = () => {
                                                 setHasUnsavedChanges(true);
                                             }
                                         }}
-                                        className="w-full py-2.5 px-4 bg-transparent text-text-muted rounded-lg font-medium hover:bg-red-50 hover:text-red-500 transition-colors flex items-center justify-center gap-2"
+                                        className="w-full py-2.5 px-4 bg-transparent text-text-muted rounded-lg font-medium hover:bg-error/5 hover:text-error transition-colors flex items-center justify-center gap-2"
                                     >
                                         <RefreshCw className="w-4 h-4" />
                                         リセット

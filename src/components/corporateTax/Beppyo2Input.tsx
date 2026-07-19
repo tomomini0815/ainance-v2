@@ -78,7 +78,7 @@ export const Beppyo2Input: React.FC<Props> = ({ data, onChange }) => {
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
 
 
             {/* 基本情報 */}
@@ -179,7 +179,7 @@ export const Beppyo2Input: React.FC<Props> = ({ data, onChange }) => {
                         </div>
                     ))}
                     {beppyo2.shareholders.length === 0 && (
-                        <div className="p-8 text-center text-text-muted bg-surface rounded-xl border border-border">
+                        <div className="p-4 text-center text-text-muted bg-surface rounded-xl border border-border">
                             株主が登録されていません。「株主を追加」ボタンから追加してください。
                         </div>
                     )}

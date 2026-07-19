@@ -69,9 +69,9 @@ export const FinancialStatementsInput: React.FC<Props> = ({ data, onChange }) =>
     );
 
     return (
-        <div className="space-y-6">
-            <div className="bg-surface p-6 rounded-xl border border-border">
-                <div className="flex border-b border-border mb-6">
+        <div className="space-y-4">
+            <div className="bg-surface p-4 rounded-xl border border-border">
+                <div className="flex border-b border-border mb-4">
                     <button
                         className={`py-2 px-4 font-bold border-b-2 transition-colors ${subTab === 'bs' ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text-main'}`}
                         onClick={() => setSubTab('bs')}
@@ -87,7 +87,7 @@ export const FinancialStatementsInput: React.FC<Props> = ({ data, onChange }) =>
                 </div>
 
                 {subTab === 'bs' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* 資産の部 */}
                         <div>
                             <h3 className="font-bold text-text-main mb-3 bg-surface-highlight p-2 rounded">資産の部</h3>
@@ -156,7 +156,7 @@ export const FinancialStatementsInput: React.FC<Props> = ({ data, onChange }) =>
             </div>
 
             {(bs.totalAssets !== bs.totalLiabilitiesAndNetAssets) && subTab === 'bs' && (
-                <div className="bg-red-500/10 border border-red-500 text-red-500 p-4 rounded-lg">
+                <div className="bg-error/10 border border-error/20 text-error p-4 rounded-lg">
                     <strong>警告:</strong> 資産合計（{bs.totalAssets.toLocaleString()}円）と負債純資産合計（{bs.totalLiabilitiesAndNetAssets.toLocaleString()}円）が一致していません。
                     差額: {Math.abs(bs.totalAssets - bs.totalLiabilitiesAndNetAssets).toLocaleString()}円
                 </div>

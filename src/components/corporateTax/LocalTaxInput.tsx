@@ -42,7 +42,7 @@ export const LocalTaxInput: React.FC<Props> = ({ data, onChange }) => {
     );
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
             {/* 第六号様式 */}
             <div className="space-y-4">
                 <h3 className="text-lg font-bold text-text-main border-b border-border pb-2">

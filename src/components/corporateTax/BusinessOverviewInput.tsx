@@ -64,7 +64,7 @@ export const BusinessOverviewInput: React.FC<Props> = ({ data, onChange, current
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
             {/* Basic Information Section */}
             <div>
                 <div className="flex items-center justify-between mb-4">
@@ -82,8 +82,8 @@ export const BusinessOverviewInput: React.FC<Props> = ({ data, onChange, current
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-surface p-6 rounded-xl border border-border shadow-sm">
-                    <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface p-4 rounded-xl border border-border shadow-sm">
+                    <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-bold text-text-muted mb-1.5 flex items-center gap-1.5">
                                 <Building className="w-3.5 h-3.5" />

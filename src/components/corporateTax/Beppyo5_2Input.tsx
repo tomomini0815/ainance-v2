@@ -66,7 +66,7 @@ export const Beppyo5_2Input: React.FC<Props> = ({ data, onChange }) => {
     const totalPaid = beppyo5_2.items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4">
 
 
             {/* 1. 納付状況の入力 */}
@@ -155,7 +155,7 @@ export const Beppyo5_2Input: React.FC<Props> = ({ data, onChange }) => {
                         </div>
                     ))}
                     {beppyo5_2.items.length === 0 && (
-                        <div className="p-8 text-center text-text-muted bg-surface rounded-xl border border-border">
+                        <div className="p-4 text-center text-text-muted bg-surface rounded-xl border border-border">
                             納付記録がありません。「納付記録を追加」ボタンから追加してください。
                         </div>
                     )}

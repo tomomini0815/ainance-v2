@@ -263,9 +263,9 @@ export const TaxReturnInputForm: React.FC = () => {
 
     return (
         <div className="bg-background min-h-screen">
-            <div className="max-w-[1280px] mx-auto px-4 py-8">
+            <div className="max-w-[1280px] mx-auto px-2 py-3">
                 {/* Main Page Header */}
-                <div className="mb-6 sm:mb-8">
+                <div className="mb-4 sm:mb-5">
                     <h1 className="text-xl sm:text-2xl font-bold text-text-main whitespace-nowrap">申告書入力エディタ</h1>
                     <p className="text-xs sm:text-base text-text-muted mt-1">
                         確定申告書・青色申告決算書の各項目を詳細に入力・編集します
@@ -273,56 +273,45 @@ export const TaxReturnInputForm: React.FC = () => {
                 </div>
 
                 {/* Styled Tabs Section */}
-                <div className="mb-6 overflow-x-auto pb-2 scrollbar-hide">
-                    <nav className="inline-flex bg-white dark:bg-[#1e293b]/80 backdrop-blur-md p-1 rounded-full border border-transparent dark:border-white/10 min-w-max items-stretch shadow-sm dark:shadow-none">
-                        {Object.entries(tabDetails).map(([id, detail]) => {
-                            const Icon = detail.icon;
-                            const isActive = activeTab === id;
-                            const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
-                            const mainLabel = match ? match[1] : detail.label;
-                            const subLabel = match ? match[2].replace(/[（()）]/g, '') : null;
+                <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
+                    <div className="overflow-x-auto scrollbar-hide">
+                        <nav className="flex space-x-6 px-4">
+                            {Object.entries(tabDetails).map(([id, detail]) => {
+                                const Icon = detail.icon;
+                                const isActive = activeTab === id;
+                                const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
+                                const mainLabel = match ? match[1] : detail.label;
+                                const subLabel = match ? match[2].replace(/[（()）]/g, '') : null;
 
-                            return (
-                                <button
-                                    key={id}
-                                    onClick={() => setActiveTab(id as any)}
-                                    className={`
-                                        relative flex flex-col items-center justify-center px-4 py-2 rounded-full transition-colors duration-200 min-h-[56px] min-w-[100px]
-                                        ${isActive
-                                            ? 'text-primary bg-white dark:bg-transparent'
-                                            : 'text-slate-500 bg-white hover:text-slate-700 hover:bg-slate-50 dark:text-slate-400 dark:bg-transparent dark:hover:text-slate-200 dark:hover:bg-white/5'
-                                        }
-                                    `}
-                                >
-                                    {isActive && (
-                                        <motion.div
-                                            layoutId="activeTabIndicatorPersonal"
-                                            className="absolute bottom-0 left-3 right-3 h-[3px] bg-primary rounded-t-full shadow-[0_-2px_8px_rgba(var(--color-primary),0.5)]"
-                                            transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
-                                        />
-                                    )}
-
-                                    <div className="relative z-10 flex flex-col items-center leading-tight">
+                                return (
+                                    <button
+                                        key={id}
+                                        onClick={() => setActiveTab(id as any)}
+                                        className={`flex flex-col items-center justify-center py-3 px-1 border-b-2 font-medium text-sm transition-all whitespace-nowrap min-w-[90px] ${isActive
+                                            ? 'border-primary text-primary'
+                                            : 'border-transparent text-text-muted hover:text-text-main'
+                                            }`}
+                                    >
                                         <div className="flex items-center gap-1.5 mb-0.5">
-                                            <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-primary' : 'text-slate-500 dark:text-slate-400'}`} />
-                                            <span className="text-sm font-bold tracking-tight whitespace-nowrap">{mainLabel}</span>
+                                            <Icon className="w-3.5 h-3.5" />
+                                            <span className="font-bold tracking-tight">{mainLabel}</span>
                                         </div>
                                         {subLabel && (
-                                            <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-primary/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                            <span className="text-[10px] opacity-80">
                                                 {subLabel}
                                             </span>
                                         )}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </nav>
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    </div>
                 </div>
 
                 {/* Main Content Area with Sidebar */}
-                <div className="flex flex-col lg:flex-row bg-surface rounded-2xl shadow-xl border border-border overflow-hidden">
+                <div className="flex flex-col lg:flex-row bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
                     {/* Form Content */}
-                    <div className="flex-1 p-6 overflow-auto">
+                    <div className="flex-1 p-3 lg:p-5 overflow-auto">
                         {activeTab === 'check' && (
                             <TaxReturnPreflightCheck data={data} transactions={transactions} onChange={handleDataChange} />
                         )}

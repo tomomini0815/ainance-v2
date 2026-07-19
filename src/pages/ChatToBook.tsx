@@ -943,7 +943,7 @@ const ChatToBook: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
         <div className="flex items-center mb-6">
           <Link to="/dashboard" className="mr-4">
             <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
@@ -954,10 +954,10 @@ const ChatToBook: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
           {/* 音声入力セクション */}
-          <div className="lg:col-span-2 bg-surface rounded-xl shadow-sm border border-border p-3 md:p-6">
-            <div className="flex items-center justify-between mb-6">
+          <div className="lg:col-span-2 bg-surface rounded-xl shadow-sm border border-border p-3 md:p-4">
+            <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <h2 className="text-lg font-semibold text-text-main">音声で記録</h2>
                 {/* 連続記録モードトグル */}
@@ -1199,7 +1199,7 @@ const ChatToBook: React.FC = () => {
           </div>
 
           {/* 使い方セクション */}
-          <div className="hidden lg:block bg-surface rounded-xl shadow-sm border border-border p-6 h-fit sticky top-24">
+          <div className="hidden lg:block bg-surface rounded-xl shadow-sm border border-border p-4 h-fit sticky top-24">
             <div className="flex items-center gap-2 mb-4">
               <Info className="w-5 h-5 text-primary" />
               <h2 className="text-lg font-semibold text-text-main">使い方</h2>
@@ -1231,7 +1231,7 @@ const ChatToBook: React.FC = () => {
 
 
         {/* 取引一覧セクション */}
-        <div className="bg-surface rounded-xl shadow-sm border border-border p-3 md:p-6 mb-6">
+        <div className="bg-surface rounded-xl shadow-sm border border-border p-3 md:p-4 mb-4">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-text-main">取引一覧</h2>
             <p className="text-sm text-text-muted mt-1">

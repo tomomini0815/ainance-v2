@@ -147,7 +147,7 @@ const AccountSettings: React.FC = () => {
     ];
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <div>
                 <h1 className="text-2xl font-bold text-text-main">アカウント設定</h1>
                 <p className="mt-1 text-sm text-text-muted">プロフィール、ログイン情報、通知を管理します。</p>
@@ -169,7 +169,7 @@ const AccountSettings: React.FC = () => {
             </div>
 
             {section === 'profile' && (
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-4 lg:grid-cols-2">
                     <SettingsCard title="プロフィール情報">
                         <Field label="表示名" value={profile.name} onChange={(name) => setProfile({ ...profile, name })} />
                         <Field label="プロフィール画像URL" value={profile.avatarUrl} onChange={(avatarUrl) => setProfile({ ...profile, avatarUrl })} />
@@ -196,7 +196,7 @@ const AccountSettings: React.FC = () => {
             )}
 
             {section === 'security' && (
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-4 lg:grid-cols-2">
                     <SettingsCard title="パスワード変更" icon={KeyRound}>
                         <Field label="新しいパスワード" type="password" value={password} onChange={setPassword} />
                         <Field label="新しいパスワード（確認）" type="password" value={passwordConfirm} onChange={setPasswordConfirm} />

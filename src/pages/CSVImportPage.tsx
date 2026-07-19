@@ -178,10 +178,10 @@ const CSVImportPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-background">
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
                 {/* ヘッダー */}
                 {/* ヘッダー */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-3">
                     <div className="flex items-center">
                         <button
                             onClick={() => navigate(-1)}
@@ -215,7 +215,7 @@ const CSVImportPage: React.FC = () => {
                 </div>
 
                 {/* ステッププログレス */}
-                <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center justify-center mb-4">
                     {['upload', 'preview', 'result'].map((s, index) => (
                         <React.Fragment key={s}>
                             <div className="flex items-center">

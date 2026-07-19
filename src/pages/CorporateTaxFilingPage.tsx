@@ -1372,7 +1372,7 @@ const CorporateTaxFilingPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-background">
-            <main className="w-full px-4 sm:px-6 lg:px-8 py-6">
+            <main className="w-full px-2 sm:px-4 lg:px-5 py-3">
                 {/* ヘッダー */}
                 <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center">
@@ -1403,7 +1403,7 @@ const CorporateTaxFilingPage: React.FC = () => {
                 />
 
                 {/* ステップコンテンツ */}
-                <div className="bg-surface rounded-xl border border-border p-6 md:p-8 mb-8 shadow-sm">
+                <div className="bg-surface rounded-xl border border-border p-4 md:p-6 mb-4 shadow-sm">
                     {renderStepContent()}
                 </div>
 

@@ -83,12 +83,12 @@ const QuickActions: React.FC = () => {
   ];
 
   return (
-    <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2 sm:gap-4 mb-6 sm:mb-8">
+    <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2 sm:gap-4 mb-3 sm:mb-3.5">
       {actions.map((action, index) => (
         <Link
           key={index}
           to={action.link}
-          className="bg-white dark:bg-surface rounded-xl p-1.5 sm:p-2.5 hover:bg-surface-highlight transition-all duration-300 group border border-border hover:border-border-strong hover:-translate-y-1 shadow-sm hover:shadow-md"
+          className="bg-white dark:bg-surface rounded-xl p-1.5 sm:p-2 hover:bg-surface-highlight transition-all duration-300 group border border-border hover:border-border-strong hover:-translate-y-1 shadow-sm hover:shadow-md"
         >
           <div className="flex flex-col items-center text-center h-full justify-start sm:justify-center">
             <div className={`w-8 h-8 sm:w-10 sm:h-10 ${action.color} rounded-full flex items-center justify-center mb-1.5 sm:mb-2 group-hover:scale-110 transition-transform duration-300`}>
