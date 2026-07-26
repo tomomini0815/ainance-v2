@@ -30,7 +30,6 @@ const LandingPage: React.FC = () => {
   // Parallax effects
   const yHero = useTransform(scrollYProgress, [0, 0.5], [0, -150]);
   const opacityHero = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
-  const scaleImage = useTransform(scrollYProgress, [0, 0.5], [1, 0.9]);
 
   // ログイン済みの場合はダッシュボードへリダイレクト
   useEffect(() => {
@@ -387,44 +386,10 @@ const LandingPage: React.FC = () => {
               ))}
             </motion.div>
           </motion.div>
-
-          {/* Hero Dashboard Image */}
-          <motion.div
-            style={{ scale: scaleImage }}
-            initial={{ opacity: 0, y: 100 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 1.2, ease: "easeOut" }}
-            className="-mt-2 sm:mt-2 max-w-[1400px] mx-auto relative z-10"
-          >
-            <div className="relative flex justify-center items-center">
-              {/* Glow effect - Indigo/Emerald */}
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/15 via-blue-500/15 to-emerald-500/15 blur-[80px] rounded-full transform scale-110"></div>
-
-              {/* Mockup images */}
-              <div className="relative w-full overflow-visible flex justify-center max-w-7xl mx-auto px-4">
-                {/* PC Mockup */}
-                <img
-                  src="/hero-mockup.png"
-                  alt="Ainance Dashboard Mockup PC"
-                  className="w-full h-auto object-contain max-h-[340px] sm:max-h-[800px] drop-shadow-[0_20px_50px_rgba(99,102,241,0.3)] relative z-10"
-                />
-                
-                {/* Mobile Mockup */}
-                <motion.img
-                  src="/mobile-mockup.png"
-                  alt="Ainance Dashboard Mockup Mobile"
-                  initial={{ opacity: 0, y: 50, x: 20 }}
-                  animate={{ opacity: 1, y: 0, x: 0 }}
-                  transition={{ delay: 1.5, duration: 1, type: "spring", bounce: 0.4 }}
-                  className="absolute -right-2 md:right-[2%] bottom-[-12%] md:bottom-[-18%] w-[45%] sm:w-[40%] md:w-[32%] max-w-[400px] h-auto object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.7)] z-20"
-                />
-              </div>
-            </div>
-          </motion.div>
         </section>
 
         {/* Features Section */}
-        <section id="features-section" className="-mt-8 sm:-mt-16 pt-16 sm:pt-24 pb-24 sm:pb-32 px-6 relative z-20">
+        <section id="features-section" className="pt-12 sm:pt-20 pb-24 sm:pb-32 px-6 relative z-20">
           <div className="max-w-[1200px] mx-auto">
             {/* Section Header */}
             <div className="text-center mb-10 sm:mb-12">
