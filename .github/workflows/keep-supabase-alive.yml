@@ -9,22 +9,31 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # 60日間コミットがない場合のGitHub Actions自動停止を防止するために必要
+
     steps:
-      - name: Ping Supabase REST API
+      - name: Ping Supabase REST API & Auth
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL || 'https://naglswzaljvnoazkasfr.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5hZ2xzd3phbGp2bm9hemthc2ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA2NjQyMjgsImV4cCI6MjA3NjI0MDIyOH0.uZC9KmpavWV3GC4hyVUn5ndfDoxGU8LDplxQNnKEgv0' }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Error: SUPABASE_URL or SUPABASE_ANON_KEY secret is not set in GitHub repository settings."
+            echo "Error: SUPABASE_URL or SUPABASE_ANON_KEY is not available."
             exit 1
           fi
-          # REST API (PostgREST / DB) と Auth の両方にアクセスしてアクティビティを確実に登録
+
+          echo "Sending keep-alive ping to Supabase at $(date -u)..."
+
+          # 1. REST API (PostgREST / PostgreSQL DB) へのクエリ実行
+          # /rest/v1/ 直下はservice_roleキーが必要なため、anonキーでアクセス可能なテーブルをクエリしてDBアクセスを発生させる
           HTTP_STATUS_REST=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            "$SUPABASE_URL/rest/v1/")
+            -H "Content-Type: application/json" \
+            "$SUPABASE_URL/rest/v1/individual_transactions?select=id&limit=1")
           
+          # 2. Auth Health エンドポイントへのアクセス
           HTTP_STATUS_AUTH=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
@@ -34,8 +43,12 @@ jobs:
           echo "Supabase Auth Health Response: $HTTP_STATUS_AUTH"
 
           if [ "$HTTP_STATUS_REST" -eq 200 ] || [ "$HTTP_STATUS_AUTH" -eq 200 ]; then
-            echo "Successfully pinged Supabase! Keep-alive succeeded."
+            echo "✅ Successfully pinged Supabase! Keep-alive succeeded."
           else
-            echo "Error: Received failure status from Supabase (REST: $HTTP_STATUS_REST, Auth: $HTTP_STATUS_AUTH)."
+            echo "❌ Error: Received failure status from Supabase (REST: $HTTP_STATUS_REST, Auth: $HTTP_STATUS_AUTH)."
             exit 1
           fi
+
+      # GitHub Actionsはリポジトリに60日間プッシュがないとcron実行を自動無効化するため、それを防止する
+      - name: Keep GitHub Actions alive (Prevent 60-day auto suspension)
+        uses: gautamkrishnar/keepalive-workflow@v2

@@ -54,6 +54,15 @@ VITE_SUPABASE_ANON_KEY=your_key
 npm run dev
 ```
 
+### 4. Supabase休止防止（Keep-Alive）
+無料プランの7日間非アクティブによる自動休止（Paused）を防止するため、GitHub Actions による自動Pingワークフローが設定されています。
+手動でアクティブ確認を行う場合は以下を実行してください：
+```bash
+npm run supabase:ping
+```
+詳細な運用方法や外部サービス設定は [docs/SUPABASE_KEEP_ALIVE.md](docs/SUPABASE_KEEP_ALIVE.md) を参照してください。
+
+
 ## 📂 ディレクトリ構成
 - `src/pages`: 各機能のメイン画面（法人税、インボイス、分析など）
 - `src/services`: ビジネスロジック・外部API連携（AI, PDF生成, DB操作）

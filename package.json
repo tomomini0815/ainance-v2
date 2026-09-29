@@ -10,7 +10,8 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "supabase:ping": "node scripts/keep-alive.js"
   },
   "dependencies": {
     "@fontsource/noto-sans-jp": "^5.2.8",
