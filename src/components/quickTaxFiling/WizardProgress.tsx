@@ -85,9 +85,9 @@ const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps = DE
                             {/* 接続線 */}
                             {index < steps.length - 1 && (
                                 <div
-                                    className={`h-0.5 md:h-1 w-2 md:w-auto md:flex-1 mx-0 md:mx-2 mb-5 md:mb-6 transition-all ${step.number < currentStep
-                                        ? 'bg-green-500'
-                                        : 'bg-border'
+                                    className={`h-0.5 w-3 md:w-auto md:flex-1 mx-1 md:mx-2 mb-5 md:mb-6 rounded transition-all ${step.number < currentStep
+                                        ? 'bg-success'
+                                        : 'bg-slate-400 dark:bg-slate-600'
                                         }`}
                                 />
                             )}

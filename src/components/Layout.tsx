@@ -1,8 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { useAuth } from '../hooks/useAuth';
+import { useFiscalYear } from '../context/FiscalYearContext';
+import { getPageMeta } from '../utils/pageMeta';
 
 const SIDEBAR_STORAGE_KEY = 'ainance_sidebar_expanded';
 
@@ -17,6 +20,18 @@ const Layout: React.FC = () => {
         }
     });
     const { user } = useAuth();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { selectedYear } = useFiscalYear();
+    const pageMeta = getPageMeta(location.pathname, selectedYear);
+
+    const handleBack = () => {
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate('/dashboard');
+        }
+    };
 
     useEffect(() => {
         try {
@@ -59,8 +74,32 @@ const Layout: React.FC = () => {
             >
                 <Header onMenuClick={toggleMobileSidebar} />
 
-                <main className="flex-1 px-2.5 py-2.5 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24">
                     <div className="max-w-7xl mx-auto">
+                        {pageMeta.showPageTitle && (
+                            <div className="flex items-start gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+                                {pageMeta.showBack && (
+                                    <button
+                                        onClick={handleBack}
+                                        className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                                        title="前の画面へ戻る"
+                                        aria-label="前の画面へ戻る"
+                                    >
+                                        <ArrowLeft className="w-4 h-4" />
+                                    </button>
+                                )}
+                                <div className="min-w-0">
+                                    <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug">
+                                        {pageMeta.title}
+                                    </h1>
+                                    {pageMeta.subtitle && (
+                                        <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                                            {pageMeta.subtitle}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                         <Outlet />
                     </div>
                 </main>

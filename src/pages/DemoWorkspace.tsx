@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   Check,
   CheckCircle,
+  Edit,
   Trash2,
   Search,
   Building2,
@@ -53,6 +54,7 @@ const DemoWorkspace: React.FC = () => {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(!isEmbedPreview);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<DemoTransaction | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
 
@@ -255,6 +257,27 @@ const DemoWorkspace: React.FC = () => {
     toast.success('デモデータに取引を追加しました（グラフに即時反映されます）');
   };
 
+  const handleUpdateDemoTransaction = (data: any) => {
+    if (!editingTransaction) return;
+    setTransactions((prev) =>
+      prev.map((t) =>
+        t.id === editingTransaction.id
+          ? {
+              ...t,
+              item: data.item || t.item,
+              amount: Math.abs(Number(data.amount) || 0),
+              date: data.date || t.date,
+              category: data.category || t.category,
+              type: data.type === 'income' ? 'income' : 'expense',
+              description: data.description ?? t.description,
+            }
+          : t
+      )
+    );
+    setEditingTransaction(null);
+    toast.success('取引を更新しました（グラフに即時反映されます）');
+  };
+
   const handleApprove = (id: string) => {
     setTransactions((prev) =>
       prev.map((t) => (t.id === id ? { ...t, approval_status: 'approved' } : t))
@@ -268,6 +291,9 @@ const DemoWorkspace: React.FC = () => {
   };
 
   const handleDelete = (id: string) => {
+    const target = transactions.find((t) => t.id === id);
+    const label = target ? `「${target.item}（¥${target.amount.toLocaleString()}）」` : 'この取引';
+    if (!window.confirm(`${label}を削除してもよろしいですか？`)) return;
     setTransactions((prev) => prev.filter((t) => t.id !== id));
     toast.success('取引を削除しました');
   };
@@ -472,24 +498,20 @@ const DemoWorkspace: React.FC = () => {
         >
           {/* Workspace Header (モバイル時は濃紺ダークモード) */}
           <header className={`sticky ${isEmbedPreview ? 'top-0' : 'top-10'} z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2`}>
-            {/* Left: Mobile Logo & Page Title */}
+            {/* Left: Mobile Logo / Desktop Workspace Name (ページタイトルはページ内に配置) */}
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick={() => setActiveTab('dashboard')}
-                className="md:hidden shrink-0"
+                className="md:hidden inline-flex items-center gap-2 shrink-0"
                 aria-label="Ainance"
               >
                 <BrandLogo size={26} variant="mark" surface="dark" />
+                <span className="text-[15px] font-bold tracking-tight text-white">Ainance</span>
               </button>
-              <div className={`min-w-0 ${activeTab === 'dashboard' ? 'hidden md:block' : ''}`}>
-                <h1 className="text-sm sm:text-base font-bold text-white md:text-text-main tracking-tight truncate">
-                  {pageMeta[activeTab].title}
-                </h1>
-                {pageMeta[activeTab].subtitle && (
-                  <p className="text-[11px] text-slate-400 md:text-text-muted truncate hidden md:block">
-                    {pageMeta[activeTab].subtitle}
-                  </p>
-                )}
+              <div className="hidden md:block min-w-0">
+                <span className="text-sm font-semibold text-text-main tracking-tight truncate block">
+                  {businessType === 'corporation' ? '株式会社デモテック' : '山田デザイン事務所'}
+                </span>
               </div>
             </div>
 
@@ -548,7 +570,7 @@ const DemoWorkspace: React.FC = () => {
               {/* Mobile Menu Button (Right Edge) */}
               <button
                 onClick={() => setIsMobileSidebarOpen(true)}
-                className="md:hidden p-2 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
+                className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
                 aria-label="メニューを開く"
               >
                 <Menu className="w-5 h-5" />
@@ -557,24 +579,48 @@ const DemoWorkspace: React.FC = () => {
           </header>
 
           {/* Content */}
-          <main className="flex-1 px-2.5 py-2.5 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden">
+          <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24">
             <div className="max-w-7xl mx-auto">
+              {activeTab !== 'dashboard' && (
+                <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-5">
+                  <div className="min-w-0">
+                    <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug truncate">
+                      {pageMeta[activeTab].title}
+                    </h1>
+                    {pageMeta[activeTab].subtitle && (
+                      <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                        {pageMeta[activeTab].subtitle}
+                      </p>
+                    )}
+                  </div>
+                  {activeTab === 'analysis' && (
+                    <button
+                      onClick={() => toast.success('デモ用レポートCSVをダウンロードしました（プレビュー）')}
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-semibold shadow-xs whitespace-nowrap shrink-0 active:scale-[0.98]"
+                    >
+                      <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span>CSV出力</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* TAB 1: DASHBOARD */}
               {activeTab === 'dashboard' && (
                 <div className="space-y-3 sm:space-y-5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                     <div className="min-w-0">
-                      <h2 className="text-sm sm:text-xl font-bold text-text-main tracking-tight truncate">
+                      <h1 className="text-base sm:text-xl font-bold text-text-main tracking-tight truncate">
                         {DEMO_YEAR}年度 財務サマリー
-                      </h2>
-                      <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate hidden sm:block">
-                        ダッシュボード — 収支状況の概要と最新の取引を確認できます
+                      </h1>
+                      <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">
+                        収支状況の概要と最新の取引を確認できます
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
                       <button
                         onClick={() => setActiveTab('inbox')}
-                        className={`inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors border whitespace-nowrap ${
+                        className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm font-medium transition-all border whitespace-nowrap active:scale-[0.98] ${
                           stats.pendingCount > 0
                             ? 'border-error/30 text-error bg-error-light hover:bg-error/10'
                             : 'border-border text-text-secondary bg-surface hover:bg-surface-highlight'
@@ -582,7 +628,7 @@ const DemoWorkspace: React.FC = () => {
                       >
                         <Inbox className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         <span>確認待ち</span>
-                        <span className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded text-[10px] font-semibold tabular-nums ${
+                        <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[11px] font-semibold tabular-nums ${
                           stats.pendingCount > 0 ? 'bg-error text-white' : 'bg-surface-highlight text-text-muted'
                         }`}>
                           {stats.pendingCount}
@@ -590,11 +636,10 @@ const DemoWorkspace: React.FC = () => {
                       </button>
                       <button
                         onClick={() => setShowCreateModal(true)}
-                        className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-[11px] sm:text-sm font-semibold transition-colors shadow-xs whitespace-nowrap"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 sm:px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-[13px] sm:text-sm font-semibold transition-all shadow-xs whitespace-nowrap active:scale-[0.98]"
                       >
                         <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                        <span className="sm:hidden">登録</span>
-                        <span className="hidden sm:inline">取引を登録</span>
+                        <span>取引を登録</span>
                       </button>
                     </div>
                   </div>
@@ -707,32 +752,41 @@ const DemoWorkspace: React.FC = () => {
               {/* TAB 2: TRANSACTIONS */}
               {activeTab === 'transactions' && (
                 <div className="space-y-3 sm:space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-                      <div className="relative flex-1 max-w-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
+                      <div className="relative flex-1 sm:max-w-xs">
                         <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
                           placeholder="取引先・項目・科目で検索..."
-                          className="w-full pl-9 pr-3 py-1.5 bg-surface border border-border rounded-lg text-xs sm:text-sm text-text-main outline-none focus:border-primary"
+                          className="w-full h-10 sm:h-9 pl-9 pr-3 bg-surface border border-border rounded-lg text-base sm:text-sm text-text-main outline-none focus:border-primary"
                         />
                       </div>
-                      <select
-                        value={categoryFilter}
-                        onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="px-2.5 py-1.5 bg-surface border border-border rounded-lg text-xs sm:text-sm text-text-main outline-none"
-                      >
-                        <option value="">すべての科目</option>
-                        {categories.map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={categoryFilter}
+                          onChange={(e) => setCategoryFilter(e.target.value)}
+                          className="flex-1 sm:flex-none h-10 sm:h-9 px-2.5 bg-surface border border-border rounded-lg text-base sm:text-sm text-text-main outline-none"
+                        >
+                          <option value="">すべての科目</option>
+                          {categories.map((c) => (
+                            <option key={c} value={c}>{c}</option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() => setShowCreateModal(true)}
+                          className="sm:hidden inline-flex items-center justify-center gap-1.5 h-10 px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-[13px] font-semibold whitespace-nowrap shrink-0 active:scale-[0.98]"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          新規追加
+                        </button>
+                      </div>
                     </div>
                     <button
                       onClick={() => setShowCreateModal(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs sm:text-sm font-semibold"
+                      className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-semibold whitespace-nowrap shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                       新規取引を追加
@@ -740,7 +794,57 @@ const DemoWorkspace: React.FC = () => {
                   </div>
 
                   <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
-                    <div className="overflow-x-auto">
+                    {/* モバイル: カードリスト表示 */}
+                    <div className="md:hidden divide-y divide-border">
+                      {filteredTransactions.length === 0 ? (
+                        <div className="px-4 py-10 text-center text-xs text-text-muted">
+                          条件に一致する取引がありません
+                        </div>
+                      ) : (
+                        filteredTransactions.map((t) => (
+                          <div key={t.id} className="px-3 py-2.5 hover:bg-surface-highlight/50 transition-colors">
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                              <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <TransactionIcon item={t.item} category={t.category} size="xs" />
+                                <span className="text-[13px] font-semibold text-text-main truncate">{t.item}</span>
+                              </div>
+                              <span className={`text-sm font-bold tabular-nums shrink-0 ${t.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
+                                {t.type === 'income' ? '+' : '-'}¥{t.amount.toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2 pl-7">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-[11px] text-text-muted tabular-nums shrink-0">{t.date}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-surface-highlight border border-border text-[10px] font-medium text-text-secondary truncate">
+                                  {t.category}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  onClick={() => setEditingTransaction(t)}
+                                  className="tbl-mobile-btn"
+                                  aria-label="編集"
+                                  title="編集"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDelete(t.id)}
+                                  className="tbl-mobile-btn-danger"
+                                  aria-label="削除"
+                                  title="削除"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* デスクトップ: テーブル表示 */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead className="bg-surface-highlight border-b border-border">
                           <tr>
@@ -752,30 +856,38 @@ const DemoWorkspace: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
-                          {filteredTransactions.map((t) => (
-                            <tr key={t.id} className="hover:bg-surface-highlight/60 transition-colors">
-                              <td className="px-4 py-2.5 text-xs text-text-muted tabular-nums whitespace-nowrap">{t.date}</td>
-                              <td className="px-4 py-2.5 text-xs sm:text-sm font-medium text-text-main">{t.item}</td>
-                              <td className="px-4 py-2.5 whitespace-nowrap">
-                                <span className="px-2 py-0.5 rounded bg-surface-highlight border border-border text-[11px] text-text-secondary">
-                                  {t.category}
-                                </span>
-                              </td>
-                              <td className={`px-4 py-2.5 text-xs sm:text-sm font-bold text-right tabular-nums whitespace-nowrap ${t.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
-                                {t.type === 'income' ? '+' : '-'}¥{t.amount.toLocaleString()}
-                              </td>
-                              <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                                <div className="flex justify-end">
-                                  <button onClick={() => handleDelete(t.id)} className="tbl-mobile-btn-danger md:hidden" aria-label="削除" title="削除">
-                                    <Trash2 className="w-5 h-5" />
-                                  </button>
-                                  <button onClick={() => handleDelete(t.id)} className="hidden md:inline-flex tbl-btn-danger">
-                                    削除
-                                  </button>
-                                </div>
+                          {filteredTransactions.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="px-4 py-10 text-center text-sm text-text-muted">
+                                条件に一致する取引がありません
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            filteredTransactions.map((t) => (
+                              <tr key={t.id} className="hover:bg-surface-highlight/60 transition-colors">
+                                <td className="px-4 py-2.5 text-xs text-text-muted tabular-nums whitespace-nowrap">{t.date}</td>
+                                <td className="px-4 py-2.5 text-sm font-medium text-text-main">{t.item}</td>
+                                <td className="px-4 py-2.5 whitespace-nowrap">
+                                  <span className="px-2 py-0.5 rounded bg-surface-highlight border border-border text-[11px] text-text-secondary">
+                                    {t.category}
+                                  </span>
+                                </td>
+                                <td className={`px-4 py-2.5 text-sm font-bold text-right tabular-nums whitespace-nowrap ${t.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
+                                  {t.type === 'income' ? '+' : '-'}¥{t.amount.toLocaleString()}
+                                </td>
+                                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                                  <div className="flex justify-end gap-1.5">
+                                    <button onClick={() => setEditingTransaction(t)} className="tbl-btn">
+                                      編集
+                                    </button>
+                                    <button onClick={() => handleDelete(t.id)} className="tbl-btn-danger">
+                                      削除
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -832,12 +944,12 @@ const DemoWorkspace: React.FC = () => {
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                             <span className="text-base font-bold text-text-main tabular-nums">-¥{t.amount.toLocaleString()}</span>
-                            <div className="flex items-center gap-2.5 md:gap-1.5">
+                            <div className="flex items-center gap-2 md:gap-1.5">
                               <button onClick={() => handleApprove(t.id)} className="tbl-mobile-btn-primary md:hidden" aria-label="承認" title="承認">
-                                <CheckCircle className="w-5 h-5" />
+                                <CheckCircle className="w-4 h-4" />
                               </button>
                               <button onClick={() => handleDelete(t.id)} className="tbl-mobile-btn-danger md:hidden" aria-label="削除" title="削除">
-                                <Trash2 className="w-5 h-5" />
+                                <Trash2 className="w-4 h-4" />
                               </button>
                               <button onClick={() => handleApprove(t.id)} className="hidden md:inline-flex tbl-btn-primary">
                                 承認
@@ -857,49 +969,56 @@ const DemoWorkspace: React.FC = () => {
               {/* TAB 4: ANALYSIS (BusinessAnalysis 実ページ準拠) */}
               {activeTab === 'analysis' && (
                 <div className="space-y-3 sm:space-y-5">
-                  {/* Unified Toolbar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                    <div className="grid grid-cols-2 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit">
-                      <button
-                        onClick={() => setAnalysisSubTab('analysis')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-center ${
-                          analysisSubTab === 'analysis'
-                            ? 'bg-surface text-text-main font-semibold shadow-xs'
-                            : 'text-text-secondary hover:text-text-main'
-                        }`}
-                      >
-                        経営分析
-                      </button>
-                      <button
-                        onClick={() => setAnalysisSubTab('pl')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-center ${
-                          analysisSubTab === 'pl'
-                            ? 'bg-surface text-text-main font-semibold shadow-xs'
-                            : 'text-text-secondary hover:text-text-main'
-                        }`}
-                      >
-                        損益計算書 (P&L)
-                      </button>
+                  {/* 3 Action Controls in 1 Horizontal Row */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                    <div className="inline-flex items-center justify-center gap-1.5 h-9 bg-surface border border-border rounded-lg px-2.5 text-[11px] sm:text-xs shrink-0">
+                      <span className="font-semibold text-text-main tabular-nums whitespace-nowrap">{DEMO_YEAR}年度</span>
+                      <span className="text-border">|</span>
+                      <span className="text-text-secondary whitespace-nowrap">通期</span>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="inline-flex items-center gap-1.5 bg-surface border border-border rounded-lg px-2.5 py-1.5 text-xs">
-                        <span className="font-semibold text-text-main tabular-nums">{DEMO_YEAR}年度</span>
-                        <span className="text-border">|</span>
-                        <span className="text-text-secondary">通期</span>
-                      </div>
-                      <button
-                        onClick={() => toast.success('デモ用レポートCSVをダウンロードしました（プレビュー）')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs font-semibold shadow-xs"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>CSV出力</span>
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => toast('デモ画面では前年度PL取込のプレビューを表示します')}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center h-9 px-2 sm:px-3 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap active:scale-[0.98]"
+                    >
+                      前年度PL取込
+                    </button>
+                    <button
+                      onClick={() => toast('デモ画面ではBS取込のプレビューを表示します')}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center h-9 px-2 sm:px-3 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap active:scale-[0.98]"
+                    >
+                      BS取込
+                    </button>
                   </div>
 
+                  {/* Integrated Underline Tabs + Content Card */}
+                  <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
+                    <div className="border-b border-border bg-surface-highlight/40">
+                      <nav className="grid grid-cols-2 sm:inline-flex sm:space-x-6 sm:px-6 -mb-px">
+                        <button
+                          onClick={() => setAnalysisSubTab('analysis')}
+                          className={`py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 text-sm sm:text-base transition-colors text-center whitespace-nowrap ${
+                            analysisSubTab === 'analysis'
+                              ? 'border-primary text-primary font-semibold bg-surface sm:bg-transparent'
+                              : 'border-transparent text-text-muted hover:text-text-main font-medium'
+                          }`}
+                        >
+                          経営分析
+                        </button>
+                        <button
+                          onClick={() => setAnalysisSubTab('pl')}
+                          className={`py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 text-sm sm:text-base transition-colors text-center whitespace-nowrap ${
+                            analysisSubTab === 'pl'
+                              ? 'border-primary text-primary font-semibold bg-surface sm:bg-transparent'
+                              : 'border-transparent text-text-muted hover:text-text-main font-medium'
+                          }`}
+                        >
+                          損益計算書 (P&L)
+                        </button>
+                      </nav>
+                    </div>
+
                   {analysisSubTab === 'analysis' ? (
-                    <>
+                    <div className="p-3 sm:p-5 space-y-3 sm:space-y-5">
                       {/* 4-Column Executive KPI Strip */}
                       <section className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                         <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 shadow-xs">
@@ -1021,62 +1140,103 @@ const DemoWorkspace: React.FC = () => {
                           </div>
                         </div>
                       </section>
-                    </>
+                    </div>
                   ) : (
-                    /* 損益計算書 (P&L) テーブル */
-                    <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
-                      <div className="px-4 sm:px-5 py-3.5 border-b border-border flex items-center justify-between">
-                        <div>
-                          <h2 className="text-sm sm:text-base font-semibold text-text-main">
+                    /* 損益計算書 (P&L) テーブル（タブと一体化） */
+                    <div>
+                      <div className="px-4 sm:px-5 py-3.5 border-b border-border flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="text-sm sm:text-base font-semibold text-text-main truncate">
                             損益計算書（P&amp;L）プレビュー
                           </h2>
-                          <p className="text-xs text-text-muted mt-0.5">
+                          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5">
                             {DEMO_YEAR}年度（{businessType === 'corporation' ? '法人決算' : '青色申告決算書ベース'}）
                           </p>
                         </div>
-                        <span className="text-xs text-text-muted">単位：円</span>
+                        <span className="text-[11px] text-text-muted shrink-0">単位：円</span>
                       </div>
-                      <div className="overflow-x-auto">
+
+                      {/* モバイル: 縦積みカード型 P&L リスト */}
+                      <div className="md:hidden divide-y divide-border">
+                        <div className="px-3.5 py-3 bg-surface-highlight/50 flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-text-main">売上高合計</span>
+                          <div className="text-right tabular-nums shrink-0">
+                            <div className="text-sm font-bold text-text-main">¥{stats.income.toLocaleString()}</div>
+                            <div className="text-[10px] text-text-muted">売上比 100.0%</div>
+                          </div>
+                        </div>
+                        {categoryBreakdown.map((cat) => (
+                          <div key={cat.category} className="px-3.5 py-2.5 flex items-baseline justify-between gap-2">
+                            <span className="text-[13px] text-text-secondary pl-2.5 truncate">{cat.category}</span>
+                            <div className="text-right tabular-nums shrink-0">
+                              <div className="text-[13px] font-semibold text-text-main">¥{cat.amount.toLocaleString()}</div>
+                              <div className="text-[10px] text-text-muted">
+                                {stats.income > 0 ? ((cat.amount / stats.income) * 100).toFixed(1) : '0.0'}%
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        <div className="px-3.5 py-3 bg-surface-highlight/50 flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-text-main">販売費及び一般管理費 合計</span>
+                          <div className="text-right tabular-nums shrink-0">
+                            <div className="text-sm font-bold text-text-main">¥{stats.expense.toLocaleString()}</div>
+                            <div className="text-[10px] text-text-muted">
+                              売上比 {stats.income > 0 ? ((stats.expense / stats.income) * 100).toFixed(1) : '0.0'}%
+                            </div>
+                          </div>
+                        </div>
+                        <div className="px-3.5 py-3.5 bg-primary/5 border-t-2 border-primary/20 flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-bold text-text-main">営業利益（差引所得）</span>
+                          <div className="text-right tabular-nums shrink-0">
+                            <div className="text-base font-bold text-secondary">¥{stats.balance.toLocaleString()}</div>
+                            <div className="text-[11px] font-semibold text-secondary">利益率 {profitMargin}%</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* デスクトップ: テーブル表示 */}
+                      <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                           <thead className="bg-surface-highlight border-b border-border">
                             <tr>
-                              <th className="px-4 sm:px-5 py-2.5 text-[11px] font-semibold text-text-muted">勘定科目</th>
-                              <th className="px-4 sm:px-5 py-2.5 text-[11px] font-semibold text-text-muted text-right">金額</th>
-                              <th className="px-4 sm:px-5 py-2.5 text-[11px] font-semibold text-text-muted text-right">売上比</th>
+                              <th className="px-5 py-2.5 text-[11px] font-semibold text-text-muted whitespace-nowrap">勘定科目</th>
+                              <th className="px-5 py-2.5 text-[11px] font-semibold text-text-muted text-right whitespace-nowrap">金額</th>
+                              <th className="px-5 py-2.5 text-[11px] font-semibold text-text-muted text-right whitespace-nowrap">売上比</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border text-xs sm:text-sm">
+                          <tbody className="divide-y divide-border text-sm">
                             <tr className="bg-surface-highlight/40 font-semibold">
-                              <td className="px-4 sm:px-5 py-3 text-text-main">売上高合計</td>
-                              <td className="px-4 sm:px-5 py-3 text-right tabular-nums text-text-main">¥{stats.income.toLocaleString()}</td>
-                              <td className="px-4 sm:px-5 py-3 text-right tabular-nums text-text-muted">100.0%</td>
+                              <td className="px-5 py-3 text-text-main whitespace-nowrap">売上高合計</td>
+                              <td className="px-5 py-3 text-right tabular-nums text-text-main whitespace-nowrap">¥{stats.income.toLocaleString()}</td>
+                              <td className="px-5 py-3 text-right tabular-nums text-text-muted whitespace-nowrap">100.0%</td>
                             </tr>
                             {categoryBreakdown.map((cat) => (
                               <tr key={cat.category} className="hover:bg-surface-highlight/50">
-                                <td className="px-4 sm:px-5 py-2.5 pl-7 sm:pl-9 text-text-secondary">{cat.category}</td>
-                                <td className="px-4 sm:px-5 py-2.5 text-right tabular-nums text-text-main">¥{cat.amount.toLocaleString()}</td>
-                                <td className="px-4 sm:px-5 py-2.5 text-right tabular-nums text-text-muted">
+                                <td className="px-5 py-2.5 pl-9 text-text-secondary whitespace-nowrap">{cat.category}</td>
+                                <td className="px-5 py-2.5 text-right tabular-nums text-text-main whitespace-nowrap">¥{cat.amount.toLocaleString()}</td>
+                                <td className="px-5 py-2.5 text-right tabular-nums text-text-muted whitespace-nowrap">
                                   {stats.income > 0 ? ((cat.amount / stats.income) * 100).toFixed(1) : '0.0'}%
                                 </td>
                               </tr>
                             ))}
                             <tr className="bg-surface-highlight/40 font-semibold">
-                              <td className="px-4 sm:px-5 py-3 text-text-main">販売費及び一般管理費 合計</td>
-                              <td className="px-4 sm:px-5 py-3 text-right tabular-nums text-text-main">¥{stats.expense.toLocaleString()}</td>
-                              <td className="px-4 sm:px-5 py-3 text-right tabular-nums text-text-muted">
+                              <td className="px-5 py-3 text-text-main whitespace-nowrap">販売費及び一般管理費 合計</td>
+                              <td className="px-5 py-3 text-right tabular-nums text-text-main whitespace-nowrap">¥{stats.expense.toLocaleString()}</td>
+                              <td className="px-5 py-3 text-right tabular-nums text-text-muted whitespace-nowrap">
                                 {stats.income > 0 ? ((stats.expense / stats.income) * 100).toFixed(1) : '0.0'}%
                               </td>
                             </tr>
                             <tr className="bg-primary/5 font-bold">
-                              <td className="px-4 sm:px-5 py-3.5 text-text-main">営業利益（差引所得）</td>
-                              <td className="px-4 sm:px-5 py-3.5 text-right tabular-nums text-secondary">¥{stats.balance.toLocaleString()}</td>
-                              <td className="px-4 sm:px-5 py-3.5 text-right tabular-nums text-secondary">{profitMargin}%</td>
+                              <td className="px-5 py-3.5 text-text-main whitespace-nowrap">営業利益（差引所得）</td>
+                              <td className="px-5 py-3.5 text-right tabular-nums text-secondary whitespace-nowrap">¥{stats.balance.toLocaleString()}</td>
+                              <td className="px-5 py-3.5 text-right tabular-nums text-secondary whitespace-nowrap">{profitMargin}%</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
                     </div>
                   )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1084,11 +1244,14 @@ const DemoWorkspace: React.FC = () => {
         </div>
       </div>
 
-      {/* Create Transaction Modal (Reuses Real TransactionForm!) */}
-      {showCreateModal && (
+      {/* Create / Edit Transaction Modal (Reuses Real TransactionForm!) */}
+      {(showCreateModal || editingTransaction) && (
         <div
           className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50"
-          onClick={() => setShowCreateModal(false)}
+          onClick={() => {
+            setShowCreateModal(false);
+            setEditingTransaction(null);
+          }}
         >
           <div
             className="bg-surface border-t sm:border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] overflow-hidden shadow-xl flex flex-col"
@@ -1098,9 +1261,14 @@ const DemoWorkspace: React.FC = () => {
               <div className="w-9 h-1 rounded-full bg-border-strong" />
             </div>
             <div className="px-4 sm:px-5 py-3 border-b border-border flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-bold text-text-main">取引を記録する（デモ）</h2>
+              <h2 className="text-base sm:text-lg font-bold text-text-main">
+                {editingTransaction ? '取引を編集する（デモ）' : '取引を記録する（デモ）'}
+              </h2>
               <button
-                onClick={() => setShowCreateModal(false)}
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingTransaction(null);
+                }}
                 className="p-1.5 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-highlight"
               >
                 <X className="w-5 h-5" />
@@ -1108,8 +1276,13 @@ const DemoWorkspace: React.FC = () => {
             </div>
             <div className="flex-1 overflow-y-auto px-3.5 sm:px-5 pt-3 custom-scrollbar">
               <TransactionForm
-                onSubmit={handleAddDemoTransaction}
-                onCancel={() => setShowCreateModal(false)}
+                key={editingTransaction?.id || 'new'}
+                transaction={editingTransaction as any}
+                onSubmit={editingTransaction ? handleUpdateDemoTransaction : handleAddDemoTransaction}
+                onCancel={() => {
+                  setShowCreateModal(false);
+                  setEditingTransaction(null);
+                }}
               />
             </div>
           </div>

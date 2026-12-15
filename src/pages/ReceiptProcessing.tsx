@@ -470,20 +470,19 @@ const ReceiptProcessing: React.FC = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
               {/* カメラ撮影 */}
               <div
-                className="group border-[1.5px] border-primary border-dashed rounded-lg p-2.5 sm:p-4 text-center cursor-pointer bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all duration-200"
+                className="group border-[1.5px] border-primary border-dashed rounded-lg p-3.5 sm:p-4 text-center cursor-pointer bg-primary/5 hover:bg-primary/10 hover:border-primary/50 active:scale-[0.98] transition-all duration-200"
                 onClick={startCamera}
               >
-                <Camera className="w-6 h-6 text-text-muted group-hover:text-primary mx-auto mb-1.5 transition-colors" />
-                <p className="text-[10px] sm:text-sm font-semibold text-text-main mb-0.5">カメラで撮影</p>
-                <p className="hidden sm:block text-[10px] text-text-muted">その場で撮影</p>
-                <p className="sm:hidden text-[9px] text-text-muted">撮影可能</p>
+                <Camera className="w-6 h-6 text-primary sm:text-text-muted group-hover:text-primary mx-auto mb-1.5 transition-colors" />
+                <p className="text-xs sm:text-sm font-semibold text-text-main mb-0.5">カメラで撮影</p>
+                <p className="text-[11px] sm:text-[10px] text-text-muted">その場で撮影</p>
               </div>
 
               {/* ファイルアップロード */}
-              <label className="group border-[1.5px] border-primary border-dashed rounded-lg p-2.5 sm:p-4 text-center cursor-pointer bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all duration-200">
+              <label className="group border-[1.5px] border-primary border-dashed rounded-lg p-3.5 sm:p-4 text-center cursor-pointer bg-primary/5 hover:bg-primary/10 hover:border-primary/50 active:scale-[0.98] transition-all duration-200">
                 <input
                   type="file"
                   accept="image/*"
@@ -491,18 +490,16 @@ const ReceiptProcessing: React.FC = () => {
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <Upload className="w-6 h-6 text-text-muted group-hover:text-primary mx-auto mb-1.5 transition-colors" />
-                <p className="text-[10px] sm:text-sm font-semibold text-text-main mb-0.5">ファイルを選択</p>
-                <p className="hidden sm:block text-[10px] text-text-muted">PNG, JPG, PDF対応</p>
-                <p className="sm:hidden text-[9px] text-text-muted">画像・PDF</p>
+                <Upload className="w-6 h-6 text-primary sm:text-text-muted group-hover:text-primary mx-auto mb-1.5 transition-colors" />
+                <p className="text-xs sm:text-sm font-semibold text-text-main mb-0.5">ファイルを選択</p>
+                <p className="text-[11px] sm:text-[10px] text-text-muted">画像・PDF対応</p>
               </label>
 
-              {/* ドラッグ&ドロップ */}
-              <div className="group border-[1.5px] border-primary border-dashed rounded-lg p-2.5 sm:p-4 text-center bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all duration-200">
+              {/* ドラッグ&ドロップ（PC向け） */}
+              <div className="hidden sm:block group border-[1.5px] border-primary border-dashed rounded-lg p-4 text-center bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all duration-200">
                 <FileImage className="w-6 h-6 text-text-muted group-hover:text-primary mx-auto mb-1.5 transition-colors" />
-                <p className="text-[10px] sm:text-sm font-semibold text-text-main mb-0.5">ドロップ</p>
-                <p className="hidden sm:block text-[10px] text-text-muted">ここに画像をドロップ</p>
-                <p className="sm:hidden text-[9px] text-text-muted">ドラッグ</p>
+                <p className="text-sm font-semibold text-text-main mb-0.5">ドロップ</p>
+                <p className="text-[10px] text-text-muted">ここに画像をドロップ</p>
               </div>
             </div>
           </motion.div>

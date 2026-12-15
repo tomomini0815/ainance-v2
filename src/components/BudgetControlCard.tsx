@@ -283,21 +283,20 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
     return (
         <div className="bg-surface rounded-xl p-3.5 sm:p-5 border border-border shadow-xs h-full flex flex-col relative overflow-auto custom-scrollbar">
             {/* Header & Tabs */}
-            <div className="flex flex-col gap-2 sm:gap-3 mb-3">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h4 className="text-[10px] sm:text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-0.5">
-                            {selectedYear || new Date().getFullYear()}年度累計実績
-                        </h4>
-                        <h3 className="text-sm sm:text-base font-semibold text-text-main leading-tight tracking-tight">経営管理コックピット</h3>
-                        <p className="text-xs text-text-muted mt-0.5 hidden sm:block">財務状況をリアルタイムに把握</p>
-                    </div>
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-3 mb-3">
+                <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-semibold text-text-main leading-tight tracking-tight truncate">
+                        経営管理コックピット
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">
+                        {selectedYear || new Date().getFullYear()}年度累計実績と財務状況
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-3 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit">
+                <div className="grid grid-cols-3 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit shrink-0">
                     <button
                         onClick={() => setActiveTab('total')}
-                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'total'
+                        className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'total'
                             ? 'bg-surface text-text-main font-semibold shadow-xs'
                             : 'text-text-secondary hover:text-text-main'
                             }`}
@@ -306,7 +305,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                     </button>
                     <button
                         onClick={() => setActiveTab('month')}
-                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'month'
+                        className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'month'
                             ? 'bg-surface text-text-main font-semibold shadow-xs'
                             : 'text-text-secondary hover:text-text-main'
                             }`}
@@ -315,7 +314,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                     </button>
                     <button
                         onClick={() => setActiveTab('tax')}
-                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'tax'
+                        className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'tax'
                             ? 'bg-surface text-text-main font-semibold shadow-xs'
                             : 'text-text-secondary hover:text-text-main'
                             }`}
@@ -562,16 +561,16 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                     </div>
                     <Link
                         to={activeTab === 'month' ? "/budget-analysis" : activeTab === 'total' ? "/cumulative-analysis" : "/tax-report"}
-                        className="flex items-center gap-1 text-[10px] text-primary font-bold hover:underline whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 -mr-1 rounded-lg text-xs text-primary font-semibold hover:bg-primary/10 active:scale-95 transition-all whitespace-nowrap shrink-0"
                     >
-                        詳細 <ArrowRight className="w-3 h-3" />
+                        詳細 <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                 </div>
             </div>
             {/* Real-time sync indicator */}
             {(receipts.length > 0) && (
-                <div className="absolute top-0 right-10 flex items-center gap-1 text-[8px] text-text-muted mt-5 animate-pulse">
-                    <Sparkles className="w-2.5 h-2.5 text-primary" />
+                <div className="mt-2 flex items-center justify-end gap-1 text-[10px] text-text-muted animate-pulse">
+                    <Sparkles className="w-3 h-3 text-primary" />
                     <span>リアルタイム同期中</span>
                 </div>
             )}

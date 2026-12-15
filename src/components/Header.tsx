@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Search, Bell, Menu, Settings, LogOut, Building, User, TrendingUp, TrendingDown, FileText, CheckSquare, Calendar, AlertCircle, ChevronDown, ArrowLeft } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Search, Bell, Menu, Settings, LogOut, Building, User, TrendingUp, TrendingDown, FileText, CheckSquare, Calendar, AlertCircle, ChevronDown } from 'lucide-react'
 import BusinessTypeSwitcher from './BusinessTypeSwitcher'
 import CreateBusinessTypeModal from './CreateBusinessTypeModal'
 import BrandLogo from './BrandLogo'
@@ -31,136 +31,8 @@ interface NotificationItem {
   priority: 'high' | 'medium' | 'low';
 }
 
-interface PageMeta {
-  title: string;
-  subtitle: string;
-  showBack?: boolean;
-}
-
-const getPageMeta = (pathname: string, selectedYear: number): PageMeta => {
-  const map: Record<string, PageMeta> = {
-    '/dashboard': {
-      title: 'ダッシュボード',
-      subtitle: '',
-      showBack: false,
-    },
-    '/chat-to-book': {
-      title: '音声で記録',
-      subtitle: '音声やテキスト入力から取引をすばやく記帳できます',
-      showBack: true,
-    },
-    '/receipt-processing': {
-      title: 'レシート処理',
-      subtitle: 'レシートの読取・確認・仕訳登録を行えます',
-      showBack: true,
-    },
-    '/quick-scan': {
-      title: 'クイックスキャン',
-      subtitle: 'レシートを連続スキャンして取り込めます',
-      showBack: true,
-    },
-    '/invoice-creation': {
-      title: '書類作成管理',
-      subtitle: '請求書・見積書などの作成とPDF出力を行えます',
-      showBack: true,
-    },
-    '/csv-import': {
-      title: 'CSV入出力管理',
-      subtitle: '取引データの一括インポート・エクスポートを行えます',
-      showBack: true,
-    },
-    '/business-analysis': {
-      title: '経営分析',
-      subtitle: `${selectedYear}年度の収支推移と損益計算書を確認できます`,
-      showBack: true,
-    },
-    '/budget-analysis': {
-      title: '予算管理',
-      subtitle: '月次・累計の予算消化状況を確認できます',
-      showBack: true,
-    },
-    '/cumulative-analysis': {
-      title: '累積分析',
-      subtitle: '累計の収支推移を分析できます',
-      showBack: true,
-    },
-    '/settlement-history': {
-      title: '過去データ・引継ぎ管理',
-      subtitle: '過去の決算・申告履歴を確認・管理できます',
-      showBack: true,
-    },
-    '/transaction-history': {
-      title: '取引履歴',
-      subtitle: 'すべての取引履歴を検索・編集・管理できます',
-      showBack: true,
-    },
-    '/transaction-inbox': {
-      title: '確認待ちインボックス',
-      subtitle: '未承認の取引を確認して確定できます',
-      showBack: true,
-    },
-    '/expense-breakdown': {
-      title: '支出カテゴリ詳細',
-      subtitle: `${selectedYear}年度の勘定科目別支出内訳を確認できます`,
-      showBack: true,
-    },
-    '/corporate-tax': {
-      title: '法人税申告サポート',
-      subtitle: '法人税申告に必要な書類作成と提出を案内します',
-      showBack: true,
-    },
-    '/corporate-tax-input': {
-      title: '法人税申告書 直接編集',
-      subtitle: '法人税申告書の各項目を直接編集できます',
-      showBack: true,
-    },
-    '/tax-filing-wizard': {
-      title: '確定申告サポート',
-      subtitle: '確定申告の作成から提出までを案内します',
-      showBack: true,
-    },
-    '/tax-return-input': {
-      title: '確定申告書 直接編集',
-      subtitle: '確定申告書の各項目を直接編集できます',
-      showBack: true,
-    },
-    '/quick-tax-filing': {
-      title: '即日申告',
-      subtitle: '集計済みデータから申告書をすばやく作成できます',
-      showBack: true,
-    },
-    '/subsidy-matching': {
-      title: '補助金マッチング',
-      subtitle: '事業内容に適した補助金の確認と申請準備ができます',
-      showBack: true,
-    },
-    '/integration-settings': {
-      title: '連携・アプリ設定',
-      subtitle: '外部サービス連携やAPIキーを管理できます',
-      showBack: true,
-    },
-    '/account-settings': {
-      title: 'アカウント設定',
-      subtitle: 'プロフィールや通知設定を管理できます',
-      showBack: true,
-    },
-    '/ai-transactions': {
-      title: '仕訳分析一覧',
-      subtitle: '自動仕訳された取引の確認・承認を行えます',
-      showBack: true,
-    },
-  };
-
-  return map[pathname] || {
-    title: 'Ainance',
-    subtitle: `${selectedYear}年度 経理・財務ワークスペース`,
-    showBack: pathname !== '/dashboard',
-  };
-}
-
 const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const navigate = useNavigate()
-  const location = useLocation()
   const { user, signOut, loading } = useAuth()
   const { currentBusinessType, businessTypes, switchBusinessType } = useBusinessTypeContext()
   const [showUserMenu, setShowUserMenu] = useState(false)
@@ -177,15 +49,6 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   )
   const notificationRef = useRef<HTMLDivElement>(null)
   const { selectedYear, setSelectedYear, yearOptions } = useFiscalYear()
-  const pageMeta = getPageMeta(location.pathname, selectedYear)
-
-  const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1)
-    } else {
-      navigate('/dashboard')
-    }
-  }
 
   const handleQuickSwitchBusinessType = async (targetType: 'individual' | 'corporation') => {
     if (currentBusinessType?.business_type === targetType) return
@@ -360,34 +223,17 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       <header className="sticky top-0 z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 transition-colors duration-200">
         <div className="px-3 sm:px-6 lg:px-8 h-full">
           <div className="flex justify-between items-center h-full gap-2 sm:gap-3">
-            {/* Left: Mobile Logo, Back Arrow & Page Title + Subtitle */}
+            {/* Left: Mobile Logo / Desktop Workspace Name (ページタイトルはページ内に配置) */}
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-              <Link to="/dashboard" className="md:hidden shrink-0" aria-label="Ainance ダッシュボード">
+              <Link to="/dashboard" className="md:hidden inline-flex items-center gap-2 shrink-0" aria-label="Ainance ダッシュボード">
                 <BrandLogo size={26} variant="mark" surface="dark" />
+                <span className="text-[15px] font-bold tracking-tight text-white">Ainance</span>
               </Link>
 
-              {pageMeta.showBack && (
-                <button
-                  onClick={handleBack}
-                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 md:text-text-secondary md:hover:text-text-main md:hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
-                  title="前の画面へ戻る"
-                  aria-label="前の画面へ戻る"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-              )}
-
-              <div className={`min-w-0 ${location.pathname === '/dashboard' ? 'hidden md:block' : ''}`}>
-                <h1 className="text-sm sm:text-base font-bold text-white md:text-text-main tracking-tight leading-tight truncate">
-                  {location.pathname === '/dashboard'
-                    ? (currentBusinessType?.company_name || user?.name || (currentBusinessType?.business_type === 'corporation' ? '法人アカウント' : '個人事業主'))
-                    : pageMeta.title}
-                </h1>
-                {pageMeta.subtitle && (
-                  <p className="text-[11px] text-slate-400 md:text-text-muted leading-tight truncate mt-0.5 hidden md:block">
-                    {pageMeta.subtitle}
-                  </p>
-                )}
+              <div className="hidden md:block min-w-0">
+                <span className="text-sm font-semibold text-text-main tracking-tight truncate block">
+                  {currentBusinessType?.company_name || user?.name || (currentBusinessType?.business_type === 'corporation' ? '法人アカウント' : '個人事業主')}
+                </span>
               </div>
             </div>
 
@@ -720,7 +566,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               {/* 6. Mobile Menu Button (Right Edge) */}
               <button
                 onClick={onMenuClick}
-                className="md:hidden p-2 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
+                className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
                 aria-label="メニューを開く"
               >
                 <Menu className="w-5 h-5" />

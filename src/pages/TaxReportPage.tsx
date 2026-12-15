@@ -307,14 +307,54 @@ const TaxReportPage: React.FC = () => {
                     <div className="p-6 border-b border-border">
                         <h2 className="text-lg font-bold text-text-main">税目別詳細内訳</h2>
                     </div>
-                    <div className="overflow-x-auto">
+                    {/* モバイル: カードリスト表示 */}
+                    <div className="md:hidden divide-y divide-border">
+                        {(isCorporation
+                            ? [
+                                { label: '法人税', value: (taxData.breakdown as any).corporateTax || 0, desc: '累進課税 (15% - 23.2%)' },
+                                { label: '法人住民税', value: taxData.breakdown.residentTax, desc: '法人税割 + 均等割(7万円)' },
+                                { label: '法人事業税', value: taxData.breakdown.businessTax, desc: '所得 × 税率 (約3.5% - 7%)' },
+                            ]
+                            : [
+                                { label: '所得税', value: (taxData.breakdown as any).incomeTax || 0, desc: '累進課税 (5% - 45%)' },
+                                { label: '住民税', value: taxData.breakdown.residentTax, desc: '一律 10%' },
+                                { label: '個人事業税', value: taxData.breakdown.businessTax, desc: '業種により 3% - 5% (控除290万円)' },
+                                { label: '国民健康保険', value: (taxData.breakdown as any).healthInsurance || 0, desc: '所得割 + 均等割 (上限あり)' },
+                            ]
+                        ).map((row, i) => (
+                            <div key={i} className="px-4 py-3">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <span className="text-[13px] font-bold text-text-main">{row.label}</span>
+                                    <span className="text-sm font-bold text-text-main tabular-nums shrink-0">
+                                        {Math.round(row.value).toLocaleString()}円
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 mt-1">
+                                    <span className="text-[11px] text-text-muted">{row.desc}</span>
+                                    <span className="text-[11px] font-medium text-text-secondary tabular-nums shrink-0">
+                                        {taxData.totalTax > 0 ? ((row.value / taxData.totalTax) * 100).toFixed(1) : 0}%
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                        <div className="px-4 py-3.5 bg-surface-highlight flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-bold text-text-main">合計</span>
+                            <div className="text-right tabular-nums">
+                                <div className="text-base font-bold text-text-main">{Math.round(taxData.totalTax).toLocaleString()}円</div>
+                                <div className="text-[11px] text-text-muted">構成比 100%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* デスクトップ: テーブル表示 */}
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left">
                             <thead className="bg-surface-highlight">
                                 <tr>
-                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase">税目</th>
-                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase text-right">予測額</th>
-                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase text-right">構成比</th>
-                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase">備考</th>
+                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase whitespace-nowrap">税目</th>
+                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase text-right whitespace-nowrap">予測額</th>
+                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase text-right whitespace-nowrap">構成比</th>
+                                    <th className="px-6 py-3 text-xs font-bold text-text-muted uppercase whitespace-nowrap">備考</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -327,10 +367,10 @@ const TaxReportPage: React.FC = () => {
                                     ].map((row, i) => (
                                         <tr key={i} className="hover:bg-surface-highlight transition-colors">
                                             <td className="px-6 py-4 text-sm font-bold text-text-main whitespace-nowrap">{row.label}</td>
-                                            <td className="px-6 py-4 text-sm font-bold text-text-main text-right whitespace-nowrap">
+                                            <td className="px-6 py-4 text-sm font-bold text-text-main text-right whitespace-nowrap tabular-nums">
                                                 {Math.round(row.value).toLocaleString()}円
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-text-muted text-right whitespace-nowrap">
+                                            <td className="px-6 py-4 text-sm text-text-muted text-right whitespace-nowrap tabular-nums">
                                                 {taxData.totalTax > 0 ? ((row.value / taxData.totalTax) * 100).toFixed(1) : 0}%
                                             </td>
                                             <td className="px-6 py-4 text-xs text-text-muted">
@@ -348,10 +388,10 @@ const TaxReportPage: React.FC = () => {
                                     ].map((row, i) => (
                                         <tr key={i} className="hover:bg-surface-highlight transition-colors">
                                             <td className="px-6 py-4 text-sm font-bold text-text-main whitespace-nowrap">{row.label}</td>
-                                            <td className="px-6 py-4 text-sm font-bold text-text-main text-right whitespace-nowrap">
+                                            <td className="px-6 py-4 text-sm font-bold text-text-main text-right whitespace-nowrap tabular-nums">
                                                 {Math.round(row.value).toLocaleString()}円
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-text-muted text-right whitespace-nowrap">
+                                            <td className="px-6 py-4 text-sm text-text-muted text-right whitespace-nowrap tabular-nums">
                                                 {taxData.totalTax > 0 ? ((row.value / taxData.totalTax) * 100).toFixed(1) : 0}%
                                             </td>
                                             <td className="px-6 py-4 text-xs text-text-muted">
@@ -362,10 +402,10 @@ const TaxReportPage: React.FC = () => {
                                 )}
                                 <tr className="bg-surface-highlight font-bold">
                                     <td className="px-6 py-4 text-sm text-text-main whitespace-nowrap">合計</td>
-                                    <td className="px-6 py-4 text-sm text-text-main text-right whitespace-nowrap">
+                                    <td className="px-6 py-4 text-sm text-text-main text-right whitespace-nowrap tabular-nums">
                                         {Math.round(taxData.totalTax).toLocaleString()}円
                                     </td>
-                                    <td className="px-6 py-4 text-right whitespace-nowrap">100%</td>
+                                    <td className="px-6 py-4 text-right whitespace-nowrap tabular-nums">100%</td>
                                     <td className="px-6 py-4"></td>
                                 </tr>
                             </tbody>

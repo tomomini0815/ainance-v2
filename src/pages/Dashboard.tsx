@@ -281,19 +281,19 @@ const Dashboard: React.FC = () => {
   return (
     <div className="min-h-dvh space-y-2.5 sm:space-y-5">
       {/* Page Section Header (財務サマリー + ダッシュボード説明 + アクション) */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm sm:text-xl font-bold text-text-main tracking-tight truncate">
+          <h1 className="text-base sm:text-xl font-bold text-text-main tracking-tight truncate">
             {selectedYear}年度 財務サマリー
-          </h2>
-          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate hidden sm:block">
-            ダッシュボード — 収支状況の概要と最新の取引を確認できます
+          </h1>
+          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">
+            収支状況の概要と最新の取引を確認できます
           </p>
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
           <Link
             to="/transaction-inbox"
-            className={`relative inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors border whitespace-nowrap ${
+            className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-sm font-medium transition-all border whitespace-nowrap active:scale-[0.98] ${
               stats.pendingCount > 0
                 ? 'border-error/30 text-error bg-error-light hover:bg-error/10'
                 : 'border-border hover:border-border-strong text-text-secondary bg-surface hover:bg-surface-highlight'
@@ -301,7 +301,7 @@ const Dashboard: React.FC = () => {
           >
             <Inbox className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>確認待ち</span>
-            <span className={`inline-flex items-center justify-center min-w-[16px] sm:min-w-[18px] h-4 sm:h-5 px-1 sm:px-1.5 rounded text-[10px] sm:text-[11px] font-semibold tabular-nums ${
+            <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[11px] font-semibold tabular-nums ${
               stats.pendingCount > 0 ? 'bg-error text-white' : 'bg-surface-highlight text-text-muted'
             }`}>
               {stats.pendingCount}
@@ -309,11 +309,10 @@ const Dashboard: React.FC = () => {
           </Link>
           <button
             onClick={() => setShowCreateForm(true)}
-            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-[11px] sm:text-sm font-semibold transition-colors shadow-xs whitespace-nowrap"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 sm:px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-[13px] sm:text-sm font-semibold transition-all shadow-xs whitespace-nowrap active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="sm:hidden">登録</span>
-            <span className="hidden sm:inline">取引を登録</span>
+            <span>取引を登録</span>
           </button>
         </div>
       </div>

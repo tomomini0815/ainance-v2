@@ -270,57 +270,53 @@ const CorporateTaxGuidePage: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-background">
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="min-h-dvh bg-background">
+            <main className="max-w-4xl mx-auto px-0 sm:px-2 py-1 sm:py-3 space-y-5 sm:space-y-7">
                 {/* ヘッダー */}
-                <div className="flex items-center mb-8">
-                    <Link to="/corporate-tax" className="mr-4 p-2 rounded-lg hover:bg-surface-highlight transition-colors">
-                        <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                    <Link
+                        to="/corporate-tax"
+                        className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                        aria-label="法人税申告サポートへ戻る"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
                     </Link>
-                    <div>
-                        <h1 className="text-2xl font-bold text-text-main flex items-center gap-2">
-                            <BookOpen className="w-7 h-7 text-primary" />
+                    <div className="min-w-0">
+                        <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug truncate">
                             法人税申告ガイド
                         </h1>
-                        <p className="text-text-muted mt-1">初めてでもわかる法人税申告の完全ガイド</p>
+                        <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                            初めてでもわかる法人税申告の完全ガイド
+                        </p>
                     </div>
                 </div>
 
                 {/* 初心者向けメッセージ */}
-                <div className="bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/20 rounded-xl p-6 mb-8">
-                    <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                            <Lightbulb className="w-6 h-6 text-primary" />
-                        </div>
-                        <div>
-                            <h2 className="text-lg font-bold text-text-main mb-2">初めて法人税申告をされる方へ</h2>
-                            <p className="text-text-secondary leading-relaxed">
-                                法人税申告は難しそうに見えますが、順番に進めれば必ず完了できます。
-                                このガイドでは、決算から申告・納付まで、<strong className="text-text-main">6つのステップ</strong>に分けて具体的に解説します。
-                                Ainanceの法人税申告サポートと組み合わせることで、より簡単に申告書を作成できます。
-                            </p>
-                        </div>
-                    </div>
+                <div className="bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs">
+                    <div className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-1">GUIDE · 初めての方へ</div>
+                    <h2 className="text-sm sm:text-base font-bold text-text-main mb-1.5">初めて法人税申告をされる方へ</h2>
+                    <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                        法人税申告は難しそうに見えますが、順番に進めれば必ず完了できます。
+                        このガイドでは、決算から申告・納付まで、<strong className="text-text-main">6つのステップ</strong>に分けて具体的に解説します。
+                        Ainanceの法人税申告サポートと組み合わせることで、より簡単に申告書を作成できます。
+                    </p>
                 </div>
 
                 {/* 申告スケジュール例 */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <Calendar className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         申告スケジュール例（{scheduleExample.fiscalEnd}決算の場合）
                     </h2>
-                    <div className="bg-surface border border-border rounded-xl p-5">
-                        <div className="flex items-center gap-2 mb-4 pb-4 border-b border-border">
-                            <Clock className="w-5 h-5 text-error" />
+                    <div className="bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3.5 pb-3 border-b border-border text-xs sm:text-sm">
                             <span className="font-bold text-text-main">申告・納付期限：</span>
                             <span className="text-error font-bold">{scheduleExample.taxDeadline}</span>
                         </div>
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                             {scheduleExample.timeline.map((item, index) => (
-                                <div key={index} className="flex items-start gap-3">
-                                    <div className="w-24 text-sm font-medium text-primary flex-shrink-0">{item.date}</div>
-                                    <ArrowRight className="w-4 h-4 text-text-secondary flex-shrink-0 mt-0.5" />
-                                    <div className="text-text-main">{item.task}</div>
+                                <div key={index} className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                                    <div className="w-20 sm:w-24 font-semibold text-primary flex-shrink-0 tabular-nums">{item.date}</div>
+                                    <div className="text-text-main leading-snug">{item.task}</div>
                                 </div>
                             ))}
                         </div>
@@ -328,49 +324,45 @@ const CorporateTaxGuidePage: React.FC = () => {
                 </section>
 
                 {/* ステップバイステップガイド */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <ClipboardList className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         ステップバイステップガイド
                     </h2>
-                    <div className="space-y-4">
+                    <div className="space-y-2.5 sm:space-y-3">
                         {stepByStepGuide.map((step, index) => (
-                            <div key={index} className="bg-surface border border-border rounded-xl overflow-hidden">
+                            <div key={index} className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
                                 <button
                                     onClick={() => setOpenStep(openStep === index ? null : index)}
-                                    className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-highlight transition-colors"
+                                    className="w-full flex items-center justify-between gap-2.5 p-3.5 sm:p-4 text-left hover:bg-surface-highlight transition-colors"
                                 >
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">
                                             {step.step}
                                         </div>
-                                        <div>
-                                            <p className="font-bold text-text-main">{step.title}</p>
-                                            <p className="text-sm text-text-muted">{step.duration}</p>
+                                        <div className="min-w-0">
+                                            <p className="text-[13px] sm:text-base font-bold text-text-main leading-snug">{step.title}</p>
+                                            <p className="text-[11px] sm:text-xs text-text-muted mt-0.5">{step.duration}</p>
                                         </div>
                                     </div>
                                     {openStep === index ? (
-                                        <ChevronUp className="w-5 h-5 text-text-muted flex-shrink-0" />
+                                        <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 text-text-muted flex-shrink-0" />
                                     ) : (
-                                        <ChevronDown className="w-5 h-5 text-text-muted flex-shrink-0" />
+                                        <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-text-muted flex-shrink-0" />
                                     )}
                                 </button>
                                 {openStep === index && (
-                                    <div className="px-5 pb-5 pt-0 border-t border-border">
-                                        <p className="text-text-secondary mt-4 mb-4">{step.description}</p>
-                                        <div className="space-y-4">
+                                    <div className="px-3.5 sm:px-5 pb-4 pt-0 border-t border-border">
+                                        <p className="text-xs sm:text-sm text-text-secondary mt-3 mb-3 leading-relaxed">{step.description}</p>
+                                        <div className="space-y-2.5 sm:space-y-3">
                                             {step.details.map((detail, i) => (
-                                                <div key={i} className="bg-surface-highlight rounded-lg p-4">
-                                                    <div className="flex items-start gap-3">
-                                                        <CircleDot className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                                                        <div className="flex-1">
-                                                            <p className="font-medium text-text-main">{detail.task}</p>
-                                                            <p className="text-sm text-text-secondary mt-1">{detail.explanation}</p>
-                                                            <div className="flex items-start gap-2 mt-2 bg-surface border border-border rounded-md p-2">
-                                                                <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                                                                <p className="text-sm text-text-secondary">{detail.tip}</p>
-                                                            </div>
-                                                        </div>
+                                                <div key={i} className="bg-surface-highlight rounded-lg p-3 sm:p-4">
+                                                    <p className="text-xs sm:text-sm font-semibold text-text-main">{detail.task}</p>
+                                                    <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-relaxed">{detail.explanation}</p>
+                                                    <div className="mt-2 bg-surface border-l-2 border-primary rounded-r-md px-2.5 py-2">
+                                                        <p className="text-xs text-text-secondary leading-relaxed">
+                                                            <span className="font-semibold text-primary mr-1.5">POINT</span>
+                                                            {detail.tip}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             ))}
@@ -383,22 +375,20 @@ const CorporateTaxGuidePage: React.FC = () => {
                 </section>
 
                 {/* 初心者チェックリスト */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <CheckSquare className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         申告前チェックリスト
                     </h2>
-                    <div className="bg-surface border border-border rounded-xl p-5">
-                        <div className="space-y-3">
+                    <div className="bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs">
+                        <div className="space-y-2.5">
                             {beginnerChecklist.map((item, index) => (
-                                <div key={index} className="flex items-center gap-3">
-                                    <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${item.critical ? 'border-error' : 'border-border'
-                                        }`}>
-                                        <CheckCircle className={`w-4 h-4 ${item.critical ? 'text-error' : 'text-text-muted'}`} />
+                                <div key={index} className="flex items-start justify-between gap-2">
+                                    <div className="flex items-start gap-2.5 min-w-0">
+                                        <CheckCircle className={`w-4 h-4 flex-shrink-0 mt-0.5 ${item.critical ? 'text-error' : 'text-text-muted'}`} />
+                                        <span className="text-xs sm:text-sm text-text-main leading-snug">{item.item}</span>
                                     </div>
-                                    <span className="text-text-main">{item.item}</span>
                                     {item.critical && (
-                                        <span className="text-xs bg-error-light text-error px-2 py-0.5 rounded font-medium">必須</span>
+                                        <span className="text-[10px] sm:text-xs bg-error-light text-error px-1.5 py-0.5 rounded font-semibold shrink-0">必須</span>
                                     )}
                                 </div>
                             ))}
@@ -407,38 +397,37 @@ const CorporateTaxGuidePage: React.FC = () => {
                 </section>
 
                 {/* 費用の目安 */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <JapaneseYen className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         費用の目安
                     </h2>
-                    <div className="grid gap-4">
+                    <div className="grid gap-3">
                         {costEstimates.map((estimate, index) => (
-                            <div key={index} className="bg-surface border border-border rounded-xl p-5">
-                                <div className="flex items-center justify-between mb-3">
-                                    <h3 className="font-bold text-text-main">{estimate.method}</h3>
-                                    <span className="text-primary font-bold text-lg">{estimate.cost}</span>
+                            <div key={index} className="bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs">
+                                <div className="flex items-baseline justify-between gap-2 mb-2">
+                                    <h3 className="text-sm sm:text-base font-bold text-text-main">{estimate.method}</h3>
+                                    <span className="text-primary font-bold text-sm sm:text-lg tabular-nums shrink-0">{estimate.cost}</span>
                                 </div>
-                                <p className="text-sm text-text-secondary mb-3">{estimate.description}</p>
-                                <div className="grid md:grid-cols-2 gap-3">
+                                <p className="text-xs sm:text-sm text-text-secondary mb-3 leading-relaxed">{estimate.description}</p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <p className="text-xs text-primary font-medium mb-1">メリット</p>
+                                        <p className="text-[11px] sm:text-xs text-primary font-semibold mb-1">メリット</p>
                                         <ul className="space-y-1">
                                             {estimate.pros.map((pro, i) => (
-                                                <li key={i} className="text-sm text-text-secondary flex items-start gap-1">
-                                                    <span className="text-primary">✓</span>
-                                                    {pro}
+                                                <li key={i} className="text-xs sm:text-sm text-text-secondary flex items-start gap-1.5">
+                                                    <span className="text-primary shrink-0">✓</span>
+                                                    <span>{pro}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-text-muted font-medium mb-1">デメリット</p>
+                                        <p className="text-[11px] sm:text-xs text-text-muted font-semibold mb-1">デメリット</p>
                                         <ul className="space-y-1">
                                             {estimate.cons.map((con, i) => (
-                                                <li key={i} className="text-sm text-text-secondary flex items-start gap-1">
-                                                    <span className="text-text-muted">×</span>
-                                                    {con}
+                                                <li key={i} className="text-xs sm:text-sm text-text-secondary flex items-start gap-1.5">
+                                                    <span className="text-text-muted shrink-0">×</span>
+                                                    <span>{con}</span>
                                                 </li>
                                             ))}
                                         </ul>
@@ -450,65 +439,60 @@ const CorporateTaxGuidePage: React.FC = () => {
                 </section>
 
                 {/* 法人税率表 */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <Calculator className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         法人税率（2024/2025年度）
                     </h2>
-                    <div className="bg-surface border border-border rounded-xl overflow-hidden">
-                        <div className="bg-surface-highlight px-5 py-3 border-b border-border">
-                            <h3 className="font-bold text-text-main">中小法人（資本金1億円以下）※ほとんどの会社はこちら</h3>
+                    <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
+                        <div className="bg-surface-highlight px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-border">
+                            <h3 className="text-xs sm:text-sm font-bold text-text-main">中小法人（資本金1億円以下）※ほとんどの会社はこちら</h3>
                         </div>
                         <div className="divide-y divide-border">
-                            <div className="flex items-center justify-between px-5 py-3">
-                                <span className="text-text-secondary">年800万円以下の部分</span>
-                                <div className="flex items-center gap-2">
-                                    <span className="font-bold text-primary text-lg">15%</span>
-                                    <span className="text-xs text-primary bg-primary/10 px-2 py-0.5 rounded">軽減税率</span>
+                            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3">
+                                <span className="text-xs sm:text-sm text-text-secondary">年800万円以下の部分</span>
+                                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                    <span className="font-bold text-primary text-base sm:text-lg tabular-nums">15%</span>
+                                    <span className="text-[10px] sm:text-xs text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium">軽減税率</span>
                                 </div>
                             </div>
-                            <div className="flex items-center justify-between px-5 py-3">
-                                <span className="text-text-secondary">年800万円を超える部分</span>
-                                <span className="font-bold text-text-main text-lg">23.2%</span>
+                            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3">
+                                <span className="text-xs sm:text-sm text-text-secondary">年800万円を超える部分</span>
+                                <span className="font-bold text-text-main text-base sm:text-lg tabular-nums shrink-0">23.2%</span>
                             </div>
                         </div>
                     </div>
-                    <div className="mt-4 bg-info-light border border-info/20 rounded-lg p-4 flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-info flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-text-secondary">
-                            <p><strong className="text-text-main">計算例：</strong>所得金額が1,000万円の場合</p>
-                            <p className="mt-1">
-                                800万円 × 15% ＝ 120万円<br />
-                                200万円 × 23.2% ＝ 46.4万円<br />
-                                <strong className="text-primary">法人税額 ＝ 166.4万円</strong>
-                            </p>
-                        </div>
+                    <div className="mt-3 bg-surface-highlight border border-border rounded-lg p-3.5 text-xs sm:text-sm text-text-secondary leading-relaxed">
+                        <p><strong className="text-text-main">計算例：</strong>所得金額が1,000万円の場合</p>
+                        <p className="mt-1 tabular-nums">
+                            800万円 × 15% ＝ 120万円<br />
+                            200万円 × 23.2% ＝ 46.4万円<br />
+                            <strong className="text-primary">法人税額 ＝ 166.4万円</strong>
+                        </p>
                     </div>
                 </section>
 
                 {/* FAQ */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
-                        <HelpCircle className="w-6 h-6 text-primary" />
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">
                         よくある質問
                     </h2>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {faqs.map((faq, index) => (
-                            <div key={index} className="bg-surface border border-border rounded-xl overflow-hidden">
+                            <div key={index} className="bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
                                 <button
                                     onClick={() => setOpenFAQ(openFAQ === index ? null : index)}
-                                    className="w-full flex items-center justify-between p-4 text-left hover:bg-surface-highlight transition-colors"
+                                    className="w-full flex items-center justify-between gap-2 p-3.5 sm:p-4 text-left hover:bg-surface-highlight transition-colors"
                                 >
-                                    <span className="font-medium text-text-main pr-4">{faq.question}</span>
+                                    <span className="text-xs sm:text-sm font-medium text-text-main leading-snug">{faq.question}</span>
                                     {openFAQ === index ? (
-                                        <ChevronUp className="w-5 h-5 text-text-muted flex-shrink-0" />
+                                        <ChevronUp className="w-4 h-4 text-text-muted flex-shrink-0" />
                                     ) : (
-                                        <ChevronDown className="w-5 h-5 text-text-muted flex-shrink-0" />
+                                        <ChevronDown className="w-4 h-4 text-text-muted flex-shrink-0" />
                                     )}
                                 </button>
                                 {openFAQ === index && (
-                                    <div className="px-4 pb-4 pt-0">
-                                        <p className="text-text-secondary leading-relaxed border-t border-border pt-4 whitespace-pre-line">
+                                    <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-0">
+                                        <p className="text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border pt-3 whitespace-pre-line">
                                             {faq.answer}
                                         </p>
                                     </div>
@@ -519,70 +503,69 @@ const CorporateTaxGuidePage: React.FC = () => {
                 </section>
 
                 {/* 外部リンク */}
-                <section className="mb-8">
-                    <h2 className="text-xl font-bold text-text-main mb-4">関連リンク</h2>
-                    <div className="grid md:grid-cols-2 gap-4">
+                <section>
+                    <h2 className="text-base sm:text-lg font-bold text-text-main mb-2.5 sm:mb-3">関連リンク</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                         <a
                             href="https://www.e-tax.nta.go.jp/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-4 bg-surface border border-border rounded-xl hover:border-primary transition-colors group"
+                            className="flex items-center justify-between gap-2 p-3.5 bg-surface border border-border rounded-xl hover:border-primary transition-colors group shadow-xs"
                         >
-                            <div>
-                                <p className="font-medium text-text-main group-hover:text-primary">e-Taxポータル</p>
-                                <p className="text-sm text-text-muted">電子申告・納税システム</p>
+                            <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-semibold text-text-main group-hover:text-primary truncate">e-Taxポータル</p>
+                                <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">電子申告・納税システム</p>
                             </div>
-                            <ExternalLink className="w-5 h-5 text-text-muted group-hover:text-primary" />
+                            <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary shrink-0" />
                         </a>
                         <a
                             href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/mokuji.htm"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-4 bg-surface border border-border rounded-xl hover:border-primary transition-colors group"
+                            className="flex items-center justify-between gap-2 p-3.5 bg-surface border border-border rounded-xl hover:border-primary transition-colors group shadow-xs"
                         >
-                            <div>
-                                <p className="font-medium text-text-main group-hover:text-primary">国税庁 法人税関係</p>
-                                <p className="text-sm text-text-muted">申告書・届出書の様式</p>
+                            <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-semibold text-text-main group-hover:text-primary truncate">国税庁 法人税関係</p>
+                                <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">申告書・届出書の様式</p>
                             </div>
-                            <ExternalLink className="w-5 h-5 text-text-muted group-hover:text-primary" />
+                            <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary shrink-0" />
                         </a>
                         <a
                             href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/hojin.htm"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-4 bg-surface border border-border rounded-xl hover:border-primary transition-colors group"
+                            className="flex items-center justify-between gap-2 p-3.5 bg-surface border border-border rounded-xl hover:border-primary transition-colors group shadow-xs"
                         >
-                            <div>
-                                <p className="font-medium text-text-main group-hover:text-primary">法人税について調べる</p>
-                                <p className="text-sm text-text-muted">国税庁の解説ページ</p>
+                            <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-semibold text-text-main group-hover:text-primary truncate">法人税について調べる</p>
+                                <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">国税庁の解説ページ</p>
                             </div>
-                            <ExternalLink className="w-5 h-5 text-text-muted group-hover:text-primary" />
+                            <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary shrink-0" />
                         </a>
                         <a
                             href="https://www.eltax.lta.go.jp/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-4 bg-surface border border-border rounded-xl hover:border-primary transition-colors group"
+                            className="flex items-center justify-between gap-2 p-3.5 bg-surface border border-border rounded-xl hover:border-primary transition-colors group shadow-xs"
                         >
-                            <div>
-                                <p className="font-medium text-text-main group-hover:text-primary">eLTAX（地方税ポータル）</p>
-                                <p className="text-sm text-text-muted">地方税の電子申告</p>
+                            <div className="min-w-0">
+                                <p className="text-xs sm:text-sm font-semibold text-text-main group-hover:text-primary truncate">eLTAX（地方税ポータル）</p>
+                                <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate">地方税の電子申告</p>
                             </div>
-                            <ExternalLink className="w-5 h-5 text-text-muted group-hover:text-primary" />
+                            <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary shrink-0" />
                         </a>
                     </div>
                 </section>
 
                 {/* CTAボタン */}
-                <div className="text-center space-y-4">
+                <div className="text-center space-y-2.5 pt-2">
                     <Link
                         to="/corporate-tax"
-                        className="inline-flex items-center px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors"
+                        className="w-full sm:w-auto inline-flex items-center justify-center h-10 sm:h-11 px-6 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-sm font-semibold shadow-xs active:scale-[0.98]"
                     >
-                        <Calculator className="w-5 h-5 mr-2" />
-                        法人税申告サポートを始める
+                        <span>法人税申告サポートを始める</span>
                     </Link>
-                    <p className="text-sm text-text-muted">
+                    <p className="text-xs sm:text-sm text-text-muted">
                         Ainanceで日々の取引を記録していれば、決算書と申告書の作成がスムーズです。
                     </p>
                 </div>

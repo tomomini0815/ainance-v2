@@ -384,34 +384,36 @@ table thead th {
   color: var(--text-muted);
 }
 
-.table-container {
-  @apply overflow-x-auto rounded-lg border border-border bg-surface;
-}
+@layer components {
+  .table-container {
+    @apply overflow-x-auto rounded-lg border border-border bg-surface;
+  }
 
-/* 統一テーブルアクションボタン仕様（全画面共通） */
-.tbl-btn-primary {
-  @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
-}
+  /* 統一テーブルアクションボタン仕様（全画面共通） */
+  .tbl-btn-primary {
+    @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
+  }
 
-.tbl-btn {
-  @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-medium bg-surface text-text-secondary border border-border hover:text-text-main hover:bg-surface-highlight transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
-}
+  .tbl-btn {
+    @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-medium bg-surface text-text-secondary border border-border hover:text-text-main hover:bg-surface-highlight transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
+  }
 
-.tbl-btn-danger {
-  @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-medium bg-surface text-text-muted border border-border hover:text-error hover:border-error/30 hover:bg-error/10 transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
-}
+  .tbl-btn-danger {
+    @apply inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-medium bg-surface text-text-muted border border-border hover:text-error hover:border-error/30 hover:bg-error/10 transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed;
+  }
 
-/* モバイル用 統一丸型テーブルアクションボタン（音声入力ページ基準） */
-.tbl-mobile-btn-primary {
-  @apply w-10 h-10 rounded-full flex items-center justify-center bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-md active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
-}
+  /* モバイル用 統一丸型テーブルアクションボタン（音声入力ページ基準） */
+  .tbl-mobile-btn-primary {
+    @apply w-9 h-9 rounded-full inline-flex items-center justify-center bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-xs active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
+  }
 
-.tbl-mobile-btn {
-  @apply w-10 h-10 rounded-full flex items-center justify-center bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-md active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
-}
+  .tbl-mobile-btn {
+    @apply w-9 h-9 rounded-full inline-flex items-center justify-center bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-xs active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
+  }
 
-.tbl-mobile-btn-danger {
-  @apply w-10 h-10 rounded-full flex items-center justify-center bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-md active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
+  .tbl-mobile-btn-danger {
+    @apply w-9 h-9 rounded-full inline-flex items-center justify-center bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-xs active:scale-95 disabled:bg-gray-100 dark:disabled:bg-slate-800 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none;
+  }
 }
 
 .table {

@@ -264,66 +264,64 @@ export const TaxReturnInputForm: React.FC = () => {
     return (
         <div className="bg-background min-h-dvh">
             <div className="max-w-[1280px] mx-auto px-0 sm:px-2 py-1 sm:py-2 space-y-3">
-                {/* 統合タブ＆クイックアクションバー */}
+                {/* 3つのクイックアクションボタン（上部横並び） */}
+                <div className="grid grid-cols-3 sm:flex sm:items-center sm:justify-end gap-1.5 sm:gap-2">
+                    <button
+                        onClick={handleImportFromTransactions}
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                    >
+                        <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span className="truncate">データ転記</span>
+                    </button>
+                    <button
+                        onClick={handlePreviewPDF}
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                    >
+                        <Eye className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+                        <span className="truncate">プレビュー</span>
+                    </button>
+                    <button
+                        onClick={handleSave}
+                        disabled={saveStatus === 'saving'}
+                        className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${hasUnsavedChanges
+                            ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
+                            : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
+                            }`}
+                    >
+                        {saveStatus === 'saving' ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                        ) : (
+                            <Save className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span>{saveStatus === 'saved' ? '保存済' : '保存'}</span>
+                    </button>
+                </div>
+
+                {/* 下線タブ＆フォーム一体化カード */}
                 <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-border">
-                        <div className="overflow-x-auto scrollbar-hide">
-                            <nav className="flex space-x-3 sm:space-x-5 px-3 sm:px-4 min-w-max">
-                                {Object.entries(tabDetails).map(([id, detail]) => {
-                                    const Icon = detail.icon;
-                                    const isActive = activeTab === id;
-                                    const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
-                                    const mainLabel = match ? match[1] : detail.label;
+                    <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto scrollbar-hide">
+                        <nav className="flex space-x-4 sm:space-x-6 px-3 sm:px-6 min-w-max -mb-px">
+                            {Object.entries(tabDetails).map(([id, detail]) => {
+                                const Icon = detail.icon;
+                                const isActive = activeTab === id;
+                                const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
+                                const mainLabel = match ? match[1] : detail.label;
 
-                                    return (
-                                        <button
-                                            key={id}
-                                            onClick={() => setActiveTab(id as any)}
-                                            className={`inline-flex items-center gap-1.5 py-2.5 sm:py-3 px-1 border-b-2 text-xs sm:text-sm transition-colors whitespace-nowrap ${isActive
-                                                ? 'border-primary text-primary font-semibold'
-                                                : 'border-transparent text-text-muted hover:text-text-main font-medium'
-                                                }`}
-                                        >
-                                            <Icon className="w-3.5 h-3.5 shrink-0" />
-                                            <span>{mainLabel}</span>
-                                        </button>
-                                    );
-                                })}
-                            </nav>
-                        </div>
-
-                        {/* クイックアクション（モバイルでも上部から即操作可能） */}
-                        <div className="flex items-center gap-1.5 px-3 py-2 md:py-0 border-t md:border-t-0 border-border bg-surface-highlight/50 md:bg-transparent shrink-0">
-                            <button
-                                onClick={handleImportFromTransactions}
-                                className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-                            >
-                                <Upload className="w-3.5 h-3.5 text-primary" />
-                                <span>データ転記</span>
-                            </button>
-                            <button
-                                onClick={handlePreviewPDF}
-                                className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-                            >
-                                <Eye className="w-3.5 h-3.5 text-text-secondary" />
-                                <span>プレビュー</span>
-                            </button>
-                            <button
-                                onClick={handleSave}
-                                disabled={saveStatus === 'saving'}
-                                className={`flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${hasUnsavedChanges
-                                    ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
-                                    : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
-                                    }`}
-                            >
-                                {saveStatus === 'saving' ? (
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                    <Save className="w-3.5 h-3.5" />
-                                )}
-                                <span>{saveStatus === 'saved' ? '保存済' : '保存'}</span>
-                            </button>
-                        </div>
+                                return (
+                                    <button
+                                        key={id}
+                                        onClick={() => setActiveTab(id as any)}
+                                        className={`inline-flex items-center gap-1.5 py-3 sm:py-3.5 px-1 border-b-2 text-sm sm:text-base transition-colors whitespace-nowrap ${isActive
+                                            ? 'border-primary text-primary font-semibold'
+                                            : 'border-transparent text-text-muted hover:text-text-main font-medium'
+                                            }`}
+                                    >
+                                        <Icon className="w-4 h-4 shrink-0" />
+                                        <span>{mainLabel}</span>
+                                    </button>
+                                );
+                            })}
+                        </nav>
                     </div>
 
                     {/* Main Content Area with Compact Sidebar */}
@@ -351,13 +349,13 @@ export const TaxReturnInputForm: React.FC = () => {
                                     <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2">
                                         確認用PDF出力
                                     </div>
-                                    <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+                                    <div className="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-1.5">
                                         {personalPdfItems.map(item => (
                                             <button
                                                 key={item.id}
                                                 onClick={item.handler}
                                                 disabled={isGeneratingPdf}
-                                                className="w-full py-2 px-2.5 bg-surface border border-border rounded-lg text-left text-xs text-text-main hover:bg-surface-highlight transition-colors flex items-center justify-between gap-1.5 disabled:opacity-50"
+                                                className="w-full h-10 lg:h-9 px-3 bg-surface border border-border rounded-lg text-left text-xs text-text-main hover:bg-surface-highlight transition-colors flex items-center justify-between gap-1.5 disabled:opacity-50 active:scale-[0.98]"
                                             >
                                                 <span className="truncate font-medium">{item.name}</span>
                                                 {isGeneratingPdf ? (

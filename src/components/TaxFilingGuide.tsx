@@ -209,63 +209,68 @@ ${applicableDeductions.map(d => `${d.name}: ${formatAmount(d.amount)}円`).join(
     ];
 
     return (
-        <div className="min-h-screen bg-background">
-            <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="min-h-dvh bg-background">
+            <div className="max-w-4xl mx-auto px-0 sm:px-2 py-1 sm:py-3 space-y-4 sm:space-y-6">
                 {/* ヘッダー */}
-                <div className="flex items-center mb-8">
-                    <Link to="/tax-filing-wizard" className="mr-4">
-                        <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                    <Link
+                        to="/tax-filing-wizard"
+                        className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                        aria-label="確定申告サポートへ戻る"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
                     </Link>
-                    <div>
-                        <h1 className="text-2xl font-bold text-text-main">確定申告ガイド</h1>
-                        <p className="text-text-muted">ステップに沿って進めれば、税理士なしで申告完了！</p>
+                    <div className="min-w-0">
+                        <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug">確定申告ガイド</h1>
+                        <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                            ステップに沿って進めれば、税理士なしで申告完了！
+                        </p>
                     </div>
                 </div>
 
                 {/* 進捗バー */}
-                <div className="bg-surface rounded-xl border border-border p-4 mb-8">
+                <div className="bg-surface rounded-xl border border-border p-3.5 sm:p-4 shadow-xs">
                     <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-text-muted">進捗状況</span>
-                        <span className="text-sm font-medium text-primary">
+                        <span className="text-xs sm:text-sm font-medium text-text-secondary">進捗状況</span>
+                        <span className="text-xs sm:text-sm font-semibold text-primary tabular-nums">
                             {completedSteps.length} / {steps.length} 完了
                         </span>
                     </div>
-                    <div className="w-full bg-surface-highlight rounded-full h-3">
+                    <div className="w-full bg-surface-highlight rounded-full h-2.5 overflow-hidden">
                         <div
-                            className="bg-gradient-to-r from-primary to-blue-400 h-3 rounded-full transition-all duration-300"
+                            className="bg-gradient-to-r from-primary to-blue-400 h-2.5 rounded-full transition-all duration-300"
                             style={{ width: `${(completedSteps.length / steps.length) * 100}%` }}
                         />
                     </div>
                 </div>
 
                 {/* 一括コピーボタン */}
-                <div className="bg-gradient-to-r from-primary/10 to-blue-500/10 border border-primary/20 rounded-xl p-5 mb-8">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div>
-                            <h3 className="font-semibold text-text-main flex items-center gap-2">
-                                <ClipboardCheck className="w-5 h-5 text-primary" />
+                <div className="bg-gradient-to-r from-primary/10 to-blue-500/10 border border-primary/20 rounded-xl p-3.5 sm:p-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                        <div className="min-w-0">
+                            <h3 className="text-sm sm:text-base font-semibold text-text-main">
                                 申告データを一括コピー
                             </h3>
-                            <p className="text-sm text-text-muted mt-1">
+                            <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
                                 このボタンで全データをコピーして、メモとして保存できます
                             </p>
                         </div>
                         <button
                             onClick={copyAllData}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${copiedAll
+                            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-4 sm:px-5 rounded-lg text-[13px] sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 active:scale-[0.98] ${copiedAll
                                 ? 'bg-green-500 text-white'
-                                : 'bg-primary text-white hover:bg-primary/90'
+                                : 'bg-primary text-white hover:bg-primary-hover shadow-xs'
                                 }`}
                         >
                             {copiedAll ? (
                                 <>
-                                    <Check className="w-5 h-5" />
-                                    コピーしました！
+                                    <Check className="w-4 h-4 shrink-0" />
+                                    <span>コピーしました！</span>
                                 </>
                             ) : (
                                 <>
-                                    <Copy className="w-5 h-5" />
-                                    全データをコピー
+                                    <Copy className="w-4 h-4 shrink-0" />
+                                    <span>全データをコピー</span>
                                 </>
                             )}
                         </button>
@@ -273,132 +278,162 @@ ${applicableDeductions.map(d => `${d.name}: ${formatAmount(d.amount)}円`).join(
                 </div>
 
                 {/* ステップリスト */}
-                <div className="space-y-4 mb-8">
-                    {steps.map((step) => (
-                        <div
-                            key={step.id}
-                            className={`bg-surface rounded-xl border transition-all ${completedSteps.includes(step.id)
-                                ? 'border-green-500/50 bg-green-500/5'
-                                : currentStep === step.id
-                                    ? 'border-primary'
-                                    : 'border-border'
-                                }`}
-                        >
-                            {/* ステップヘッダー */}
+                <div className="space-y-2.5 sm:space-y-3.5">
+                    {steps.map((step) => {
+                        const isCompleted = completedSteps.includes(step.id);
+                        const isExpanded = currentStep === step.id;
+                        return (
                             <div
-                                className="p-4 flex items-center justify-between cursor-pointer"
-                                onClick={() => setCurrentStep(currentStep === step.id ? 0 : step.id)}
+                                key={step.id}
+                                className={`bg-surface rounded-xl border transition-all overflow-hidden ${isCompleted
+                                    ? 'border-green-500/40 bg-green-500/[0.03]'
+                                    : isExpanded
+                                        ? 'border-primary'
+                                        : 'border-border'
+                                    }`}
                             >
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${completedSteps.includes(step.id)
-                                        ? 'bg-green-500 text-white'
-                                        : 'bg-primary/10 text-primary'
-                                        }`}>
-                                        {completedSteps.includes(step.id) ? (
-                                            <Check className="w-5 h-5" />
-                                        ) : (
-                                            step.id
+                                {/* ステップヘッダー */}
+                                <div
+                                    className="p-3.5 sm:p-4 cursor-pointer active:bg-surface-highlight/50 transition-colors"
+                                    onClick={() => setCurrentStep(isExpanded ? 0 : step.id)}
+                                >
+                                    <div className="flex items-start justify-between gap-2.5">
+                                        <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+                                            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 mt-0.5 ${isCompleted
+                                                ? 'bg-green-500 text-white'
+                                                : 'bg-primary/10 text-primary'
+                                                }`}>
+                                                {isCompleted ? (
+                                                    <Check className="w-4 h-4" />
+                                                ) : (
+                                                    step.id
+                                                )}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="text-[13px] sm:text-base font-semibold text-text-main leading-snug">
+                                                    {step.title}
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                                                    {step.description}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    toggleStepComplete(step.id);
+                                                }}
+                                                className={`hidden sm:inline-flex items-center justify-center h-8 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${isCompleted
+                                                    ? 'bg-green-500/10 text-green-500'
+                                                    : 'bg-surface-highlight text-text-muted hover:text-text-main border border-border'
+                                                    }`}
+                                            >
+                                                {isCompleted ? '完了 ✓' : '完了にする'}
+                                            </button>
+                                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-md text-text-muted">
+                                                {isExpanded ? (
+                                                    <ChevronUp className="w-4 h-4" />
+                                                ) : (
+                                                    <ChevronDown className="w-4 h-4" />
+                                                )}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* モバイル用 完了トグルボタン行（右寄せ） */}
+                                    <div className="sm:hidden mt-2.5 flex items-center justify-end">
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                toggleStepComplete(step.id);
+                                            }}
+                                            className={`inline-flex items-center justify-center h-8 px-3 rounded-lg text-xs font-medium transition-colors whitespace-nowrap active:scale-95 ${isCompleted
+                                                ? 'bg-green-500/10 text-green-500 border border-green-500/30'
+                                                : 'bg-surface-highlight text-text-secondary border border-border'
+                                                }`}
+                                        >
+                                            {isCompleted ? '完了 ✓' : '完了にする'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* ステップ詳細 */}
+                                {isExpanded && (
+                                    <div className="px-3.5 sm:px-4 pb-4 border-t border-border pt-3.5">
+                                        {/* 詳細リスト */}
+                                        {step.details && (
+                                            <ul className="space-y-2 mb-3.5">
+                                                {step.details.map((detail, i) => (
+                                                    <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-text-main leading-relaxed">
+                                                        <span className="text-primary shrink-0">•</span>
+                                                        <span>{detail}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                        {/* 入力データ（コピー機能付き） */}
+                                        {step.inputData && (
+                                            <div className="bg-surface-highlight rounded-lg border border-border divide-y divide-border overflow-hidden">
+                                                {step.inputData.map((data, i) => (
+                                                    <CopyableField
+                                                        key={i}
+                                                        label={data.label}
+                                                        value={data.value}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {/* リンク */}
+                                        {step.link && (
+                                            <a
+                                                href={step.link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 mt-3.5 h-10 px-4 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-xs sm:text-sm font-semibold active:scale-[0.98]"
+                                            >
+                                                <ExternalLink className="w-4 h-4 shrink-0" />
+                                                <span>{step.linkText}</span>
+                                            </a>
+                                        )}
+
+                                        {/* ヒント */}
+                                        {step.tips && (
+                                            <div className="mt-3.5 border-l-2 border-warning bg-warning/10 rounded-r-lg px-3 py-2.5">
+                                                <p className="text-xs sm:text-sm text-text-main leading-relaxed">
+                                                    <span className="font-semibold text-warning mr-1.5">ヒント</span>
+                                                    {step.tips}
+                                                </p>
+                                            </div>
                                         )}
                                     </div>
-                                    <div>
-                                        <h3 className="font-semibold text-text-main">{step.title}</h3>
-                                        <p className="text-sm text-text-muted">{step.description}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleStepComplete(step.id);
-                                        }}
-                                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${completedSteps.includes(step.id)
-                                            ? 'bg-green-500/10 text-green-500'
-                                            : 'bg-surface-highlight text-text-muted hover:text-text-main'
-                                            }`}
-                                    >
-                                        {completedSteps.includes(step.id) ? '完了 ✓' : '完了にする'}
-                                    </button>
-                                    {currentStep === step.id ? (
-                                        <ChevronUp className="w-5 h-5 text-text-muted" />
-                                    ) : (
-                                        <ChevronDown className="w-5 h-5 text-text-muted" />
-                                    )}
-                                </div>
+                                )}
                             </div>
-
-                            {/* ステップ詳細 */}
-                            {currentStep === step.id && (
-                                <div className="px-4 pb-4 border-t border-border pt-4">
-                                    {/* 詳細リスト */}
-                                    {step.details && (
-                                        <ul className="space-y-2 mb-4">
-                                            {step.details.map((detail, i) => (
-                                                <li key={i} className="flex items-start gap-2 text-sm text-text-main">
-                                                    <span className="text-primary">•</span>
-                                                    {detail}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-
-                                    {/* 入力データ（コピー機能付き） */}
-                                    {step.inputData && (
-                                        <div className="bg-surface-highlight rounded-lg divide-y divide-border">
-                                            {step.inputData.map((data, i) => (
-                                                <CopyableField
-                                                    key={i}
-                                                    label={data.label}
-                                                    value={data.value}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {/* リンク */}
-                                    {step.link && (
-                                        <a
-                                            href={step.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
-                                        >
-                                            <ExternalLink className="w-4 h-4" />
-                                            {step.linkText}
-                                        </a>
-                                    )}
-
-                                    {/* ヒント */}
-                                    {step.tips && (
-                                        <div className="mt-4 flex items-start gap-2 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                                            <HelpCircle className="w-5 h-5 text-yellow-500 flex-shrink-0" />
-                                            <p className="text-sm text-text-main">{step.tips}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 {/* 全ステップ完了時 */}
                 {completedSteps.length === steps.length && (
-                    <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl p-6 mb-8 text-center">
-                        <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <CheckCircle className="w-8 h-8 text-white" />
+                    <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl p-5 sm:p-6 text-center">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <CheckCircle className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-bold text-text-main mb-2">
+                        <h3 className="text-base sm:text-xl font-bold text-text-main mb-1.5">
                             🎉 確定申告完了おめでとうございます！
                         </h3>
-                        <p className="text-text-muted">
+                        <p className="text-xs sm:text-sm text-text-muted">
                             税理士なしで確定申告を完了しました。来年もAinanceをご活用ください！
                         </p>
                     </div>
                 )}
 
                 {/* FAQ */}
-                <div className="bg-surface rounded-xl border border-border p-6">
-                    <h2 className="text-lg font-semibold text-text-main mb-4 flex items-center gap-2">
-                        <HelpCircle className="w-5 h-5 text-primary" />
+                <div className="bg-surface rounded-xl border border-border p-3.5 sm:p-6 shadow-xs">
+                    <h2 className="text-sm sm:text-lg font-semibold text-text-main mb-3 sm:mb-4">
                         よくある質問
                     </h2>
                     <div className="space-y-2">
@@ -406,18 +441,18 @@ ${applicableDeductions.map(d => `${d.name}: ${formatAmount(d.amount)}円`).join(
                             <div key={index} className="border border-border rounded-lg overflow-hidden">
                                 <button
                                     onClick={() => setExpandedFAQ(expandedFAQ === index ? null : index)}
-                                    className="w-full p-4 flex items-center justify-between text-left hover:bg-surface-highlight transition-colors"
+                                    className="w-full p-3 sm:p-4 flex items-center justify-between gap-2 text-left hover:bg-surface-highlight transition-colors"
                                 >
-                                    <span className="font-medium text-text-main">{faq.question}</span>
+                                    <span className="text-xs sm:text-sm font-medium text-text-main leading-snug">{faq.question}</span>
                                     {expandedFAQ === index ? (
-                                        <ChevronUp className="w-5 h-5 text-text-muted" />
+                                        <ChevronUp className="w-4 h-4 text-text-muted shrink-0" />
                                     ) : (
-                                        <ChevronDown className="w-5 h-5 text-text-muted" />
+                                        <ChevronDown className="w-4 h-4 text-text-muted shrink-0" />
                                     )}
                                 </button>
                                 {expandedFAQ === index && (
-                                    <div className="px-4 pb-4">
-                                        <p className="text-sm text-text-muted">{faq.answer}</p>
+                                    <div className="px-3 sm:px-4 pb-3 sm:pb-4 border-t border-border/60 pt-2.5">
+                                        <p className="text-xs sm:text-sm text-text-muted leading-relaxed">{faq.answer}</p>
                                     </div>
                                 )}
                             </div>
@@ -444,15 +479,18 @@ const CopyableField: React.FC<{ label: string; value: number }> = ({ label, valu
     };
 
     return (
-        <div className="p-3 flex items-center justify-between">
-            <span className="text-sm text-text-muted">{label}</span>
-            <div className="flex items-center gap-2">
-                <span className="font-medium text-text-main">{formatAmount(value)}円</span>
+        <div className="px-3 py-2.5 flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm text-text-muted min-w-0 truncate">{label}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span className="text-xs sm:text-sm font-semibold text-text-main tabular-nums whitespace-nowrap">
+                    {formatAmount(value)}円
+                </span>
                 <button
                     onClick={handleCopy}
-                    className={`p-1.5 rounded transition-colors ${copied ? 'bg-green-500 text-white' : 'hover:bg-primary/10 text-text-muted'
+                    className={`w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors active:scale-95 ${copied ? 'bg-green-500 text-white' : 'hover:bg-primary/10 text-text-muted'
                         }`}
                     title="コピー"
+                    aria-label={`${label}をコピー`}
                 >
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 </button>

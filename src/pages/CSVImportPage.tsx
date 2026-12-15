@@ -181,13 +181,13 @@ const CSVImportPage: React.FC = () => {
         <div className="min-h-dvh bg-background">
             <main className="w-full px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
                 {/* ステッププログレス & アクション（確定申告サポートと同一仕様） */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mb-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-3">
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                             {[
-                                { id: 'upload' as ImportStep, title: 'ファイル選択', icon: Upload },
-                                { id: 'preview' as ImportStep, title: 'プレビュー確認', icon: FileSpreadsheet },
-                                { id: 'result' as ImportStep, title: '完了', icon: CheckCircle },
+                                { id: 'upload' as ImportStep, title: 'ファイル選択', shortTitle: '選択', icon: Upload },
+                                { id: 'preview' as ImportStep, title: 'プレビュー確認', shortTitle: '確認', icon: FileSpreadsheet },
+                                { id: 'result' as ImportStep, title: '完了', shortTitle: '完了', icon: CheckCircle },
                             ].map((s, index) => {
                                 const currentIndex = ['upload', 'preview', 'result'].indexOf(step);
                                 const isCompleted = index < currentIndex;
@@ -202,7 +202,7 @@ const CSVImportPage: React.FC = () => {
                                                         ? 'bg-success text-white'
                                                         : isCurrent
                                                             ? 'bg-primary text-white'
-                                                            : 'bg-surface-highlight text-text-muted'
+                                                            : 'bg-surface-highlight text-text-muted border border-border'
                                                 }`}
                                             >
                                                 {isCompleted ? (
@@ -212,17 +212,18 @@ const CSVImportPage: React.FC = () => {
                                                 )}
                                             </div>
                                             <span
-                                                className={`text-xs mt-1 hidden sm:block whitespace-nowrap ${
-                                                    index <= currentIndex ? 'text-text-main font-medium' : 'text-text-muted'
+                                                className={`text-[10px] sm:text-xs mt-1 whitespace-nowrap ${
+                                                    index <= currentIndex ? 'text-text-main font-semibold' : 'text-text-muted'
                                                 }`}
                                             >
-                                                {s.title}
+                                                <span className="sm:hidden">{s.shortTitle}</span>
+                                                <span className="hidden sm:inline">{s.title}</span>
                                             </span>
                                         </div>
                                         {index < 2 && (
                                             <div
-                                                className={`flex-1 h-0.5 sm:h-1 mx-1 sm:mx-2 rounded ${
-                                                    isCompleted ? 'bg-success' : 'bg-surface-highlight'
+                                                className={`flex-1 h-0.5 mx-1.5 sm:mx-2 rounded -mt-4 sm:-mt-5 ${
+                                                    isCompleted ? 'bg-success' : 'bg-slate-400 dark:bg-slate-600'
                                                 }`}
                                             />
                                         )}
@@ -232,19 +233,19 @@ const CSVImportPage: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
                         <button
                             onClick={handleExport}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 sm:px-3.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-[13px] sm:text-xs font-semibold whitespace-nowrap active:scale-[0.98]"
                         >
-                            <Download className="w-3.5 h-3.5" />
+                            <Download className="w-3.5 h-3.5 shrink-0" />
                             <span>エクスポート</span>
                         </button>
                         <button
                             onClick={() => downloadCSVTemplate()}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-surface border border-border text-text-main rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3 sm:px-3.5 bg-surface border border-border text-text-main rounded-lg hover:bg-surface-highlight transition-colors text-[13px] sm:text-xs font-medium whitespace-nowrap active:scale-[0.98]"
                         >
-                            <FileText className="w-3.5 h-3.5 text-text-muted" />
+                            <FileText className="w-3.5 h-3.5 text-text-muted shrink-0" />
                             <span>テンプレート</span>
                         </button>
                     </div>
@@ -407,7 +408,51 @@ const CSVImportPage: React.FC = () => {
                                         {previewData.length}件のデータ
                                     </span>
                                 </div>
-                                <div className="overflow-x-auto max-h-96">
+                                {/* モバイル: カードリスト表示 */}
+                                <div className="md:hidden divide-y divide-border max-h-96 overflow-y-auto">
+                                    {previewData.slice(0, 50).map((row, index) => (
+                                        <div key={index} className="px-3 py-2.5 hover:bg-background/50 transition-colors">
+                                            <div className="flex items-center justify-between gap-2 mb-1">
+                                                <div className="text-[13px] font-semibold text-text-main truncate flex-1">
+                                                    {row.description}
+                                                </div>
+                                                <div className={`text-sm font-bold tabular-nums shrink-0 ${row.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
+                                                    {row.type === 'income' ? '+' : '-'}¥{row.amount.toLocaleString()}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                                    <span className="text-[11px] text-text-muted tabular-nums">{row.date}</span>
+                                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${row.type === 'income'
+                                                        ? 'bg-success/10 text-success'
+                                                        : 'bg-surface-highlight text-text-secondary border border-border'
+                                                        }`}>
+                                                        {row.type === 'income' ? '収入' : '支出'}
+                                                    </span>
+                                                    <span className="px-1.5 py-0.5 rounded bg-surface-highlight border border-border text-[10px] text-text-secondary truncate max-w-[120px]">
+                                                        {row.category}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    onClick={() => handleRemoveRow(index)}
+                                                    className="tbl-mobile-btn-danger shrink-0"
+                                                    aria-label="削除"
+                                                    title="削除"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {previewData.length > 50 && (
+                                        <div className="p-3 text-center text-text-muted text-xs">
+                                            他 {previewData.length - 50} 件のデータがあります...
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* デスクトップ: テーブル表示 */}
+                                <div className="hidden md:block overflow-x-auto max-h-96">
                                     <table className="w-full text-sm">
                                         <thead className="bg-background sticky top-0">
                                             <tr>
@@ -442,15 +487,7 @@ const CSVImportPage: React.FC = () => {
                                                         <div className="flex justify-end">
                                                             <button
                                                                 onClick={() => handleRemoveRow(index)}
-                                                                className="tbl-mobile-btn-danger md:hidden"
-                                                                aria-label="削除"
-                                                                title="削除"
-                                                            >
-                                                                <Trash2 className="w-5 h-5" />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleRemoveRow(index)}
-                                                                className="hidden md:inline-flex tbl-btn-danger"
+                                                                className="tbl-btn-danger"
                                                             >
                                                                 削除
                                                             </button>
@@ -469,28 +506,28 @@ const CSVImportPage: React.FC = () => {
                             </div>
 
                             {/* アクションボタン */}
-                            <div className="flex justify-between">
+                            <div className="grid grid-cols-2 sm:flex sm:justify-between gap-2 sm:gap-3">
                                 <button
                                     onClick={handleReset}
-                                    className="flex items-center px-6 py-3 bg-surface border border-border rounded-xl hover:bg-border/50 transition-colors"
+                                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 bg-surface border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[13px] sm:text-sm font-medium text-text-main active:scale-[0.98]"
                                 >
-                                    <ArrowLeft className="w-5 h-5 mr-2" />
-                                    やり直す
+                                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                                    <span>やり直す</span>
                                 </button>
                                 <button
                                     onClick={handleImport}
                                     disabled={previewData.length === 0 || isProcessing}
-                                    className="flex items-center px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="inline-flex items-center justify-center gap-1.5 h-10 sm:h-11 px-3 sm:px-5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-[13px] sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                                 >
                                     {isProcessing ? (
                                         <>
-                                            <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
-                                            インポート中...
+                                            <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                                            <span>インポート中...</span>
                                         </>
                                     ) : (
                                         <>
-                                            インポート実行
-                                            <ArrowRight className="w-5 h-5 ml-2" />
+                                            <span>インポート実行</span>
+                                            <ArrowRight className="w-4 h-4 shrink-0" />
                                         </>
                                     )}
                                 </button>
@@ -516,20 +553,20 @@ const CSVImportPage: React.FC = () => {
                             <p className="text-text-muted mb-8">
                                 {previewData.length}件の取引データを正常にインポートしました
                             </p>
-                            <div className="flex justify-center gap-4">
+                            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 max-w-md mx-auto">
                                 <button
                                     onClick={handleReset}
-                                    className="flex items-center px-6 py-3 bg-surface border border-border rounded-xl hover:bg-border/50 transition-colors"
+                                    className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 bg-surface border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[13px] sm:text-sm font-medium text-text-main active:scale-[0.98]"
                                 >
-                                    <Upload className="w-5 h-5 mr-2" />
-                                    別のファイルをインポート
+                                    <Upload className="w-4 h-4 shrink-0" />
+                                    <span>別のファイルをインポート</span>
                                 </button>
                                 <button
                                     onClick={() => navigate('/transaction-history')}
-                                    className="flex items-center px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors"
+                                    className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-[13px] sm:text-sm font-semibold active:scale-[0.98]"
                                 >
-                                    <FileText className="w-5 h-5 mr-2" />
-                                    取引履歴を確認
+                                    <FileText className="w-4 h-4 shrink-0" />
+                                    <span>取引履歴を確認</span>
                                 </button>
                             </div>
                         </motion.div>

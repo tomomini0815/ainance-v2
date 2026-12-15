@@ -75,21 +75,21 @@ export const TaxReturnPreflightCheck: React.FC<TaxReturnPreflightCheckProps> = (
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
-                <div className="min-w-0">
-                    <h3 className="text-sm sm:text-base font-semibold text-text-main">申告前チェック</h3>
-                    <p className="mt-0.5 text-xs text-text-muted">
-                        売上・経費・所得・控除およびPDF出力金額の整合性を確認します。
-                    </p>
+            <div className="pb-3 border-b border-border space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm sm:text-base font-semibold text-text-main truncate">申告前チェック</h3>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold shrink-0">
+                        <span className="rounded-md bg-error/10 px-2 py-0.5 text-error tabular-nums whitespace-nowrap">
+                            エラー {errorCount}
+                        </span>
+                        <span className="rounded-md bg-warning/10 px-2 py-0.5 text-warning tabular-nums whitespace-nowrap">
+                            警告 {warningCount}
+                        </span>
+                    </div>
                 </div>
-                <div className="flex gap-1.5 text-xs font-semibold shrink-0">
-                    <span className="rounded-md bg-error/10 px-2 py-0.5 text-error tabular-nums">
-                        エラー {errorCount}
-                    </span>
-                    <span className="rounded-md bg-warning/10 px-2 py-0.5 text-warning tabular-nums">
-                        警告 {warningCount}
-                    </span>
-                </div>
+                <p className="text-xs text-text-muted">
+                    売上・経費・所得・控除およびPDF出力金額の整合性を確認します。
+                </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">

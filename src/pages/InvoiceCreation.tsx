@@ -811,40 +811,37 @@ const InvoiceCreation: React.FC = () => {
   }, [creatorId])
 
   return (
-    <div className="min-h-screen bg-background p-2 sm:p-3 md:p-4">
+    <div className="min-h-dvh bg-background">
       <div className="max-w-6xl mx-auto">
-        {/* 文書タイプ切り替え */}
-        <div className="bg-surface rounded-xl shadow-sm border border-border mb-6 overflow-hidden">
-          <div>
-            <nav className="flex space-x-8 px-6">
+        {/* 文書タイプ切り替え + フォーム一体化カード */}
+        <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
+          <div className="border-b border-border bg-surface-highlight/40">
+            <nav className="grid grid-cols-2 sm:flex sm:space-x-6 sm:px-6">
               <button
                 onClick={() => setDocumentType('invoice')}
-                className={`flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-all ${documentType === 'invoice'
-                  ? 'border-primary text-primary'
+                className={`flex items-center justify-center sm:justify-start py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 font-semibold text-sm transition-all ${documentType === 'invoice'
+                  ? 'border-primary text-primary bg-surface sm:bg-transparent'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
               >
-                <FileText className="mr-2" size={18} />
+                <FileText className="mr-2 shrink-0" size={17} />
                 <span>請求書</span>
               </button>
               <button
                 onClick={() => setDocumentType('estimate')}
-                className={`flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-all ${documentType === 'estimate'
-                  ? 'border-primary text-primary'
+                className={`flex items-center justify-center sm:justify-start py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 font-semibold text-sm transition-all ${documentType === 'estimate'
+                  ? 'border-primary text-primary bg-surface sm:bg-transparent'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
               >
-                <FileSpreadsheet className="mr-2" size={18} />
+                <FileSpreadsheet className="mr-2 shrink-0" size={17} />
                 <span>見積書</span>
               </button>
             </nav>
           </div>
-        </div>
 
-
-
-        {/* 請求書フォーム */}
-        <div className="bg-surface rounded-lg shadow-md p-3 sm:p-6">
+          {/* 請求書フォーム */}
+          <div className="p-3 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Form Section */}
             <div className="lg:col-span-2 space-y-6">
@@ -1177,6 +1174,7 @@ const InvoiceCreation: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
         </div>
 
         {/* 顧客選択モーダル */}

@@ -230,29 +230,29 @@ const SubsidyMatching: React.FC = () => {
                                         ))}
                                     </div>
 
-                                    {/* 詳細情報（4列1行） */}
-                                    <div className="grid grid-cols-4 gap-2 sm:gap-3 py-2.5 border-y border-border mb-3">
+                                    {/* 詳細情報（モバイル2×2 / PC4列1行） */}
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 py-2.5 border-y border-border mb-3">
                                         <div className="min-w-0">
-                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5 truncate">推定受給額</p>
-                                            <p className="text-xs sm:text-sm font-bold text-text-main tabular-nums truncate">
+                                            <p className="text-[11px] text-text-muted mb-0.5 truncate">推定受給額</p>
+                                            <p className="text-sm font-bold text-text-main tabular-nums truncate">
                                                 ¥{match.estimatedAmount.toLocaleString()}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">難易度</p>
+                                            <p className="text-[11px] text-text-muted mb-0.5">難易度</p>
                                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ${getDifficultyColor(match.applicationDifficulty)}`}>
                                                 {match.applicationDifficulty === 'easy' ? '易' :
                                                     match.applicationDifficulty === 'medium' ? '中' : '難'}
                                             </span>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">採択率</p>
-                                            <p className="text-xs sm:text-sm font-bold text-text-main tabular-nums">
+                                            <p className="text-[11px] text-text-muted mb-0.5">採択率</p>
+                                            <p className="text-sm font-bold text-text-main tabular-nums">
                                                 {match.adoptionProbability.toFixed(0)}%
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">期限</p>
+                                            <p className="text-[11px] text-text-muted mb-0.5">期限</p>
                                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block border tabular-nums ${getUrgencyColor(urgency)}`}>
                                                 残{daysUntil}日
                                             </span>

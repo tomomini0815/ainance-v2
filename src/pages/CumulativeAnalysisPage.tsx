@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTransactions } from '../hooks/useTransactions';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
-import { ArrowLeft, Download, Target, TrendingUp, AlertCircle, TrendingDown, History } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowLeft, Download, TrendingUp, AlertCircle } from 'lucide-react';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -29,11 +29,11 @@ ChartJS.register(
 );
 
 const CumulativeAnalysisPage: React.FC = () => {
+    const navigate = useNavigate();
     const { currentBusinessType } = useBusinessTypeContext();
     const { user } = useAuth();
     const { transactions } = useTransactions(user?.id, currentBusinessType?.business_type);
 
-    // Local state for budget (mirroring BudgetControlCard)
     const [budget] = useState<number>(() => {
         const saved = localStorage.getItem('monthly_budget');
         return saved ? parseInt(saved) : 500000;
@@ -46,10 +46,7 @@ const CumulativeAnalysisPage: React.FC = () => {
             return 0;
         };
 
-        // Filter all expenses across all time
         const allExpenses = transactions.map(t => {
-            // 減価償却資産の場合、説明欄から今期償却額を抽出して金額として扱う
-            // (過去データが取得価額で登録されている場合の互換性維持)
             if (t.tags?.includes('depreciation_asset') && t.description) {
                 const match = t.description.match(/今期.*?償却額:¥([0-9,]+)/);
                 if (match) {
@@ -68,7 +65,6 @@ const CumulativeAnalysisPage: React.FC = () => {
 
         const totalExpense = allExpenses.reduce((sum, t) => sum + getAmount(t.amount), 0);
 
-        // Calculate unique months for cumulative budget
         const uniqueMonths = new Set(allExpenses.map(t => {
             const d = new Date(t.date);
             return `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
@@ -77,9 +73,8 @@ const CumulativeAnalysisPage: React.FC = () => {
         const cumulativeBudget = budget * monthCount;
 
         const variance = cumulativeBudget - totalExpense;
-        const progress = (totalExpense / cumulativeBudget) * 100;
+        const progress = cumulativeBudget > 0 ? (totalExpense / cumulativeBudget) * 100 : 0;
 
-        // Category Breakdown
         const categoryTotals: { [key: string]: number } = {};
         allExpenses.forEach(t => {
             const amount = getAmount(t.amount);
@@ -87,19 +82,17 @@ const CumulativeAnalysisPage: React.FC = () => {
             categoryTotals[cat] = (categoryTotals[cat] || 0) + amount;
         });
 
-        const categoryColors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899', '#14b8a6', '#06b6d4'];
-
-        const categories = Object.keys(categoryTotals).map((cat, i) => {
+        const categories = Object.keys(categoryTotals).map((cat) => {
             const amount = categoryTotals[cat];
-            // Mock individual category budgets for display consistency
             const averageBudgetPerCat = cumulativeBudget / Math.max(Object.keys(categoryTotals).length, 1);
+            const share = totalExpense > 0 ? (amount / totalExpense) * 100 : 0;
 
             return {
                 name: cat,
                 actual: amount,
                 budget: averageBudgetPerCat,
                 diff: averageBudgetPerCat - amount,
-                color: categoryColors[i % categoryColors.length]
+                share,
             };
         }).sort((a, b) => b.actual - a.actual);
 
@@ -113,131 +106,218 @@ const CumulativeAnalysisPage: React.FC = () => {
         };
     }, [transactions, budget]);
 
+    const handleExportCSV = () => {
+        const headers = ['勘定科目', '累計実績(円)', '構成比(%)'];
+        const rows = analysis.categories.map(c => [c.name, c.actual, c.share.toFixed(1)]);
+        const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cumulative_analysis_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const handleBack = () => {
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate('/dashboard');
+        }
+    };
+
     const barChartData = {
         labels: analysis.categories.map(c => c.name),
         datasets: [
             {
                 label: '累計実績',
                 data: analysis.categories.map(c => c.actual),
-                backgroundColor: '#10b981',
+                backgroundColor: '#0d9488',
                 borderRadius: 4,
+                maxBarThickness: 36,
             }
         ],
     };
 
     const barChartOptions = {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
             legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: (ctx: any) => `¥${Number(ctx.raw || 0).toLocaleString()}`,
+                },
+            },
         },
         scales: {
-            y: { beginAtZero: true }
-        }
+            x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 }, color: '#64748b' },
+            },
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(148, 163, 184, 0.15)' },
+                ticks: {
+                    font: { size: 11 },
+                    color: '#64748b',
+                    callback: (value: any) => {
+                        const num = Number(value);
+                        if (num >= 10000) return `${Math.round(num / 10000)}万`;
+                        return `¥${num.toLocaleString()}`;
+                    },
+                },
+            },
+        },
     };
 
     return (
-        <div className="min-h-screen pb-20 bg-background">
-            <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-                <div className="flex items-center justify-end mb-4">
-                    <button className="flex items-center gap-2 px-3.5 py-2 bg-surface border border-border rounded-lg text-xs sm:text-sm font-medium text-text-main hover:bg-surface-highlight transition-colors">
-                        <Download className="w-4 h-4" />
-                        レポート出力
+        <div className="space-y-3 sm:space-y-5">
+            {/* Page Title Row + CSV Export Button */}
+            <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                    <button
+                        onClick={handleBack}
+                        className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                        title="前の画面へ戻る"
+                        aria-label="前の画面へ戻る"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
                     </button>
+                    <div className="min-w-0">
+                        <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug truncate">
+                            累積分析
+                        </h1>
+                        <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                            全期間（{analysis.monthCount}ヶ月分）の累計予実と支出内訳を確認できます
+                        </p>
+                    </div>
+                </div>
+                <button
+                    onClick={handleExportCSV}
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-semibold shadow-xs whitespace-nowrap shrink-0 active:scale-[0.98]"
+                >
+                    <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>CSV出力</span>
+                </button>
+            </div>
+
+            {/* 4-Column Executive KPI Strip */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+                <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 shadow-xs">
+                    <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1 sm:mb-2">累計予算合計</div>
+                    <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+                        ¥{analysis.cumulativeBudget.toLocaleString()}
+                    </div>
+                    <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1 tabular-nums">
+                        対象 {analysis.monthCount}ヶ月分
+                    </div>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-                    <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
-                        <div className="text-[10px] text-text-muted mb-0.5">累計予算合計</div>
-                        <div className="text-lg font-bold text-text-main">{analysis.cumulativeBudget.toLocaleString()}円</div>
-                        <div className="mt-1 text-[10px] text-text-muted flex items-center gap-1">
-                            <Target className="w-3 h-3" /> {analysis.monthCount}ヶ月分
-                        </div>
+                <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 shadow-xs">
+                    <div className="flex items-center justify-between gap-1 mb-1 sm:mb-2">
+                        <span className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">累計支出実績</span>
+                        <span className={`text-[10px] sm:text-[11px] font-semibold tabular-nums shrink-0 ${analysis.progress > 100 ? 'text-error' : 'text-secondary'}`}>
+                            {analysis.progress.toFixed(1)}%
+                        </span>
                     </div>
-                    <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
-                        <div className="text-[10px] text-text-muted mb-0.5">累計支出実績</div>
-                        <div className="text-lg font-bold text-emerald-500">{analysis.totalExpense.toLocaleString()}円</div>
-                        <div className="mt-1 text-[10px] text-emerald-500/70 font-medium">
-                            消化率 {analysis.progress.toFixed(1)}%
-                        </div>
+                    <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+                        ¥{analysis.totalExpense.toLocaleString()}
                     </div>
-                    <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
-                        <div className="text-[10px] text-text-muted mb-0.5">累計予算残高</div>
-                        <div className={`text-lg font-bold ${analysis.variance < 0 ? 'text-red-500' : 'text-green-500'}`}>
-                            {Math.abs(analysis.variance).toLocaleString()}円
-                        </div>
-                        <div className="mt-1 text-[10px] text-text-muted">
-                            {analysis.variance < 0 ? '超過' : '残り'}
-                        </div>
+                    <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1">累計消化率</div>
+                </div>
+
+                <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 shadow-xs">
+                    <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1 sm:mb-2">累計予算残高</div>
+                    <div className={`text-base sm:text-2xl font-bold tabular-nums tracking-tight truncate ${analysis.variance < 0 ? 'text-error' : 'text-secondary'}`}>
+                        {analysis.variance < 0 ? '-' : ''}¥{Math.abs(analysis.variance).toLocaleString()}
                     </div>
-                    <div className="bg-white dark:bg-surface p-3 rounded-xl border border-border shadow-sm">
-                        <div className="text-[10px] text-text-muted mb-0.5">総合状況</div>
-                        {analysis.variance >= 0 ? (
-                            <div className="flex items-center gap-1.5 text-green-500 mt-0.5">
-                                <TrendingUp className="w-5 h-5" />
-                                <span className="text-base font-bold">予算内</span>
-                            </div>
+                    <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1">
+                        {analysis.variance < 0 ? '予算超過' : '予算残高'}
+                    </div>
+                </div>
+
+                <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 shadow-xs">
+                    <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1 sm:mb-2">総合ステータス</div>
+                    {analysis.variance >= 0 ? (
+                        <div className="flex items-center gap-1.5 text-secondary">
+                            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                            <span className="text-base sm:text-xl font-bold tracking-tight">予算内</span>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-1.5 text-error">
+                            <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                            <span className="text-base sm:text-xl font-bold tracking-tight">超過注意</span>
+                        </div>
+                    )}
+                    <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1 truncate">
+                        {analysis.categories.length}カテゴリ集計
+                    </div>
+                </div>
+            </section>
+
+            {/* Charts & Ranking Section */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+                <div className="lg:col-span-7 bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs">
+                    <div className="mb-3">
+                        <h2 className="text-sm sm:text-base font-semibold text-text-main tracking-tight">累計支出内訳（カテゴリ別）</h2>
+                        <p className="text-[11px] sm:text-xs text-text-muted mt-0.5">勘定科目別の累計支出額を比較できます</p>
+                    </div>
+                    <div className="h-56 sm:h-72 w-full">
+                        {analysis.categories.length > 0 ? (
+                            <Bar data={barChartData} options={barChartOptions} />
                         ) : (
-                            <div className="flex items-center gap-1.5 text-red-500 mt-0.5">
-                                <AlertCircle className="w-5 h-5" />
-                                <span className="text-base font-bold">警告</span>
+                            <div className="h-full flex items-center justify-center text-xs sm:text-sm text-text-muted">
+                                集計対象の支出データがありません
                             </div>
                         )}
                     </div>
                 </div>
 
-                {/* Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-                    <div className="lg:col-span-2 bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-bold text-text-main">累計支出内訳（カテゴリ別）</h3>
-                            <History className="w-5 h-5 text-text-muted" />
-                        </div>
-                        <div className="h-80">
-                            <Bar data={barChartData} options={barChartOptions} />
-                        </div>
+                {/* Breakdown Ranking */}
+                <div className="lg:col-span-5 bg-surface border border-border rounded-xl p-3.5 sm:p-5 shadow-xs flex flex-col">
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-sm sm:text-base font-semibold text-text-main tracking-tight">累計ランキング</h2>
+                        <span className="text-[11px] sm:text-xs text-text-muted tabular-nums">計 ¥{analysis.totalExpense.toLocaleString()}</span>
                     </div>
-
-                    {/* Breakdown List */}
-                    <div className="bg-white dark:bg-surface p-4 rounded-xl border border-border shadow-sm flex flex-col">
-                        <h3 className="text-lg font-bold text-text-main mb-4">累計ランキング</h3>
-                        <div className="space-y-4 overflow-y-auto flex-1 pr-2 custom-scrollbar">
-                            {analysis.categories.map((cat, i) => (
-                                <div key={i} className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-highlight transition-colors border border-transparent hover:border-border">
-                                    <div className="min-w-0">
-                                        <div className="font-bold text-text-main text-sm truncate">{cat.name}</div>
-                                        <div className="text-[10px] text-text-muted">累計割合</div>
-                                    </div>
-                                    <div className="text-right shrink-0">
-                                        <div className="font-bold text-text-main">{cat.actual.toLocaleString()}円</div>
-                                        <div className="text-xs text-emerald-500">
-                                            {((cat.actual / analysis.totalExpense) * 100).toFixed(1)}%
+                    <div className="space-y-3 overflow-y-auto max-h-72 pr-1 custom-scrollbar">
+                        {analysis.categories.length > 0 ? (
+                            analysis.categories.map((cat, i) => (
+                                <div key={i}>
+                                    <div className="flex items-baseline justify-between gap-2 text-xs sm:text-sm mb-1">
+                                        <span className="font-medium text-text-main truncate">{cat.name}</span>
+                                        <div className="flex items-baseline gap-2 shrink-0 tabular-nums">
+                                            <span className="font-semibold text-text-main">¥{cat.actual.toLocaleString()}</span>
+                                            <span className="text-[11px] text-text-muted w-10 text-right">{cat.share.toFixed(1)}%</span>
                                         </div>
                                     </div>
+                                    <div className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden">
+                                        <div className="bg-secondary h-full rounded-full" style={{ width: `${Math.min(cat.share, 100)}%` }} />
+                                    </div>
                                 </div>
-                            ))}
-                        </div>
+                            ))
+                        ) : (
+                            <div className="py-10 text-center text-xs text-text-muted">
+                                データがありません
+                            </div>
+                        )}
                     </div>
                 </div>
+            </section>
 
-                {/* Tips Card */}
-                <div className="bg-primary/5 rounded-2xl p-6 border border-primary/20">
-                    <div className="flex items-start gap-4">
-                        <div className="p-3 bg-white dark:bg-surface rounded-xl shadow-sm">
-                            <TrendingDown className="w-6 h-6 text-primary" />
-                        </div>
-                        <div>
-                            <h4 className="text-lg font-bold text-text-main mb-1">累計分析のアドバイス</h4>
-                            <p className="text-sm text-text-muted leading-relaxed">
-                                全期間（{analysis.monthCount}ヶ月）の累計支出は、月ごとの変動を吸収した長期的な財務健全性を示します。
-                                {analysis.variance >= 0
-                                    ? `現在、累計予算（${analysis.cumulativeBudget.toLocaleString()}円）に対して${Math.abs(analysis.variance).toLocaleString()}円の余裕があります。長期的な投資や節税対策などを検討する余地があります。`
-                                    : `累計予算を${Math.abs(analysis.variance).toLocaleString()}円超過しています。固定費の見直しや、大きな支出が発生した月の原因を特定することで、将来的な改善が期待できます。`}
-                            </p>
-                        </div>
-                    </div>
+            {/* Executive Insight Card */}
+            <section className="bg-surface border border-border rounded-xl p-4 sm:p-5 shadow-xs">
+                <div className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-1">
+                    INSIGHT · 累計分析のアドバイス
                 </div>
-            </div>
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                    全期間（{analysis.monthCount}ヶ月）の累計支出は、月ごとの変動を吸収した長期的な財務健全性を示します。
+                    {analysis.variance >= 0
+                        ? `現在、累計予算（¥${analysis.cumulativeBudget.toLocaleString()}）に対して¥${Math.abs(analysis.variance).toLocaleString()}の余裕があります。長期的な投資や節税対策などを検討する余地があります。`
+                        : `累計予算を¥${Math.abs(analysis.variance).toLocaleString()}超過しています。固定費の見直しや、大きな支出が発生した月の原因を特定することで改善が期待できます。`}
+                </p>
+            </section>
         </div>
     );
 };

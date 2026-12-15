@@ -298,11 +298,11 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
         const displayValue = formatCurrency(value);
 
         return (
-            <div className={`flex justify-between items-end border-b ${isTotal ? 'border-zinc-800 border-b-2' : 'border-zinc-200'} py-1.5 group transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/50`}>
-                <div className={`${indent ? 'pl-4' : indentPlus ? 'pl-8' : ''} ${isBold ? 'font-bold' : 'text-zinc-700 dark:text-zinc-300'} text-sm`}>
+            <div className={`flex justify-between items-center gap-2 border-b ${isTotal ? 'border-zinc-800 dark:border-zinc-400 border-b-2' : 'border-zinc-200 dark:border-zinc-800'} py-2 sm:py-1.5 group transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/50`}>
+                <div className={`${indent ? 'pl-2.5 sm:pl-4' : indentPlus ? 'pl-5 sm:pl-8' : ''} ${isBold ? 'font-bold' : 'text-zinc-700 dark:text-zinc-300'} text-xs sm:text-sm min-w-0 leading-snug`}>
                     {label}
                 </div>
-                <div className="w-36 text-right relative">
+                <div className="w-28 sm:w-36 text-right relative shrink-0">
                     {isEditing ? (
                         <input
                             type="number"
@@ -310,12 +310,12 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
                             onChange={(e) => setEditValue(e.target.value)}
                             onBlur={handleBlur}
                             autoFocus
-                            className="w-full bg-white dark:bg-zinc-800 border-b-2 border-primary text-right outline-none font-mono py-0.5 px-1 rounded-t-sm shadow-sm"
+                            className="w-full bg-white dark:bg-zinc-800 border-b-2 border-primary text-right outline-none font-mono text-base sm:text-sm py-0.5 px-1 rounded-t-sm shadow-sm"
                         />
                     ) : (
                         <div
                             onClick={handleFocus}
-                            className={`w-full cursor-text text-right font-mono text-sm ${isBold ? 'font-bold text-zinc-900 dark:text-zinc-50' : 'text-zinc-800 dark:text-zinc-200'} ${value < 0 ? 'text-error' : ''} py-0.5 px-1 hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50 rounded transition-colors`}
+                            className={`w-full cursor-text text-right font-mono text-xs sm:text-sm tabular-nums ${isBold ? 'font-bold text-zinc-900 dark:text-zinc-50' : 'text-zinc-800 dark:text-zinc-200'} ${value < 0 ? 'text-error' : ''} py-1 px-1.5 hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50 rounded transition-colors`}
                         >
                             {displayValue}
                         </div>
@@ -329,101 +329,119 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
     const isUnbalanced = formData.assets_total !== formData.liabilities_and_net_assets_total;
 
     const renderStepIndicator = () => (
-        <div className="flex items-center justify-center mb-8">
-            {[1, 2, 3].map((step) => (
-                <div key={step} className="flex items-center">
-                    <div className={`
-                        flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
-                        ${currentStep >= step ? 'bg-primary text-white' : 'bg-surface-highlight text-text-muted'}
-                        transition-colors duration-300
-                    `}>
-                        {currentStep > step ? <Check className="w-5 h-5" /> : step}
+        <div className="flex items-center justify-between max-w-md mx-auto mb-5 sm:mb-7 px-2">
+            {[
+                { step: 1, label: 'アップロード', shortLabel: '読込' },
+                { step: 2, label: 'データ確認', shortLabel: '確認' },
+                { step: 3, label: '完了', shortLabel: '完了' },
+            ].map((item, idx) => (
+                <React.Fragment key={item.step}>
+                    <div className="flex flex-col items-center">
+                        <div className={`
+                            flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-xs sm:text-sm
+                            ${currentStep > item.step ? 'bg-success text-white' : currentStep === item.step ? 'bg-primary text-white' : 'bg-surface-highlight text-text-muted border border-border'}
+                            transition-colors duration-300
+                        `}>
+                            {currentStep > item.step ? <Check className="w-4 h-4" /> : item.step}
+                        </div>
+                        <span className={`mt-1 text-[10px] sm:text-xs font-medium whitespace-nowrap ${currentStep >= item.step ? 'text-text-main font-semibold' : 'text-text-muted'}`}>
+                            <span className="sm:hidden">{item.shortLabel}</span>
+                            <span className="hidden sm:inline">{item.label}</span>
+                        </span>
                     </div>
-                    <span className={`ml-2 text-sm font-medium ${currentStep >= step ? 'text-text-main' : 'text-text-muted'}`}>
-                        {step === 1 && 'アップロード'}
-                        {step === 2 && 'データ確認'}
-                        {step === 3 && '完了'}
-                    </span>
-                    {step < 3 && (
-                        <div className={`w-12 h-0.5 mx-4 ${currentStep > step ? 'bg-primary' : 'bg-surface-highlight'}`} />
+                    {idx < 2 && (
+                        <div className={`flex-1 h-0.5 mx-2 sm:mx-3 rounded -mt-4 sm:-mt-5 ${currentStep > item.step ? 'bg-success' : 'bg-slate-400 dark:bg-slate-600'}`} />
                     )}
-                </div>
+                </React.Fragment>
             ))}
         </div>
     );
 
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            onClick={onClose}
+        >
             <div
-                className="bg-surface border border-border rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl"
+                className="bg-surface border-t sm:border border-border rounded-t-2xl sm:rounded-xl w-full max-w-4xl max-h-[92dvh] sm:max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
             >
+                {/* モバイル用ドラッグハンドル */}
+                <div className="sm:hidden flex justify-center pt-2 pb-0.5">
+                    <div className="w-9 h-1 rounded-full bg-border-strong" />
+                </div>
+
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                    <h2 className="text-xl font-bold text-text-main flex items-center">
-                        <FileText className="w-5 h-5 mr-2 text-primary" />
-                        {isCorporation ? '貸借対照表（BS）のインポート' : '貸借対照表(BS)・所得金額のインポート'}
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-border flex items-center justify-between gap-2">
+                    <h2 className="text-base sm:text-xl font-bold text-text-main flex items-center min-w-0">
+                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-primary shrink-0" />
+                        <span className="truncate">{isCorporation ? '貸借対照表（BS）のインポート' : '貸借対照表(BS)・所得金額のインポート'}</span>
                     </h2>
-                    <button onClick={onClose} className="text-text-muted hover:text-text-main transition-colors">
-                        <X className="w-6 h-6" />
+                    <button
+                        onClick={onClose}
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-text-muted hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0"
+                        aria-label="閉じる"
+                    >
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Body */}
-                <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+                <div className="flex-1 overflow-y-auto px-3.5 py-4 sm:p-6 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
                     {renderStepIndicator()}
 
                     {/* Step 1: Upload or Select */}
                     {currentStep === 1 && (
-                        <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
+                        <div className="flex flex-col items-center justify-center min-h-[260px] sm:min-h-[360px] pb-2">
                             <div
                                 onClick={() => fileInputRef.current?.click()}
                                 className={`
-                                    w-full max-w-2xl text-center p-12 rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300
+                                    w-full max-w-2xl text-center p-5 sm:p-10 rounded-xl sm:rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-200 active:scale-[0.99]
                                     ${isDragging
-                                        ? 'border-primary bg-primary/10 scale-[1.02]'
+                                        ? 'border-primary bg-primary/10 scale-[1.01]'
                                         : 'border-border hover:border-primary/50 hover:bg-surface-highlight'
                                     }
                                 `}
                             >
                                 <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*,.pdf" />
-                                <div className="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <div className="bg-primary/10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                                     {isAnalyzing ? (
-                                        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                                        <Loader2 className="w-7 h-7 sm:w-8 sm:h-8 text-primary animate-spin" />
                                     ) : (
-                                        <Upload className="w-10 h-10 text-primary" />
+                                        <Upload className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
                                     )}
                                 </div>
-                                <h3 className="text-xl font-bold text-text-main mb-2">
+                                <h3 className="text-base sm:text-xl font-bold text-text-main mb-1.5">
                                     {isAnalyzing ? 'AI解析中...' : (isCorporation ? '貸借対照表をアップロード' : '青色申告決算書(4枚目)等をアップロード')}
                                 </h3>
-                                <p className="text-text-muted mb-6">
+                                <p className="text-xs sm:text-sm text-text-muted mb-5">
                                     {isAnalyzing
                                         ? '画像を解析してデータを抽出しています'
-                                        : 'PDFまたは画像ファイル（JPG/PNG）をドラッグ＆ドロップ'
+                                        : 'PDFまたは画像ファイル（JPG/PNG）を選択してください'
                                     }
                                 </p>
                                 {!isAnalyzing && (
-                                    <button className="btn-primary px-8 py-3 rounded-full shadow-lg hover:shadow-primary/25">
+                                    <button type="button" className="w-full sm:w-auto inline-flex items-center justify-center h-10 px-6 bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-semibold shadow-xs transition-colors">
                                         ファイルを選択
                                     </button>
                                 )}
                             </div>
 
-                            <div className="mt-8 flex items-center w-full max-w-2xl">
+                            <div className="mt-5 sm:mt-7 flex items-center w-full max-w-2xl">
                                 <div className="h-px bg-border flex-1"></div>
-                                <span className="px-4 text-text-muted text-sm">または</span>
+                                <span className="px-3 text-text-muted text-xs sm:text-sm">または</span>
                                 <div className="h-px bg-border flex-1"></div>
                             </div>
 
                             <button
                                 onClick={handleManualInput}
-                                className="mt-8 flex items-center text-text-muted hover:text-primary transition-colors font-medium group"
+                                className="mt-4 sm:mt-6 inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm text-text-secondary hover:text-primary hover:bg-surface-highlight transition-colors font-medium group active:scale-[0.98]"
                             >
                                 手動で入力する
-                                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                                <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
                             </button>
                         </div>
                     )}
@@ -431,30 +449,30 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
                     {/* Step 2: Verification / Edit */}
                     {currentStep === 2 && (
                         <div className="max-w-4xl mx-auto">
-                            <div className="bg-surface-highlight/30 rounded-lg p-4 mb-6 border border-border/50">
-                                <h3 className="text-sm font-semibold text-text-main mb-2 flex items-center">
-                                    <Sparkles className="w-4 h-4 text-primary mr-2" />
+                            <div className="bg-surface-highlight/30 rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 border border-border/50">
+                                <h3 className="text-xs sm:text-sm font-semibold text-text-main mb-1 flex items-center">
+                                    <Sparkles className="w-4 h-4 text-primary mr-1.5 shrink-0" />
                                     データ確認・修正
                                 </h3>
-                                <p className="text-sm text-text-muted">
-                                    {selectedFile ? 'AI解析によって抽出されたデータです。内容を確認してください。' : '手動でデータを入力してください。'}
+                                <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                                    {selectedFile ? 'AI解析によって抽出されたデータです。数値部分をタップして修正できます。' : '各数値部分をタップして手動で入力してください。'}
                                 </p>
                                 {selectedFile && (
-                                    <div className="mt-3 flex items-center text-xs text-text-muted bg-surface/50 p-2 rounded border border-border">
-                                        <FileText className="w-3 h-3 mr-2" />
-                                        参照ファイル: {selectedFile.name}
+                                    <div className="mt-2.5 flex items-center text-xs text-text-muted bg-surface/50 p-2 rounded border border-border truncate">
+                                        <FileText className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                                        <span className="truncate">参照ファイル: {selectedFile.name}</span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="font-serif bg-white dark:bg-zinc-950 p-8 rounded-xl shadow-inner border border-border/50 text-zinc-900 dark:text-zinc-100">
-                                <h2 className="text-2xl text-center mb-2 font-bold">{isCorporation ? '貸借対照表' : '貸借対照表（元入金・所得）'}</h2>
-                                <div className="text-center text-sm mb-8 flex items-center justify-center gap-2">
+                            <div className="font-serif bg-white dark:bg-zinc-950 p-3.5 sm:p-8 rounded-xl shadow-inner border border-border/50 text-zinc-900 dark:text-zinc-100">
+                                <h2 className="text-lg sm:text-2xl text-center mb-1.5 font-bold">{isCorporation ? '貸借対照表' : '貸借対照表（元入金・所得）'}</h2>
+                                <div className="text-center text-xs sm:text-sm mb-5 sm:mb-8 flex items-center justify-center gap-1.5">
                                     <input
                                         type="number"
                                         value={formData.year}
                                         onChange={(e) => handleInputChange('year', e.target.value)}
-                                        className="w-20 bg-transparent border-b border-zinc-300 text-center font-bold outline-none"
+                                        className="w-20 bg-transparent border-b border-zinc-300 text-center font-bold text-base sm:text-sm outline-none"
                                     />
                                     <span>年12月31日時点</span>
                                 </div>
@@ -516,18 +534,18 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
 
                     {/* Step 3: Complete */}
                     {currentStep === 3 && (
-                        <div className="flex flex-col items-center justify-center h-full py-12">
-                            <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6">
-                                <Check className="w-10 h-10 text-green-500" />
+                        <div className="flex flex-col items-center justify-center py-8 sm:py-12 px-2">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-5">
+                                <Check className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />
                             </div>
-                            <h3 className="text-2xl font-bold text-text-main mb-2">インポート完了</h3>
-                            <p className="text-text-muted mb-8 text-center max-w-md">
+                            <h3 className="text-xl sm:text-2xl font-bold text-text-main mb-2">インポート完了</h3>
+                            <p className="text-xs sm:text-sm text-text-muted mb-6 sm:mb-8 text-center max-w-md leading-relaxed">
                                 貸借対照表データの保存が完了しました。<br />
                                 経営分析の比較データとして利用されます。
                             </p>
-                            <div className="flex gap-4">
-                                <button onClick={onClose} className="btn-ghost">閉じる</button>
-                                <button onClick={handleReset} className="btn-primary">続けてインポートする</button>
+                            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+                                <button onClick={onClose} className="btn-ghost h-10 px-5 justify-center">閉じる</button>
+                                <button onClick={handleReset} className="btn-primary h-10 px-5 justify-center">続けてインポートする</button>
                             </div>
                         </div>
                     )}
@@ -535,18 +553,18 @@ const BalanceSheetImportModal: React.FC<BalanceSheetImportModalProps> = ({
 
                 {/* Footer (Navigation) */}
                 {currentStep === 2 && (
-                    <div className="px-6 py-4 border-t border-border flex items-center justify-between bg-surface-highlight/30">
+                    <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-border flex items-center justify-between gap-3 bg-surface-highlight/30">
                         <button
                             onClick={() => setCurrentStep(1)}
-                            className="flex items-center text-text-muted hover:text-text-main transition-colors"
+                            className="inline-flex items-center justify-center h-10 px-3 rounded-lg text-sm text-text-muted hover:text-text-main hover:bg-surface-highlight transition-colors"
                         >
-                            <ArrowLeft className="w-4 h-4 mr-2" />
+                            <ArrowLeft className="w-4 h-4 mr-1.5" />
                             戻る
                         </button>
                         <button
                             onClick={handleSave}
                             disabled={isSaving}
-                            className="btn-primary min-w-[140px]"
+                            className="btn-primary h-10 min-w-[140px] flex-1 sm:flex-none justify-center"
                         >
                             {isSaving ? (
                                 <>

@@ -110,37 +110,35 @@ interface Step6Props {
 const Step1CompanyInfo: React.FC<Step1Props> = ({ corporateInfo, setCorporateInfo, handleInfoChange, handleTranscribe, prevYearSettlement, prevYearBS, setIsImportModalOpen, isCorporation }) => (
     <div className="space-y-4 sm:space-y-5">
         {/* 前期データ取込の案内 */}
-        <div className="bg-surface-highlight/70 border border-border rounded-lg p-3 sm:p-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                    <h4 className="text-sm font-semibold text-text-main mb-0.5">前期データの引き継ぎ</h4>
-                    <p className="text-xs text-text-muted leading-relaxed">
-                        前期の決算データを取り込むと、今期の収支比較やBS期首残高の設定が自動で行えます。
-                    </p>
-                </div>
-                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
-                    {prevYearSettlement ? (
-                        <div className="col-span-2 sm:col-span-1 flex items-center gap-1.5 text-xs text-success font-medium">
-                            <CheckCircle className="w-4 h-4 shrink-0" />
-                            {prevYearSettlement.year}年度取込済み
-                        </div>
-                    ) : (
-                        <button
-                            onClick={() => setIsImportModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-xs font-semibold whitespace-nowrap"
-                        >
-                            <Upload className="w-3.5 h-3.5 shrink-0" />
-                            <span>前期データ取込</span>
-                        </button>
-                    )}
-                    <Link
-                        to="/settlement-history"
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-surface border border-border text-text-main hover:bg-surface-highlight rounded-lg transition-colors text-xs font-medium whitespace-nowrap"
+        <div className="bg-surface-highlight/70 border border-border rounded-lg p-3 sm:p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-semibold text-text-main truncate">前期データの引き継ぎ</h4>
+                <Link
+                    to="/settlement-history"
+                    className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 bg-surface border border-border text-text-main hover:bg-surface-highlight rounded-lg transition-colors text-xs font-medium whitespace-nowrap shrink-0 active:scale-[0.98]"
+                >
+                    <FileText className="w-3.5 h-3.5 shrink-0 text-text-muted" />
+                    <span>履歴・引継ぎ</span>
+                </Link>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p className="text-xs text-text-muted leading-relaxed">
+                    前期の決算データを取り込むと、今期の収支比較やBS期首残高の設定が自動で行えます。
+                </p>
+                {prevYearSettlement ? (
+                    <div className="inline-flex items-center gap-1.5 text-xs text-success font-medium shrink-0">
+                        <CheckCircle className="w-4 h-4 shrink-0" />
+                        <span>{prevYearSettlement.year}年度取込済み</span>
+                    </div>
+                ) : (
+                    <button
+                        onClick={() => setIsImportModalOpen(true)}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 px-3.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-xs font-semibold whitespace-nowrap shrink-0 active:scale-[0.98]"
                     >
-                        <FileText className="w-3.5 h-3.5 shrink-0 text-text-muted" />
-                        <span>履歴・引継ぎ</span>
-                    </Link>
-                </div>
+                        <Upload className="w-3.5 h-3.5 shrink-0" />
+                        <span>前期データ取込</span>
+                    </button>
+                )}
             </div>
         </div>
 
@@ -1365,51 +1363,79 @@ const CorporateTaxFilingPage: React.FC = () => {
     };
 
 
+    const handleBack = () => {
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate('/dashboard');
+        }
+    };
+
     return (
         <div className="min-h-dvh bg-background">
-            <main className="w-full px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
-                {/* 進捗バー & ガイドリンク（1行配置） */}
-                <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5">
-                    <div className="flex-1 min-w-0">
-                        <WizardProgress
-                            currentStep={currentStep}
-                            steps={WIZARD_STEPS.map(s => ({ number: s.id, title: s.title, description: s.description }))}
-                        />
+            <main className="w-full space-y-3 sm:space-y-4">
+                {/* ページタイトル行 + 右端に申告ガイドボタン */}
+                <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                    <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                        <button
+                            onClick={handleBack}
+                            className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                            title="前の画面へ戻る"
+                            aria-label="前の画面へ戻る"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                        </button>
+                        <div className="min-w-0">
+                            <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug truncate">
+                                法人税申告サポート
+                            </h1>
+                            <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+                                法人税申告に必要な書類作成と提出を案内します
+                            </p>
+                        </div>
                     </div>
                     <Link
                         to="/corporate-tax-guide"
-                        className="shrink-0 inline-flex items-center px-2.5 sm:px-3.5 py-1.5 bg-surface border border-border rounded-lg hover:bg-surface-highlight transition-colors text-text-main text-[11px] sm:text-xs font-medium whitespace-nowrap"
+                        className="shrink-0 inline-flex items-center justify-center h-9 px-3 sm:px-3.5 bg-surface border border-border rounded-lg hover:bg-surface-highlight transition-colors text-text-main text-xs sm:text-sm font-medium whitespace-nowrap active:scale-[0.98]"
                     >
                         申告ガイド
                     </Link>
                 </div>
 
+                {/* 進捗バー */}
+                <div>
+                    <WizardProgress
+                        currentStep={currentStep}
+                        steps={WIZARD_STEPS.map(s => ({ number: s.id, title: s.title, description: s.description }))}
+                    />
+                </div>
+
                 {/* ステップコンテンツ */}
-                <div className="bg-surface rounded-xl border border-border p-3 sm:p-5 mb-4 shadow-sm">
+                <div className="bg-surface rounded-xl border border-border p-3 sm:p-5 shadow-xs">
                     {renderStepContent()}
                 </div>
 
                 {/* ナビゲーションボタン */}
-                <div className="flex justify-between items-center w-full">
+                <div className="flex justify-between items-center gap-3 w-full">
                     <button
                         onClick={goToPreviousStep}
                         disabled={currentStep === 1}
-                        className={`btn-ghost ${currentStep === 1 ? 'invisible' : ''}`}
+                        className={`btn-ghost h-10 ${currentStep === 1 ? 'invisible' : ''}`}
                     >
-                        <ArrowLeft className="w-5 h-5 mr-2" />
+                        <ArrowLeft className="w-4 h-4 mr-1.5" />
                         戻る
                     </button>
                     {currentStep < WIZARD_STEPS.length ? (
                         <button
                             onClick={goToNextStep}
-                            className="btn-primary min-w-[200px]"
+                            className="btn-primary h-10 min-w-[140px] sm:min-w-[200px]"
                         >
                             次へ進む
-                            <ArrowRight className="w-5 h-5 ml-2" />
+                            <ArrowRight className="w-4 h-4 ml-1.5" />
                         </button>
                     ) : (
-                        <Link to="/dashboard" className="btn-primary min-w-[200px]">
-                            <CheckCircle className="w-5 h-5 mr-2" />
+                        <Link to="/dashboard" className="btn-primary h-10 min-w-[160px] sm:min-w-[200px]">
+                            <CheckCircle className="w-4 h-4 mr-1.5" />
                             ダッシュボードへ
                         </Link>
                     )}

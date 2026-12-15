@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Download, Loader2, ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Download, Loader2, ChevronDown } from 'lucide-react';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -70,6 +70,7 @@ const calculatePercentageChange = (current: number, previous: number): number =>
 };
 
 const BusinessAnalysis: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { currentBusinessType } = useBusinessTypeContext();
   const { selectedYear } = useFiscalYear();
@@ -557,88 +558,121 @@ const BusinessAnalysis: React.FC = () => {
     );
   }
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
   return (
     <div className="space-y-3 sm:space-y-5">
-      {/* Unified Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        {/* Tab Switcher */}
-        <div className="grid grid-cols-2 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit">
+      {/* Page Title Row + CSV Export Button on Right Edge */}
+      <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
           <button
-            onClick={() => setActiveTab('analysis')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-center ${
-              activeTab === 'analysis'
-                ? 'bg-surface text-text-main font-semibold shadow-xs'
-                : 'text-text-secondary hover:text-text-main'
-            }`}
+            onClick={handleBack}
+            className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+            title="前の画面へ戻る"
+            aria-label="前の画面へ戻る"
           >
-            経営分析
+            <ArrowLeft className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => setActiveTab('pl')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-center ${
-              activeTab === 'pl'
-                ? 'bg-surface text-text-main font-semibold shadow-xs'
-                : 'text-text-secondary hover:text-text-main'
-            }`}
-          >
-            損益計算書 (P&L)
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-
-          {/* Period Selector */}
-          <div className="inline-flex items-center gap-1.5 bg-surface border border-border rounded-lg px-2.5 py-1.5">
-            <span className="text-xs font-semibold text-text-main tabular-nums">{year}年度</span>
-            <span className="text-border">|</span>
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value as any)}
-              className="bg-transparent text-xs font-medium text-text-secondary hover:text-text-main focus:outline-none cursor-pointer"
-            >
-              <option value="yearly" className="bg-surface text-text-main">通期</option>
-              <option value="quarterly" className="bg-surface text-text-main">四半期</option>
-              <option value="monthly" className="bg-surface text-text-main">月次</option>
-            </select>
-            {period === 'monthly' && (
-              <select
-                value={month}
-                onChange={(e) => setMonth(e.target.value)}
-                className="bg-surface-highlight border border-border rounded px-1.5 py-0.5 text-xs text-text-main focus:outline-none"
-              >
-                {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-                  <option key={m} value={m.toString().padStart(2, '0')} className="bg-surface text-text-main">
-                    {m}月
-                  </option>
-                ))}
-              </select>
-            )}
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug truncate">
+              経営分析
+            </h1>
+            <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+              {year}年度の収支推移と損益計算書を確認できます
+            </p>
           </div>
-
-          <button
-            onClick={() => setIsImportModalOpen(true)}
-            className="px-3 py-1.5 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-xs font-medium"
-          >
-            前年度PL取込
-          </button>
-          <button
-            onClick={() => setIsBSModalOpen(true)}
-            className="px-3 py-1.5 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-xs font-medium"
-          >
-            BS取込
-          </button>
-          <button
-            onClick={activeTab === 'analysis' ? exportReport : exportPLCSV}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs font-semibold shadow-xs"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>CSV出力</span>
-          </button>
         </div>
+        <button
+          onClick={activeTab === 'analysis' ? exportReport : exportPLCSV}
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-semibold shadow-xs whitespace-nowrap shrink-0 active:scale-[0.98]"
+        >
+          <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>CSV出力</span>
+        </button>
       </div>
 
+      {/* 3 Action Controls in 1 Horizontal Row */}
+      <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+        {/* 1. Period Selector */}
+        <div className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 bg-surface border border-border rounded-lg px-2 sm:px-2.5 shrink-0">
+          <span className="text-[11px] sm:text-xs font-semibold text-text-main tabular-nums whitespace-nowrap">{year}年度</span>
+          <span className="text-border">|</span>
+          <select
+            value={period}
+            onChange={(e) => setPeriod(e.target.value as any)}
+            className="bg-transparent text-[11px] sm:text-xs font-medium text-text-secondary hover:text-text-main focus:outline-none cursor-pointer"
+          >
+            <option value="yearly" className="bg-surface text-text-main">通期</option>
+            <option value="quarterly" className="bg-surface text-text-main">四半期</option>
+            <option value="monthly" className="bg-surface text-text-main">月次</option>
+          </select>
+          {period === 'monthly' && (
+            <select
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="bg-surface-highlight border border-border rounded px-1 py-0.5 text-[11px] sm:text-xs text-text-main focus:outline-none"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                <option key={m} value={m.toString().padStart(2, '0')} className="bg-surface text-text-main">
+                  {m}月
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {/* 2. Previous Year PL Import */}
+        <button
+          onClick={() => setIsImportModalOpen(true)}
+          className="flex-1 sm:flex-none inline-flex items-center justify-center h-9 px-2 sm:px-3 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap active:scale-[0.98]"
+        >
+          前年度PL取込
+        </button>
+
+        {/* 3. BS Import */}
+        <button
+          onClick={() => setIsBSModalOpen(true)}
+          className="flex-1 sm:flex-none inline-flex items-center justify-center h-9 px-2 sm:px-3 bg-surface text-text-secondary hover:text-text-main border border-border rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap active:scale-[0.98]"
+        >
+          BS取込
+        </button>
+      </div>
+
+      {/* Integrated Underline Tabs + Content Card */}
+      <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
+        <div className="border-b border-border bg-surface-highlight/40">
+          <nav className="grid grid-cols-2 sm:inline-flex sm:space-x-6 sm:px-6 -mb-px">
+            <button
+              onClick={() => setActiveTab('analysis')}
+              className={`py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 text-sm sm:text-base transition-colors text-center whitespace-nowrap ${
+                activeTab === 'analysis'
+                  ? 'border-primary text-primary font-semibold bg-surface sm:bg-transparent'
+                  : 'border-transparent text-text-muted hover:text-text-main font-medium'
+              }`}
+            >
+              経営分析
+            </button>
+            <button
+              onClick={() => setActiveTab('pl')}
+              className={`py-3 sm:py-3.5 px-3 sm:px-1 border-b-2 text-sm sm:text-base transition-colors text-center whitespace-nowrap ${
+                activeTab === 'pl'
+                  ? 'border-primary text-primary font-semibold bg-surface sm:bg-transparent'
+                  : 'border-transparent text-text-muted hover:text-text-main font-medium'
+              }`}
+            >
+              損益計算書 (P&L)
+            </button>
+          </nav>
+        </div>
+
       {activeTab === 'analysis' ? (
-        <>
+        <div className="p-3 sm:p-5 space-y-3 sm:space-y-5">
           {transactions.length === 0 && (
             <div className="bg-surface rounded-xl border border-border p-8 text-center">
               <h3 className="text-base font-semibold text-text-main mb-1.5">取引データがありません</h3>
@@ -850,109 +884,175 @@ const BusinessAnalysis: React.FC = () => {
             totals={totals}
             transactionCount={filteredTransactions.length}
           />
-        </>
+        </div>
       ) : (
-        /* P&L タブの内容 */
-        <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
-          <div className="px-6 py-4 border-b border-border">
-            <h2 className="text-base font-semibold text-text-main">
-              {year}年度 損益計算書（プレビュー）
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              現在の取引データから算出された見込み決算書です
-            </p>
+        /* P&L タブの内容（タブと一体化） */
+        <div>
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-text-main truncate">
+                {year}年度 損益計算書（プレビュー）
+              </h2>
+              <p className="text-[11px] sm:text-xs text-text-muted mt-0.5">
+                現在の取引データから算出された見込み決算書です
+              </p>
+            </div>
+            <span className="text-[11px] text-text-muted shrink-0 hidden sm:inline">単位：円</span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* モバイル: 縦積みカード型 P&L リスト */}
+          <div className="md:hidden divide-y divide-border">
+            {[
+              { label: '売上高', current: plData.current.revenue, prev: plData.prev?.revenue || 0, emphasis: 'strong', invertTrend: false },
+              { label: '売上原価', current: plData.current.costOfSales, prev: plData.prev?.costOfSales || 0, emphasis: 'sub', invertTrend: true },
+              { label: '売上総利益', current: plData.current.grossProfit, prev: plData.prev?.grossProfit || 0, emphasis: 'subtotal', invertTrend: false },
+              { label: '販売費及び一般管理費', current: plData.current.operatingExpenses, prev: plData.prev?.operatingExpenses || 0, emphasis: 'sub', invertTrend: true },
+              { label: '営業利益', current: plData.current.operatingProfit, prev: plData.prev?.operatingProfit || 0, emphasis: 'subtotal', invertTrend: false },
+              { label: '経常利益', current: plData.current.ordinaryProfit, prev: plData.prev?.ordinaryProfit || 0, emphasis: 'normal', invertTrend: false },
+              { label: '税引前当期純利益', current: plData.current.incomeBeforeTax, prev: plData.prev?.incomeBeforeTax || 0, emphasis: 'normal', invertTrend: false },
+              { label: '当期純利益', current: plData.current.netIncome, prev: plData.prev?.netIncome || 0, emphasis: 'total', invertTrend: false },
+            ].map((row) => {
+              const change = calculatePercentageChange(row.current, row.prev);
+              const isPositive = row.invertTrend ? change <= 0 : change >= 0;
+              return (
+                <div
+                  key={row.label}
+                  className={`px-3.5 py-3 ${
+                    row.emphasis === 'total'
+                      ? 'bg-primary-light/60 border-t-2 border-primary/20'
+                      : row.emphasis === 'subtotal'
+                        ? 'bg-surface-highlight/70'
+                        : ''
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={`text-[13px] leading-snug ${
+                        row.emphasis === 'total'
+                          ? 'font-bold text-text-main'
+                          : row.emphasis === 'subtotal' || row.emphasis === 'strong'
+                            ? 'font-semibold text-text-main'
+                            : row.emphasis === 'sub'
+                              ? 'text-text-secondary pl-2.5'
+                              : 'font-medium text-text-main'
+                      }`}
+                    >
+                      {row.label}
+                    </span>
+                    <span
+                      className={`text-sm font-bold tabular-nums shrink-0 ${
+                        row.emphasis === 'total' ? 'text-primary text-base' : 'text-text-main'
+                      }`}
+                    >
+                      {formatCurrency(row.current)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mt-1">
+                    <span className={`text-[11px] text-text-muted tabular-nums ${row.emphasis === 'sub' ? 'pl-2.5' : ''}`}>
+                      前期 ({parseInt(year) - 1}): {formatCurrency(row.prev)}
+                    </span>
+                    <span className={`text-[11px] font-semibold tabular-nums shrink-0 ${isPositive ? 'text-secondary' : 'text-error'}`}>
+                      前年比 {change >= 0 ? '+' : ''}{change.toFixed(1)}%
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* デスクトップ: テーブル表示 */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-highlight border-b border-border">
-                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase w-1/3">項目</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right w-1/5">当期金額 ({year})</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right w-1/5">前期金額 ({parseInt(year) - 1})</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right w-1/5">前年比</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase whitespace-nowrap">項目</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right whitespace-nowrap">当期金額 ({year})</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right whitespace-nowrap">前期金額 ({parseInt(year) - 1})</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-text-muted uppercase text-right whitespace-nowrap">前年比</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 <tr className="hover:bg-surface-highlight transition-colors">
-                  <td className="px-6 py-3.5 text-sm font-semibold text-text-main">売上高</td>
-                  <td className="px-6 py-3.5 text-sm font-semibold text-text-main text-right tabular-nums">{formatCurrency(plData.current.revenue)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.revenue || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.revenue, plData.prev?.revenue || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm font-semibold text-text-main whitespace-nowrap">売上高</td>
+                  <td className="px-6 py-3.5 text-sm font-semibold text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.revenue)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.revenue || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.revenue, plData.prev?.revenue || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.revenue, plData.prev?.revenue || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="hover:bg-surface-highlight transition-colors">
-                  <td className="px-6 py-3.5 text-sm text-text-secondary pl-10">売上原価</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.costOfSales)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.costOfSales || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.costOfSales, plData.prev?.costOfSales || 0) <= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-secondary pl-10 whitespace-nowrap">売上原価</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.costOfSales)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.costOfSales || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.costOfSales, plData.prev?.costOfSales || 0) <= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.costOfSales, plData.prev?.costOfSales || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="bg-surface-highlight/60 font-semibold">
-                  <td className="px-6 py-3.5 text-sm text-text-main">売上総利益</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.grossProfit)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.grossProfit || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.grossProfit, plData.prev?.grossProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-main whitespace-nowrap">売上総利益</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.grossProfit)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.grossProfit || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.grossProfit, plData.prev?.grossProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.grossProfit, plData.prev?.grossProfit || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="hover:bg-surface-highlight transition-colors">
-                  <td className="px-6 py-3.5 text-sm text-text-secondary pl-10">販売費及び一般管理費</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.operatingExpenses)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.operatingExpenses || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.operatingExpenses, plData.prev?.operatingExpenses || 0) <= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-secondary pl-10 whitespace-nowrap">販売費及び一般管理費</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.operatingExpenses)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.operatingExpenses || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.operatingExpenses, plData.prev?.operatingExpenses || 0) <= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.operatingExpenses, plData.prev?.operatingExpenses || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="bg-surface-highlight/60 font-semibold">
-                  <td className="px-6 py-3.5 text-sm text-text-main">営業利益</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.operatingProfit)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.operatingProfit || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.operatingProfit, plData.prev?.operatingProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-main whitespace-nowrap">営業利益</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.operatingProfit)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.operatingProfit || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.operatingProfit, plData.prev?.operatingProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.operatingProfit, plData.prev?.operatingProfit || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="hover:bg-surface-highlight transition-colors">
-                  <td className="px-6 py-3.5 text-sm text-text-main">経常利益</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.ordinaryProfit)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.ordinaryProfit || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.ordinaryProfit, plData.prev?.ordinaryProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-main whitespace-nowrap">経常利益</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.ordinaryProfit)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.ordinaryProfit || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.ordinaryProfit, plData.prev?.ordinaryProfit || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.ordinaryProfit, plData.prev?.ordinaryProfit || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="hover:bg-surface-highlight transition-colors">
-                  <td className="px-6 py-3.5 text-sm text-text-main">税引前当期純利益</td>
-                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums">{formatCurrency(plData.current.incomeBeforeTax)}</td>
-                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.incomeBeforeTax || 0)}</td>
-                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums ${calculatePercentageChange(plData.current.incomeBeforeTax, plData.prev?.incomeBeforeTax || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-3.5 text-sm text-text-main whitespace-nowrap">税引前当期純利益</td>
+                  <td className="px-6 py-3.5 text-sm text-text-main text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.incomeBeforeTax)}</td>
+                  <td className="px-6 py-3.5 text-sm text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.incomeBeforeTax || 0)}</td>
+                  <td className={`px-6 py-3.5 text-sm text-right font-medium tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.incomeBeforeTax, plData.prev?.incomeBeforeTax || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.incomeBeforeTax, plData.prev?.incomeBeforeTax || 0).toFixed(1)}%
                   </td>
                 </tr>
 
                 <tr className="bg-primary-light/60 font-bold border-t-2 border-primary/20">
-                  <td className="px-6 py-4 text-sm sm:text-base text-text-main">当期純利益</td>
-                  <td className="px-6 py-4 text-sm sm:text-base text-primary text-right tabular-nums">{formatCurrency(plData.current.netIncome)}</td>
-                  <td className="px-6 py-4 text-sm sm:text-base text-text-muted text-right tabular-nums">{formatCurrency(plData.prev?.netIncome || 0)}</td>
-                  <td className={`px-6 py-4 text-sm text-right font-semibold tabular-nums ${calculatePercentageChange(plData.current.netIncome, plData.prev?.netIncome || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
+                  <td className="px-6 py-4 text-sm sm:text-base text-text-main whitespace-nowrap">当期純利益</td>
+                  <td className="px-6 py-4 text-sm sm:text-base text-primary text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.current.netIncome)}</td>
+                  <td className="px-6 py-4 text-sm sm:text-base text-text-muted text-right tabular-nums whitespace-nowrap">{formatCurrency(plData.prev?.netIncome || 0)}</td>
+                  <td className={`px-6 py-4 text-sm text-right font-semibold tabular-nums whitespace-nowrap ${calculatePercentageChange(plData.current.netIncome, plData.prev?.netIncome || 0) >= 0 ? 'text-secondary' : 'text-error'}`}>
                     {calculatePercentageChange(plData.current.netIncome, plData.prev?.netIncome || 0).toFixed(1)}%
                   </td>
                 </tr>
               </tbody>
             </table>
-            <div className="px-6 py-3.5 bg-surface-highlight/50 text-xs text-text-muted border-t border-border">
-              ※ 現在の取引データに基づく概算値です。決算整理仕訳や税金計算は含まれていません。売上原価は「仕入」「原価」を含むカテゴリを集計し、それ以外を販管費として計算しています。
-            </div>
+          </div>
+
+          <div className="px-3.5 sm:px-6 py-3 sm:py-3.5 bg-surface-highlight/50 text-[11px] sm:text-xs text-text-muted border-t border-border leading-relaxed">
+            ※ 現在の取引データに基づく概算値です。決算整理仕訳や税金計算は含まれていません。売上原価は「仕入」「原価」を含むカテゴリを集計し、それ以外を販管費として計算しています。
           </div>
         </div>
       )}
+      </div>
 
       {/* インポートモーダル */}
       {user?.id && (
