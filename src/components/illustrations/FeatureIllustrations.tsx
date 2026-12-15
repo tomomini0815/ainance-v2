@@ -1,10 +1,10 @@
 import React from 'react';
 
-// 共通の色とスタイルの設定
-const STROKE_COLOR = '#818cf8';      // インディゴ (indigo-400)
-const LIGHT_BLUE = '#38bdf8';        // 水色 (sky-400)
-const YELLOW_ACCENT = '#fbbf24';     // 黄色 (amber-400)
-const BG_COLOR = '#0f172a';          // ダークカード背景色 (slate-900)
+// 共通の色とスタイルの設定 (Executive Cobalt 統一)
+const STROKE_COLOR = '#60a5fa';      // コバルトブルー (blue-400)
+const LIGHT_BLUE = '#3b82f6';        // プライマリブルー (blue-500)
+const YELLOW_ACCENT = '#2dd4bf';     // セカンダリティール (teal-400)
+const BG_COLOR = '#101726';          // ダークサーフェス (#101726)
 
 interface IllustrationProps {
   className?: string;

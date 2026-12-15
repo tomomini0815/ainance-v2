@@ -82,20 +82,7 @@ const ExpenseCategoryDetailsPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-background pb-20">
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-4">
-                        <Link to="/dashboard" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
-                            <ArrowLeft className="w-6 h-6 text-text-muted" />
-                        </Link>
-                        <div>
-                            <h1 className="text-2xl font-bold text-text-main">支出カテゴリ詳細 ({selectedYear}年度)</h1>
-                            <p className="text-sm text-text-muted">カテゴリ別の支出内訳と詳細分析</p>
-                        </div>
-                    </div>
-                </div>
-
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left Column: Chart & Category List */}
                     <div className="lg:col-span-1 space-y-6">

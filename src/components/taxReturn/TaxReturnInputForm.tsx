@@ -262,176 +262,146 @@ export const TaxReturnInputForm: React.FC = () => {
     };
 
     return (
-        <div className="bg-background min-h-screen">
-            <div className="max-w-[1280px] mx-auto px-2 py-3">
-                {/* Main Page Header */}
-                <div className="mb-4 sm:mb-5">
-                    <h1 className="text-xl sm:text-2xl font-bold text-text-main whitespace-nowrap">申告書入力エディタ</h1>
-                    <p className="text-xs sm:text-base text-text-muted mt-1">
-                        確定申告書・青色申告決算書の各項目を詳細に入力・編集します
-                    </p>
-                </div>
+        <div className="bg-background min-h-dvh">
+            <div className="max-w-[1280px] mx-auto px-0 sm:px-2 py-1 sm:py-2 space-y-3">
+                {/* 統合タブ＆クイックアクションバー */}
+                <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-border">
+                        <div className="overflow-x-auto scrollbar-hide">
+                            <nav className="flex space-x-3 sm:space-x-5 px-3 sm:px-4 min-w-max">
+                                {Object.entries(tabDetails).map(([id, detail]) => {
+                                    const Icon = detail.icon;
+                                    const isActive = activeTab === id;
+                                    const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
+                                    const mainLabel = match ? match[1] : detail.label;
 
-                {/* Styled Tabs Section */}
-                <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
-                    <div className="overflow-x-auto scrollbar-hide">
-                        <nav className="flex space-x-6 px-4">
-                            {Object.entries(tabDetails).map(([id, detail]) => {
-                                const Icon = detail.icon;
-                                const isActive = activeTab === id;
-                                const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
-                                const mainLabel = match ? match[1] : detail.label;
-                                const subLabel = match ? match[2].replace(/[（()）]/g, '') : null;
+                                    return (
+                                        <button
+                                            key={id}
+                                            onClick={() => setActiveTab(id as any)}
+                                            className={`inline-flex items-center gap-1.5 py-2.5 sm:py-3 px-1 border-b-2 text-xs sm:text-sm transition-colors whitespace-nowrap ${isActive
+                                                ? 'border-primary text-primary font-semibold'
+                                                : 'border-transparent text-text-muted hover:text-text-main font-medium'
+                                                }`}
+                                        >
+                                            <Icon className="w-3.5 h-3.5 shrink-0" />
+                                            <span>{mainLabel}</span>
+                                        </button>
+                                    );
+                                })}
+                            </nav>
+                        </div>
 
-                                return (
-                                    <button
-                                        key={id}
-                                        onClick={() => setActiveTab(id as any)}
-                                        className={`flex flex-col items-center justify-center py-3 px-1 border-b-2 font-medium text-sm transition-all whitespace-nowrap min-w-[90px] ${isActive
-                                            ? 'border-primary text-primary'
-                                            : 'border-transparent text-text-muted hover:text-text-main'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-1.5 mb-0.5">
-                                            <Icon className="w-3.5 h-3.5" />
-                                            <span className="font-bold tracking-tight">{mainLabel}</span>
-                                        </div>
-                                        {subLabel && (
-                                            <span className="text-[10px] opacity-80">
-                                                {subLabel}
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </nav>
+                        {/* クイックアクション（モバイルでも上部から即操作可能） */}
+                        <div className="flex items-center gap-1.5 px-3 py-2 md:py-0 border-t md:border-t-0 border-border bg-surface-highlight/50 md:bg-transparent shrink-0">
+                            <button
+                                onClick={handleImportFromTransactions}
+                                className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                            >
+                                <Upload className="w-3.5 h-3.5 text-primary" />
+                                <span>データ転記</span>
+                            </button>
+                            <button
+                                onClick={handlePreviewPDF}
+                                className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                            >
+                                <Eye className="w-3.5 h-3.5 text-text-secondary" />
+                                <span>プレビュー</span>
+                            </button>
+                            <button
+                                onClick={handleSave}
+                                disabled={saveStatus === 'saving'}
+                                className={`flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${hasUnsavedChanges
+                                    ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
+                                    : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
+                                    }`}
+                            >
+                                {saveStatus === 'saving' ? (
+                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                    <Save className="w-3.5 h-3.5" />
+                                )}
+                                <span>{saveStatus === 'saved' ? '保存済' : '保存'}</span>
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                {/* Main Content Area with Sidebar */}
-                <div className="flex flex-col lg:flex-row bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
-                    {/* Form Content */}
-                    <div className="flex-1 p-3 lg:p-5 overflow-auto">
-                        {activeTab === 'check' && (
-                            <TaxReturnPreflightCheck data={data} transactions={transactions} onChange={handleDataChange} />
-                        )}
-                        {activeTab === 'table1' && (
-                            <TaxReturnTable1Input data={data} onChange={handleDataChange} />
-                        )}
-                        {activeTab === 'table2' && (
-                            <TaxReturnTable2Input data={data} onChange={handleDataChange} />
-                        )}
-                        {activeTab === 'blue' && (
-                            <BlueReturnInput data={data} onChange={handleDataChange} />
-                        )}
-                    </div>
+                    {/* Main Content Area with Compact Sidebar */}
+                    <div className="flex flex-col lg:flex-row">
+                        {/* Form Content */}
+                        <div className="flex-1 p-3 sm:p-5 overflow-auto min-w-0">
+                            {activeTab === 'check' && (
+                                <TaxReturnPreflightCheck data={data} transactions={transactions} onChange={handleDataChange} />
+                            )}
+                            {activeTab === 'table1' && (
+                                <TaxReturnTable1Input data={data} onChange={handleDataChange} />
+                            )}
+                            {activeTab === 'table2' && (
+                                <TaxReturnTable2Input data={data} onChange={handleDataChange} />
+                            )}
+                            {activeTab === 'blue' && (
+                                <BlueReturnInput data={data} onChange={handleDataChange} />
+                            )}
+                        </div>
 
-                    {/* Right Sidebar - Actions */}
-                    <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-border bg-surface-highlight/5">
-                        <div className="p-6 sticky top-0">
-                            <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider mb-4">アクション</h3>
-                            <div className="space-y-3">
-                                {/* 取引データ転記 */}
-                                <button
-                                    onClick={handleImportFromTransactions}
-                                    className="w-full py-2.5 px-4 bg-transparent border-2 border-primary text-primary rounded-lg font-bold hover:bg-primary/10 transition-all flex items-center justify-center gap-2"
-                                >
-                                    <Upload className="w-4 h-4" />
-                                    取引データ転記
-                                </button>
-
-                                <button
-                                    onClick={handlePreviewPDF}
-                                    className="w-full py-2.5 px-4 bg-surface border border-border text-text-main rounded-lg font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-2"
-                                >
-                                    <Eye className="w-4 h-4" />
-                                    プレビュー
-                                </button>
-                                <button
-                                    onClick={handleSave}
-                                    disabled={saveStatus === 'saving'}
-                                    className={`w-full py-2.5 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${hasUnsavedChanges
-                                        ? 'btn-primary shadow-lg shadow-primary/25'
-                                        : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
-                                        }`}
-                                >
-                                    {saveStatus === 'saving' ? (
-                                        <RefreshCw className="w-4 h-4 animate-spin" />
-                                    ) : (
-                                        <Save className="w-4 h-4" />
-                                    )}
-                                    {saveStatus === 'saved' ? '保存しました' : '保存'}
-                                </button>
-
-                                <div className="border-t border-border my-2"></div>
-
-                                {/* 確認用PDF出力セクション */}
-                                <div className="space-y-3">
-                                    <div className="grid grid-cols-1 gap-1 border border-border rounded-xl overflow-hidden bg-surface shadow-inner">
-                                        <div className="px-3 py-2 bg-surface-highlight text-[10px] font-bold text-text-muted uppercase border-b border-border tracking-wider flex items-center gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                                            確認用PDF出力
-                                        </div>
-                                        <div className="divide-y divide-border">
-                                            {personalPdfItems.map(item => (
-                                                <button
-                                                    key={item.id}
-                                                    onClick={item.handler}
-                                                    disabled={isGeneratingPdf}
-                                                    className="w-full py-2.5 px-3 text-left text-sm text-text-main hover:bg-surface-highlight transition-colors flex items-center justify-between disabled:opacity-50"
-                                                >
-                                                    <div className="flex items-center gap-2">
-                                                        <span>{item.name}</span>
-                                                        {!item.hasAutoFill && (
-                                                            <span className="text-[9px] px-1.5 py-0.5 bg-surface-highlight text-text-muted rounded">テンプレート</span>
-                                                        )}
-                                                    </div>
-                                                    {isGeneratingPdf ? (
-                                                        <RefreshCw className="w-3 h-3 text-text-muted animate-spin" />
-                                                    ) : (
-                                                        <Download className="w-3 h-3 text-text-muted" />
-                                                    )}
-                                                </button>
-                                            ))}
-                                        </div>
+                        {/* Right Sidebar - PDF Export & Utilities */}
+                        <div className="w-full lg:w-64 border-t lg:border-t-0 lg:border-l border-border bg-surface-highlight/30">
+                            <div className="p-3 sm:p-4 sticky top-0 space-y-3">
+                                <div>
+                                    <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2">
+                                        確認用PDF出力
+                                    </div>
+                                    <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
+                                        {personalPdfItems.map(item => (
+                                            <button
+                                                key={item.id}
+                                                onClick={item.handler}
+                                                disabled={isGeneratingPdf}
+                                                className="w-full py-2 px-2.5 bg-surface border border-border rounded-lg text-left text-xs text-text-main hover:bg-surface-highlight transition-colors flex items-center justify-between gap-1.5 disabled:opacity-50"
+                                            >
+                                                <span className="truncate font-medium">{item.name}</span>
+                                                {isGeneratingPdf ? (
+                                                    <RefreshCw className="w-3.5 h-3.5 text-text-muted animate-spin shrink-0" />
+                                                ) : (
+                                                    <Download className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                                                )}
+                                            </button>
+                                        ))}
                                     </div>
                                 </div>
+
+                                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                                    <button
+                                        onClick={() => {
+                                            if (window.confirm('入力内容をすべてリセットしますか？')) {
+                                                TaxReturnInputService.resetData(data.fiscalYear);
+                                                setData({ ...initialTaxReturnInputData, fiscalYear: data.fiscalYear });
+                                                setHasUnsavedChanges(true);
+                                            }
+                                        }}
+                                        className="inline-flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-error rounded transition-colors"
+                                    >
+                                        <RefreshCw className="w-3.5 h-3.5" />
+                                        <span>リセット</span>
+                                    </button>
+
+                                    <a
+                                        href="/tools/coordinate_picker.html"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-text-muted hover:text-text-main rounded transition-colors"
+                                    >
+                                        <Wrench className="w-3 h-3" />
+                                        <span>座標調整</span>
+                                    </a>
+                                </div>
                             </div>
-
-                            <div className="border-t border-border my-2"></div>
-
-                            <button
-                                onClick={() => {
-                                    if (window.confirm('入力内容をすべてリセットしますか？')) {
-                                        TaxReturnInputService.resetData(data.fiscalYear);
-                                        setData({ ...initialTaxReturnInputData, fiscalYear: data.fiscalYear });
-                                        setHasUnsavedChanges(true);
-                                    }
-                                }}
-                                className="w-full py-2.5 px-4 bg-transparent text-text-muted rounded-lg font-medium hover:bg-red-50 hover:text-red-500 transition-colors flex items-center justify-center gap-2"
-                            >
-                                <RefreshCw className="w-4 h-4" />
-                                リセット
-                            </button>
-
-                            {/* 開発者ツール */}
-                            <a
-                                href="/tools/coordinate_picker.html"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-full py-2 px-4 bg-surface border border-border text-text-muted rounded-lg font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-2 text-sm"
-                            >
-                                <Wrench className="w-4 h-4" />
-                                座標キャリブレーター
-                            </a>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* フッターナビ */}
-            <div className="mt-8 flex justify-between">
-                <p className="text-sm text-text-muted">
+                {/* 注意書き */}
+                <p className="text-[11px] sm:text-xs text-text-muted px-1">
                     ※ PDFは確認用の下書きです。正式提出は e-Tax または国税庁の確定申告書等作成コーナーで確認してください。
                 </p>
             </div>

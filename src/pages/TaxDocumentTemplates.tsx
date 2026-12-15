@@ -249,27 +249,30 @@ const TaxDocumentTemplates: React.FC = () => {
                         <span className="text-text-main">{template.fields?.length || 0} フィールド</span>
                       </div>
 
-                      <div className="flex justify-end space-x-2 pt-3 border-t border-border">
+                      <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
                         <button
                           onClick={() => handleViewTemplate(template)}
-                          className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-text-muted bg-surface hover:bg-surface-highlight hover:text-text-main"
+                          className="tbl-mobile-btn"
+                          aria-label="表示"
+                          title="表示"
                         >
-                          <Eye className="h-4 w-4 mr-1" />
-                          表示
+                          <Eye className="w-5 h-5" />
                         </button>
                         <button
                           onClick={() => setEditingTemplate({ ...template, businessType: template.business_type })}
-                          className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-text-muted bg-surface hover:bg-surface-highlight hover:text-text-main"
+                          className="tbl-mobile-btn"
+                          aria-label="編集"
+                          title="編集"
                         >
-                          <Edit className="h-4 w-4 mr-1" />
-                          編集
+                          <Edit className="w-5 h-5" />
                         </button>
                         <button
                           onClick={() => handleDeleteTemplate(template.id)}
-                          className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-red-600 bg-surface hover:bg-red-50 dark:hover:bg-red-900/20"
+                          className="tbl-mobile-btn-danger"
+                          aria-label="削除"
+                          title="削除"
                         >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          削除
+                          <Trash2 className="w-5 h-5" />
                         </button>
                       </div>
                     </div>
@@ -290,7 +293,7 @@ const TaxDocumentTemplates: React.FC = () => {
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">テンプレート名</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">書類タイプ</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">フィールド数</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">操作</th>
+                      <th className="px-6 py-3 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">操作</th>
                     </tr>
                   </thead>
                   <tbody className="bg-surface divide-y divide-border">
@@ -314,27 +317,24 @@ const TaxDocumentTemplates: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-text-muted">
                             {template.fields?.length || 0} フィールド
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <div className="flex space-x-2">
+                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleViewTemplate(template)}
-                                className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-text-muted bg-surface hover:bg-surface-highlight hover:text-text-main"
+                                className="tbl-btn"
                               >
-                                <Eye className="h-4 w-4 mr-1" />
                                 表示
                               </button>
                               <button
                                 onClick={() => setEditingTemplate({ ...template, businessType: template.business_type })}
-                                className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-text-muted bg-surface hover:bg-surface-highlight hover:text-text-main"
+                                className="tbl-btn"
                               >
-                                <Edit className="h-4 w-4 mr-1" />
                                 編集
                               </button>
                               <button
                                 onClick={() => handleDeleteTemplate(template.id)}
-                                className="inline-flex items-center px-3 py-1 border border-border rounded-md text-sm text-red-600 bg-surface hover:bg-red-50 dark:hover:bg-red-900/20"
+                                className="tbl-btn-danger"
                               >
-                                <Trash2 className="h-4 w-4 mr-1" />
                                 削除
                               </button>
                             </div>

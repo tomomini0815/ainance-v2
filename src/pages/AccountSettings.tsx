@@ -147,22 +147,17 @@ const AccountSettings: React.FC = () => {
     ];
 
     return (
-        <div className="space-y-4">
-            <div>
-                <h1 className="text-2xl font-bold text-text-main">アカウント設定</h1>
-                <p className="mt-1 text-sm text-text-muted">プロフィール、ログイン情報、通知を管理します。</p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+        <div className="space-y-3 sm:space-y-4">
+            <div className="flex overflow-x-auto scrollbar-hide gap-1.5 sm:gap-2 pb-0.5">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setSection(tab.id)}
-                        className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                            section === tab.id ? 'bg-primary text-white' : 'bg-surface text-text-muted hover:text-text-main'
+                        className={`flex items-center gap-1.5 sm:gap-2 rounded-lg px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                            section === tab.id ? 'bg-primary text-white' : 'bg-surface border border-border text-text-muted hover:text-text-main'
                         }`}
                     >
-                        <tab.icon className="h-4 w-4" />
+                        <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         {tab.label}
                     </button>
                 ))}

@@ -135,36 +135,35 @@ const AITransactionTable: React.FC<AITransactionTableProps> = ({ aiTransactions,
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="text-left py-3 px-4 text-xs font-medium text-text-muted uppercase tracking-wider">項目</th>
-              <th className="text-right py-3 px-4 text-xs font-medium text-text-muted uppercase tracking-wider">金額</th>
-              <th className="text-left py-3 px-4 text-xs font-medium text-text-muted uppercase tracking-wider hidden sm:table-cell">カテゴリ</th>
-              <th className="text-center py-3 px-4 text-xs font-medium text-text-muted uppercase tracking-wider">信頼度</th>
-              <th className="text-center py-3 px-4 text-xs font-medium text-text-muted uppercase tracking-wider">状態</th>
+      <div className="hidden md:block overflow-x-auto border border-border rounded-lg">
+        <table className="w-full border-collapse">
+          <thead className="bg-surface-highlight border-b border-border">
+            <tr>
+              <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">項目</th>
+              <th className="text-right py-2.5 px-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">金額</th>
+              <th className="text-left py-2.5 px-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider hidden sm:table-cell">カテゴリ</th>
+              <th className="text-center py-2.5 px-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">信頼度</th>
+              <th className="text-center py-2.5 px-4 text-[11px] font-semibold text-text-muted uppercase tracking-wider">状態</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-border bg-surface">
             {displayedTransactions.length > 0 ? (
               displayedTransactions.map((transaction) => (
-                <tr key={transaction.id} className="hover:bg-white/5 transition-colors group">
-                  <td className="py-4 px-4">
-                    <div className="font-medium text-text-main text-sm flex items-center group-hover:text-white transition-colors">
-                      <Brain className="w-4 h-4 text-purple-400 mr-2" />
+                <tr key={transaction.id} className="hover:bg-surface-highlight transition-colors group">
+                  <td className="py-3 px-4">
+                    <div className="font-medium text-text-main text-sm">
                       {transaction.item}
                     </div>
                     <div className="text-xs text-text-muted sm:hidden mt-0.5">{transaction.ai_category}</div>
                   </td>
-                  <td className="py-4 px-4 text-right font-medium text-text-main">{Math.abs(transaction.amount).toLocaleString()}円</td>
-                  <td className="py-4 px-4 text-sm text-text-muted hidden sm:table-cell">{transaction.ai_category}</td>
-                  <td className="py-4 px-4 text-center">
-                    <span className={`inline-flex px-2.5 py-1 text-xs font-medium rounded-full border ${getConfidenceColor(transaction.confidence)}`}>
+                  <td className="py-3 px-4 text-right font-semibold text-text-main tabular-nums">{Math.abs(transaction.amount).toLocaleString()}円</td>
+                  <td className="py-3 px-4 text-sm text-text-secondary hidden sm:table-cell">{transaction.ai_category}</td>
+                  <td className="py-3 px-4 text-center">
+                    <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-md border tabular-nums ${getConfidenceColor(transaction.confidence)}`}>
                       {transaction.confidence}%
                     </span>
                   </td>
-                  <td className="py-4 px-4 text-center">
+                  <td className="py-3 px-4 text-center">
                     {getStatusIcon(transaction.manual_verified)}
                   </td>
                 </tr>
@@ -172,10 +171,7 @@ const AITransactionTable: React.FC<AITransactionTableProps> = ({ aiTransactions,
             ) : (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-text-muted">
-                  <div className="w-12 h-12 rounded-full bg-surface-highlight flex items-center justify-center mx-auto mb-3">
-                    <Brain className="w-6 h-6 text-slate-600" />
-                  </div>
-                  <p className="text-sm">AI分析データがありません</p>
+                  <p className="text-sm">分析データがありません</p>
                 </td>
               </tr>
             )}
@@ -183,14 +179,14 @@ const AITransactionTable: React.FC<AITransactionTableProps> = ({ aiTransactions,
         </table>
       </div>
 
-      <div className="flex items-center justify-center mt-6 space-x-2">
-        <button className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm font-medium shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all">
+      <div className="flex items-center justify-center mt-5 space-x-2">
+        <button className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-semibold hover:bg-primary-hover transition-colors">
           1
         </button>
-        <button className="w-8 h-8 rounded-lg bg-surface text-text-muted flex items-center justify-center text-sm font-medium hover:bg-surface-highlight hover:text-text-main transition-all border border-border">
+        <button className="w-8 h-8 rounded-lg bg-surface text-text-secondary flex items-center justify-center text-xs font-medium hover:bg-surface-highlight hover:text-text-main transition-colors border border-border">
           2
         </button>
-        <button className="p-2 text-text-muted hover:text-text-secondary transition-colors">
+        <button className="p-2 text-text-muted hover:text-text-main transition-colors">
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

@@ -164,7 +164,7 @@ const QuickReceiptScan: React.FC = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
             {/* ヘッダーバー */}
-            <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm sticky top-0 z-40">
+            <div className="bg-surface/90 backdrop-blur-md border-b border-border shadow-xs sticky top-0 z-40">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
@@ -189,7 +189,7 @@ const QuickReceiptScan: React.FC = () => {
                     {/* 左サイドバー - 使い方ガイド */}
                     <div className="lg:col-span-1 space-y-6 order-last lg:order-first">
                         {/* 使い方カード */}
-                        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                        <div className="bg-surface rounded-xl shadow-xs p-6 border border-border">
                             <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
                                 <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
                                     📖
@@ -275,7 +275,7 @@ const QuickReceiptScan: React.FC = () => {
                         </div>
 
                         {/* メインアクションカード */}
-                        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+                        <div className="bg-surface rounded-xl shadow-sm overflow-hidden border border-border">
                             {!showCamera && !isProcessing && (
                                 <div className="p-12 text-center">
                                     <div className="mb-8">
@@ -354,7 +354,7 @@ const QuickReceiptScan: React.FC = () => {
 
                         {/* サポート情報 */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                            <div className="bg-surface rounded-xl p-5 border border-border shadow-xs">
                                 <div className="flex items-start space-x-3">
                                     <div className="flex-shrink-0 w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                                         <CheckCircle className="w-6 h-6 text-green-600" />
@@ -367,7 +367,7 @@ const QuickReceiptScan: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                            <div className="bg-surface rounded-xl p-5 border border-border shadow-xs">
                                 <div className="flex items-start space-x-3">
                                     <div className="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                                         <Zap className="w-6 h-6 text-blue-600" />

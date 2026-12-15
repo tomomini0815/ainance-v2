@@ -5,6 +5,7 @@ import {
     Upload,
     FileText,
     Download,
+    Check,
     CheckCircle,
     XCircle,
     AlertTriangle,
@@ -177,73 +178,76 @@ const CSVImportPage: React.FC = () => {
     }, []);
 
     return (
-        <div className="min-h-screen bg-background">
-            <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-                {/* ヘッダー */}
-                {/* ヘッダー */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-3">
-                    <div className="flex items-center">
-                        <button
-                            onClick={() => navigate(-1)}
-                            className="mr-4 p-2 hover:bg-surface rounded-lg transition-colors"
-                        >
-                            <ArrowLeft className="w-6 h-6 text-text-muted" />
-                        </button>
-                        <div>
-                            <h1 className="text-xl md:text-2xl font-bold text-text-main">CSVインポート・エクスポート</h1>
-                            <p className="text-text-muted text-xs md:text-sm mt-1">
-                                取引データのCSV入出力管理
-                            </p>
+        <div className="min-h-dvh bg-background">
+            <main className="w-full px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
+                {/* ステッププログレス & アクション（確定申告サポートと同一仕様） */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mb-2.5">
+                    <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                            {[
+                                { id: 'upload' as ImportStep, title: 'ファイル選択', icon: Upload },
+                                { id: 'preview' as ImportStep, title: 'プレビュー確認', icon: FileSpreadsheet },
+                                { id: 'result' as ImportStep, title: '完了', icon: CheckCircle },
+                            ].map((s, index) => {
+                                const currentIndex = ['upload', 'preview', 'result'].indexOf(step);
+                                const isCompleted = index < currentIndex;
+                                const isCurrent = index === currentIndex;
+                                const StepIcon = s.icon;
+                                return (
+                                    <React.Fragment key={s.id}>
+                                        <div className="flex flex-col items-center">
+                                            <div
+                                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
+                                                    isCompleted
+                                                        ? 'bg-success text-white'
+                                                        : isCurrent
+                                                            ? 'bg-primary text-white'
+                                                            : 'bg-surface-highlight text-text-muted'
+                                                }`}
+                                            >
+                                                {isCompleted ? (
+                                                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                                ) : (
+                                                    <StepIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                                )}
+                                            </div>
+                                            <span
+                                                className={`text-xs mt-1 hidden sm:block whitespace-nowrap ${
+                                                    index <= currentIndex ? 'text-text-main font-medium' : 'text-text-muted'
+                                                }`}
+                                            >
+                                                {s.title}
+                                            </span>
+                                        </div>
+                                        {index < 2 && (
+                                            <div
+                                                className={`flex-1 h-0.5 sm:h-1 mx-1 sm:mx-2 rounded ${
+                                                    isCompleted ? 'bg-success' : 'bg-surface-highlight'
+                                                }`}
+                                            />
+                                        )}
+                                    </React.Fragment>
+                                );
+                            })}
                         </div>
                     </div>
-                    <div className="flex gap-2 w-full md:w-auto">
+
+                    <div className="flex items-center gap-2 shrink-0">
                         <button
                             onClick={handleExport}
-                            className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 text-sm whitespace-nowrap"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap"
                         >
-                            <Download className="w-4 h-4 mr-2" />
+                            <Download className="w-3.5 h-3.5" />
                             <span>エクスポート</span>
                         </button>
                         <button
                             onClick={() => downloadCSVTemplate()}
-                            className="flex-1 md:flex-none flex items-center justify-center px-4 py-2 bg-surface border border-border rounded-lg hover:bg-border/50 transition-colors text-sm whitespace-nowrap"
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-surface border border-border text-text-main rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap"
                         >
-                            <FileText className="w-4 h-4 mr-2 text-text-muted" />
-                            <span className="text-text-main">テンプレート</span>
+                            <FileText className="w-3.5 h-3.5 text-text-muted" />
+                            <span>テンプレート</span>
                         </button>
                     </div>
-                </div>
-
-                {/* ステッププログレス */}
-                <div className="flex items-center justify-center mb-4">
-                    {['upload', 'preview', 'result'].map((s, index) => (
-                        <React.Fragment key={s}>
-                            <div className="flex items-center">
-                                <div
-                                    className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors ${step === s
-                                        ? 'bg-primary text-white'
-                                        : index < ['upload', 'preview', 'result'].indexOf(step)
-                                            ? 'bg-green-500 text-white'
-                                            : 'bg-surface text-text-muted border border-border'
-                                        }`}
-                                >
-                                    {index < ['upload', 'preview', 'result'].indexOf(step) ? (
-                                        <CheckCircle className="w-5 h-5" />
-                                    ) : (
-                                        index + 1
-                                    )}
-                                </div>
-                                <span className="ml-2 text-sm text-text-muted hidden sm:inline">
-                                    {s === 'upload' && 'ファイル選択'}
-                                    {s === 'preview' && 'プレビュー確認'}
-                                    {s === 'result' && '完了'}
-                                </span>
-                            </div>
-                            {index < 2 && (
-                                <div className="w-16 sm:w-24 h-0.5 mx-2 bg-border" />
-                            )}
-                        </React.Fragment>
-                    ))}
                 </div>
 
                 {/* メインコンテンツ */}
@@ -263,7 +267,7 @@ const CSVImportPage: React.FC = () => {
                                 onDragLeave={handleDragLeave}
                                 onDrop={handleDrop}
                                 onClick={() => fileInputRef.current?.click()}
-                                className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all ${isDragging
+                                className={`border-2 border-dashed rounded-2xl p-6 sm:p-12 text-center cursor-pointer transition-all ${isDragging
                                     ? 'border-primary bg-primary/5'
                                     : 'border-border hover:border-primary/50 bg-surface'
                                     }`}
@@ -412,7 +416,7 @@ const CSVImportPage: React.FC = () => {
                                                 <th className="text-right px-4 py-3 text-text-muted font-medium">金額</th>
                                                 <th className="text-center px-4 py-3 text-text-muted font-medium">種別</th>
                                                 <th className="text-left px-4 py-3 text-text-muted font-medium">勘定科目</th>
-                                                <th className="text-center px-4 py-3 text-text-muted font-medium">操作</th>
+                                                <th className="text-right px-4 py-3 text-text-muted font-semibold">操作</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-border">
@@ -420,27 +424,37 @@ const CSVImportPage: React.FC = () => {
                                                 <tr key={index} className="hover:bg-background/50">
                                                     <td className="px-4 py-3 text-text-main">{row.date}</td>
                                                     <td className="px-4 py-3 text-text-main max-w-xs truncate">{row.description}</td>
-                                                    <td className="px-4 py-3 text-right font-mono">
-                                                        <span className="text-white">
+                                                    <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                                        <span className={row.type === 'income' ? 'text-secondary' : 'text-text-main'}>
                                                             {row.type === 'income' ? '+' : '-'}¥{row.amount.toLocaleString()}
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3 text-center">
-                                                        <span className={`px-2 py-1 rounded-full text-xs ${row.type === 'income'
-                                                            ? 'bg-green-500/10 text-green-500'
-                                                            : 'bg-red-500/10 text-red-500'
+                                                        <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${row.type === 'income'
+                                                            ? 'bg-success/10 text-success'
+                                                            : 'bg-surface-highlight text-text-secondary border border-border'
                                                             }`}>
                                                             {row.type === 'income' ? '収入' : '支出'}
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3 text-text-main">{row.category}</td>
-                                                    <td className="px-4 py-3 text-center">
-                                                        <button
-                                                            onClick={() => handleRemoveRow(index)}
-                                                            className="p-1 hover:bg-red-500/10 rounded text-red-500"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                        </button>
+                                                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                                                        <div className="flex justify-end">
+                                                            <button
+                                                                onClick={() => handleRemoveRow(index)}
+                                                                className="tbl-mobile-btn-danger md:hidden"
+                                                                aria-label="削除"
+                                                                title="削除"
+                                                            >
+                                                                <Trash2 className="w-5 h-5" />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleRemoveRow(index)}
+                                                                className="hidden md:inline-flex tbl-btn-danger"
+                                                            >
+                                                                削除
+                                                            </button>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             ))}

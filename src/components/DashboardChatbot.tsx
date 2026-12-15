@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, X, Bot, Minimize2, Calendar } from 'lucide-react';
+import { Send, X, PenLine, Minimize2, Calendar } from 'lucide-react';
 import { useTransactions } from '../hooks/useTransactions';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
@@ -121,21 +121,15 @@ const DashboardChatbot: React.FC = () => {
     };
 
     return (
-        <div className={`fixed bottom-24 md:bottom-32 right-6 z-40 flex flex-col items-end transition-all duration-300 pointer-events-none`}>
+        <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end transition-all duration-200 pointer-events-none">
             {/* Chat Window */}
             {isOpen && (
-                <div className="relative bg-white dark:bg-surface border border-border shadow-2xl rounded-2xl w-80 sm:w-96 h-[500px] mb-4 flex flex-col overflow-visible animate-in slide-in-from-bottom-5 duration-200 pointer-events-auto">
-                    {/* Tail */}
-                    <div className="absolute -bottom-2 right-8 w-4 h-4 bg-white dark:bg-surface border-b border-r border-border rotate-45 z-0" />
-
-                    <div className="flex-1 flex flex-col overflow-hidden relative z-10 bg-white dark:bg-surface rounded-2xl">
+                <div className="relative bg-surface border border-border shadow-xl rounded-xl w-80 sm:w-96 h-[480px] mb-3 flex flex-col overflow-hidden pointer-events-auto">
+                    <div className="flex-1 flex flex-col overflow-hidden bg-surface">
                         {/* Header */}
-                        <div className="bg-primary/5 p-4 border-b border-border flex justify-between items-center">
-                            <div className="flex items-center gap-2">
-                                <Bot className="w-5 h-5 text-primary" />
-                                <h3 className="font-bold text-text-main">AIアシスタント</h3>
-                            </div>
-                            <button onClick={() => setIsOpen(false)} className="text-text-muted hover:text-text-main p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                        <div className="bg-surface-highlight px-4 py-3 border-b border-border flex justify-between items-center">
+                            <h3 className="text-sm font-semibold text-text-main">クイック記帳</h3>
+                            <button onClick={() => setIsOpen(false)} className="text-text-muted hover:text-text-main p-1 rounded-md hover:bg-border/50 transition-colors">
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
@@ -221,20 +215,20 @@ const DashboardChatbot: React.FC = () => {
             {/* Toggle Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center justify-center gap-2 px-5 py-4 rounded-full shadow-lg shadow-primary/25 transition-all duration-300 hover:scale-105 active:scale-95 pointer-events-auto ${isOpen
-                    ? 'bg-surface-highlight text-text-muted border border-border hover:bg-surface-highlight/80'
-                    : 'bg-gradient-to-r from-primary to-blue-600 text-white'
+                className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl shadow-md transition-colors duration-150 pointer-events-auto border ${isOpen
+                    ? 'bg-surface text-text-secondary border-border hover:bg-surface-highlight'
+                    : 'bg-[#0F172A] dark:bg-primary text-white border-slate-800 dark:border-primary hover:bg-slate-800 dark:hover:bg-primary-hover'
                     }`}
             >
                 {isOpen ? (
                     <>
-                        <Minimize2 className="w-5 h-5" />
-                        <span className="font-bold text-sm hidden sm:inline">閉じる</span>
+                        <Minimize2 className="w-4 h-4" />
+                        <span className="font-semibold text-xs sm:text-sm hidden sm:inline">閉じる</span>
                     </>
                 ) : (
                     <>
-                        <Bot className="w-6 h-6" />
-                        <span className="font-bold text-sm hidden sm:inline">AIで記帳</span>
+                        <PenLine className="w-4 h-4" />
+                        <span className="font-semibold text-xs sm:text-sm hidden sm:inline">クイック記帳</span>
                     </>
                 )}
             </button>

@@ -74,32 +74,25 @@ export const TaxReturnPreflightCheck: React.FC<TaxReturnPreflightCheckProps> = (
     };
 
     return (
-        <div className="space-y-6">
-            <div className="border border-border rounded-lg bg-surface p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                        <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                            <ShieldCheck className="h-5 w-5" />
-                        </div>
-                        <div>
-                            <h3 className="text-lg font-semibold text-text-main">申告前チェック</h3>
-                            <p className="mt-1 text-sm text-text-muted">
-                                売上、経費、所得、控除、PDF出力に使う金額の整合性を確認します。
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex gap-2 text-xs font-medium">
-                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-600">
-                            エラー {errorCount}
-                        </span>
-                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-600">
-                            警告 {warningCount}
-                        </span>
-                    </div>
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+                <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-semibold text-text-main">申告前チェック</h3>
+                    <p className="mt-0.5 text-xs text-text-muted">
+                        売上・経費・所得・控除およびPDF出力金額の整合性を確認します。
+                    </p>
+                </div>
+                <div className="flex gap-1.5 text-xs font-semibold shrink-0">
+                    <span className="rounded-md bg-error/10 px-2 py-0.5 text-error tabular-nums">
+                        エラー {errorCount}
+                    </span>
+                    <span className="rounded-md bg-warning/10 px-2 py-0.5 text-warning tabular-nums">
+                        警告 {warningCount}
+                    </span>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 <SummaryTile label="事業収入" value={summary.revenue} />
                 <SummaryTile label="必要経費" value={summary.expenses} />
                 <SummaryTile label="青色控除後の事業所得" value={summary.businessIncome} />
@@ -114,21 +107,21 @@ export const TaxReturnPreflightCheck: React.FC<TaxReturnPreflightCheckProps> = (
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <section className="border border-border rounded-lg bg-surface p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h4 className="font-semibold text-text-main">所得計算の流れ</h4>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <section className="border border-border rounded-lg bg-surface-highlight/40 p-3 sm:p-4">
+                    <div className="mb-2.5 flex items-center justify-between">
+                        <h4 className="text-xs sm:text-sm font-semibold text-text-main">所得計算の流れ</h4>
                         {data.deductions.basic !== summary.basicDeduction && (
                             <button
                                 type="button"
                                 onClick={applyCalculatedBasicDeduction}
-                                className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+                                className="rounded-md border border-primary/30 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/10"
                             >
                                 基礎控除を反映
                             </button>
                         )}
                     </div>
-                    <div className="space-y-2 text-sm">
+                    <div className="space-y-1.5 text-xs sm:text-sm">
                         <CalculationRow label="事業収入" value={summary.revenue} />
                         <CalculationRow label="必要経費" value={-summary.expenses} />
                         <CalculationRow label="青色申告特別控除" value={-summary.blueReturnDeduction} />
@@ -139,16 +132,16 @@ export const TaxReturnPreflightCheck: React.FC<TaxReturnPreflightCheckProps> = (
                     </div>
                 </section>
 
-                <section className="border border-border rounded-lg bg-surface p-4">
-                    <h4 className="mb-3 font-semibold text-text-main">経費の科目別集計</h4>
+                <section className="border border-border rounded-lg bg-surface-highlight/40 p-3 sm:p-4">
+                    <h4 className="mb-2.5 text-xs sm:text-sm font-semibold text-text-main">経費の科目別集計</h4>
                     {summary.expensesByCategory.length === 0 ? (
-                        <p className="text-sm text-text-muted">対象年度の経費取引がありません。</p>
+                        <p className="text-xs text-text-muted">対象年度の経費取引がありません。</p>
                     ) : (
-                        <div className="max-h-64 space-y-2 overflow-auto pr-1">
+                        <div className="max-h-56 space-y-1.5 overflow-auto pr-1">
                             {summary.expensesByCategory.map((item) => (
-                                <div key={item.category} className="flex items-center justify-between gap-3 text-sm">
-                                    <span className="min-w-0 truncate text-text-muted">{item.category}</span>
-                                    <span className="whitespace-nowrap font-medium text-text-main">
+                                <div key={item.category} className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                                    <span className="min-w-0 truncate text-text-secondary">{item.category}</span>
+                                    <span className="whitespace-nowrap font-medium text-text-main tabular-nums">
                                         {formatCurrency(item.amount)}
                                     </span>
                                 </div>
@@ -158,17 +151,12 @@ export const TaxReturnPreflightCheck: React.FC<TaxReturnPreflightCheckProps> = (
                 </section>
             </div>
 
-            <section className="border border-border rounded-lg bg-surface p-4">
-                <div className="mb-4 flex items-start gap-3">
-                    <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
-                        <ListChecks className="h-5 w-5" />
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-text-main">青色申告特別控除の条件</h4>
-                        <p className="mt-1 text-sm text-text-muted">
-                            希望する控除額を選び、満たしている条件にチェックしてください。条件不足の場合はPDF計算額を自動的に下げます。
-                        </p>
-                    </div>
+            <section className="border border-border rounded-lg bg-surface-highlight/40 p-3 sm:p-4">
+                <div className="mb-3">
+                    <h4 className="text-xs sm:text-sm font-semibold text-text-main">青色申告特別控除の条件</h4>
+                    <p className="mt-0.5 text-xs text-text-muted">
+                        希望する控除額を選び、満たしている条件にチェックしてください。条件不足の場合はPDF計算額を自動的に下げます。
+                    </p>
                 </div>
 
                 <div className="mb-4 grid grid-cols-3 gap-2">
@@ -310,9 +298,9 @@ const SummaryTile: React.FC<{
     value: number;
     tone?: 'default' | 'good';
 }> = ({ label, value, tone = 'default' }) => (
-    <div className="border border-border rounded-lg bg-surface p-4">
-        <p className="text-xs font-medium text-text-muted">{label}</p>
-        <p className={`mt-2 text-lg font-bold ${tone === 'good' ? 'text-emerald-600' : 'text-text-main'}`}>
+    <div className="border border-border rounded-lg bg-surface-highlight/50 p-2.5 sm:p-3.5">
+        <p className="text-[11px] font-medium text-text-muted truncate">{label}</p>
+        <p className={`mt-1 text-sm sm:text-base font-bold tabular-nums tracking-tight truncate ${tone === 'good' ? 'text-secondary' : 'text-text-main'}`}>
             {formatCurrency(value)}
         </p>
     </div>

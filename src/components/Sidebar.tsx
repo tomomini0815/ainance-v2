@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Home, ReceiptJapaneseYen, FileText, BarChart3, MessageSquare, Sparkles, Target,
-    Settings, LogOut, ChevronLeft, ChevronRight, X, Upload, Edit, Sun, Moon,
-    History as HistoryIcon
+    Home, ReceiptJapaneseYen, FileText, BarChart3, MessageSquare, FileCheck2, Target,
+    Settings, LogOut, PanelLeftClose, PanelLeftOpen, X, Upload, Edit, Sun, Moon,
+    History as HistoryIcon, Building2, User
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
 import { useTheme } from '../context/ThemeContext';
+import BrandLogo from './BrandLogo';
 
 interface SidebarProps {
     isOpen: boolean;
@@ -15,6 +16,17 @@ interface SidebarProps {
     onToggleExpand: () => void;
     onCloseMobile: () => void;
     userId?: string;
+}
+
+interface NavItem {
+    path: string;
+    label: string;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+}
+
+interface NavGroup {
+    title: string;
+    items: NavItem[];
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
@@ -27,41 +39,47 @@ const Sidebar: React.FC<SidebarProps> = ({
     const navigate = useNavigate();
     const { signOut } = useAuth();
     const { theme, toggleTheme } = useTheme();
-    // BusinessTypeContextから現在のビジネスタイプを取得
     const { currentBusinessType } = useBusinessTypeContext();
 
-    // 法人かどうかを判定
     const isCorporation = currentBusinessType?.business_type === 'corporation';
+    const showExpanded = isExpanded || isOpen;
 
     const isActive = (path: string) => location.pathname === path;
 
-    const navItems = [
-        { path: '/dashboard', label: 'ダッシュボード', icon: Home },
-        { path: '/chat-to-book', label: '音声で記録', icon: MessageSquare },
-        { path: '/receipt-processing', label: 'レシート処理', icon: ReceiptJapaneseYen },
-        { path: '/invoice-creation', label: '書類作成管理', icon: FileText },
-        { path: '/csv-import', label: 'CSV入出力管理', icon: Upload },
-        { path: '/business-analysis', label: '経営分析', icon: BarChart3 },
-        { path: '/settlement-history', label: '過去データ・引継ぎ', icon: HistoryIcon },
-        // 法人の場合は法人税申告サポート、個人の場合は確定申告サポート
+    const navGroups: NavGroup[] = [
         {
-            path: isCorporation ? '/corporate-tax' : '/tax-filing-wizard',
-            label: isCorporation ? '法人税申告サポート' : '確定申告サポート',
-            icon: Sparkles
+            title: '概要',
+            items: [
+                { path: '/dashboard', label: 'ダッシュボード', icon: Home },
+                { path: '/chat-to-book', label: '音声で記録', icon: MessageSquare },
+                { path: '/receipt-processing', label: 'レシート処理', icon: ReceiptJapaneseYen },
+            ],
         },
-        // 法人のみ：申告書直接編集機能（個人事業主の直接編集とは遷移先が異なる）
-        ...(isCorporation ? [{
-            path: '/corporate-tax-input',
-            label: '申告書直接編集',
-            icon: Edit
-        }] : []),
-        // 個人事業主のみ：申告書直接編集機能を追加
-        ...(!isCorporation ? [{
-            path: '/tax-return-input',
-            label: '申告書直接編集',
-            icon: Edit
-        }] : []),
-        { path: '/subsidy-matching', label: '補助金マッチング', icon: Target },
+        {
+            title: '業務・分析',
+            items: [
+                { path: '/invoice-creation', label: '書類作成管理', icon: FileText },
+                { path: '/csv-import', label: 'CSV入出力管理', icon: Upload },
+                { path: '/business-analysis', label: '経営分析', icon: BarChart3 },
+                { path: '/settlement-history', label: '過去データ・引継ぎ', icon: HistoryIcon },
+            ],
+        },
+        {
+            title: '税務・支援',
+            items: [
+                {
+                    path: isCorporation ? '/corporate-tax' : '/tax-filing-wizard',
+                    label: isCorporation ? '法人税申告サポート' : '確定申告サポート',
+                    icon: FileCheck2,
+                },
+                {
+                    path: isCorporation ? '/corporate-tax-input' : '/tax-return-input',
+                    label: '申告書直接編集',
+                    icon: Edit,
+                },
+                { path: '/subsidy-matching', label: '補助金マッチング', icon: Target },
+            ],
+        },
     ];
 
     const handleSignOut = async () => {
@@ -73,17 +91,16 @@ const Sidebar: React.FC<SidebarProps> = ({
         }
     };
 
-    // Common link classes
     const getLinkClasses = (path: string) => {
-        const collapsed = !isExpanded && !isOpen;
+        const active = isActive(path);
         return `
-    flex items-center transition-all duration-300 group relative
-    ${collapsed ? 'justify-center w-11 h-11 mx-auto rounded-full' : 'px-4 py-2.5 rounded-xl mx-1'}
-    ${isActive(path)
-                ? 'bg-primary/15 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
-                : 'text-text-muted hover:bg-white/5 hover:text-text-main'
+            group relative flex items-center text-[13px] font-medium transition-colors duration-150
+            ${showExpanded ? 'px-3 py-2.5 rounded-lg gap-3' : 'justify-center w-10 h-10 mx-auto rounded-lg'}
+            ${active
+                ? 'bg-white/10 text-white font-semibold'
+                : 'text-slate-400 hover:bg-white/[0.06] hover:text-slate-100'
             }
-  `;
+        `;
     };
 
     return (
@@ -91,103 +108,167 @@ const Sidebar: React.FC<SidebarProps> = ({
             {/* Mobile Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+                    className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 md:hidden"
                     onClick={onCloseMobile}
                 />
             )}
 
-            {/* Sidebar Container */}
+            {/* Sidebar Container - Executive Cobalt Dark Navy Rail */}
             <aside
                 className={`
-          fixed top-0 left-0 h-screen z-50
-          bg-[#0f172a] border-r border-white/5
-          transition-all duration-300 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-          ${(isExpanded || isOpen) ? 'w-full md:w-72' : 'w-20'}
-          overflow-visible
-        `}
+                    fixed top-0 left-0 h-dvh z-50
+                    bg-[#0F172A] dark:bg-[#070C17] border-r border-slate-800/80
+                    transition-[width,transform] duration-200 ease-out
+                    ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+                    ${showExpanded ? 'w-72 md:w-64' : 'w-[72px]'}
+                `}
             >
-                <div className={`flex flex-col h-full overflow-visible ${(isExpanded || isOpen) ? 'p-4' : 'px-1 py-4'}`}>
-                    {/* Header / Logo Area */}
-                    <div className={`flex items-center h-16 mb-2 ${(isExpanded || isOpen) ? 'justify-between' : 'justify-center'}`}>
-                        {(isExpanded || isOpen) ? (
-                            <div className="flex items-center space-x-3">
-                                <img src="/ainance-logo-header.png" alt="Ainance" className="w-10 h-10 object-contain drop-shadow-[0_0_15px_rgba(99,102,241,0.5)] rounded-lg" />
-                                <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                <div className="flex flex-col h-full">
+                    {/* Brand & Collapse Header */}
+                    <div className={`flex items-center h-16 border-b border-slate-800/80 flex-shrink-0 ${showExpanded ? 'justify-between px-4' : 'justify-center px-2'}`}>
+                        <Link
+                            to="/dashboard"
+                            onClick={onCloseMobile}
+                            className="flex items-center gap-2.5 min-w-0"
+                            title="Ainance"
+                        >
+                            <BrandLogo size={34} variant="mark" surface="dark" />
+                            {showExpanded && (
+                                <span className="text-[18px] font-bold tracking-tight text-white truncate">
                                     Ainance
-                                </h1>
-                            </div>
-                        ) : (
-                            <div className="relative">
-                                <img src="/ainance-logo-header.png" alt="Ainance" className="w-10 h-10 object-contain drop-shadow-[0_0_15px_rgba(99,102,241,0.5)] rounded-lg" />
-                            </div>
+                                </span>
+                            )}
+                        </Link>
+
+                        {/* Desktop Collapse Button (when expanded) */}
+                        {showExpanded && (
+                            <button
+                                onClick={onToggleExpand}
+                                className="hidden md:flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                                title="サイドメニューを折りたたむ"
+                                aria-label="サイドメニューを折りたたむ"
+                            >
+                                <PanelLeftClose size={19} />
+                            </button>
                         )}
 
                         {/* Mobile Close Button */}
                         <button
                             onClick={onCloseMobile}
-                            className="md:hidden p-2 text-primary bg-primary/10 rounded-lg shadow-[0_0_15px_rgba(99,102,241,0.5)] hover:bg-primary/20 transition-all duration-300"
+                            className="md:hidden p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                            aria-label="メニューを閉じる"
                         >
-                            <X size={28} />
+                            <X size={21} />
                         </button>
                     </div>
 
-                    {/* Navigation */}
-                    <nav className={`flex-1 space-y-4 overflow-y-auto overflow-x-visible pt-2 pb-16 scrollbar-hide ${(isExpanded || isOpen) ? 'px-4' : 'px-0'}`}>
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.path}
-                                to={item.path}
-                                className={getLinkClasses(item.path)}
-                                onClick={onCloseMobile}
-                                title={(!isExpanded && !isOpen) ? item.label : undefined}
+                    {/* Desktop Expand Button (when collapsed) */}
+                    {!showExpanded && (
+                        <div className="hidden md:flex justify-center pt-3 pb-1">
+                            <button
+                                onClick={onToggleExpand}
+                                className="flex items-center justify-center w-10 h-10 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                                title="サイドメニューを展開"
+                                aria-label="サイドメニューを展開"
                             >
-                                <item.icon size={22} className={`flex-shrink-0 transition-all duration-300 ${isActive(item.path) ? 'scale-110 drop-shadow-[0_0_3px_rgba(99,102,241,0.6)] text-white' : 'group-hover:scale-110'}`} />
-                                {(isExpanded || isOpen) && (
-                                    <span className={`ml-3 font-medium truncate ${isActive(item.path) ? 'text-white' : ''}`}>{item.label}</span>
+                                <PanelLeftOpen size={20} />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Current Entity Summary (Expanded only) */}
+                    {showExpanded && currentBusinessType && (
+                        <div className="px-3 pt-3.5 pb-1">
+                            <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-white/[0.06]">
+                                <div className="w-7 h-7 rounded-md bg-slate-800 text-white flex items-center justify-center flex-shrink-0">
+                                    {isCorporation ? <Building2 size={16} /> : <User size={16} />}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-semibold text-slate-100 truncate">
+                                        {currentBusinessType.company_name || 'マイ事業所'}
+                                    </div>
+                                    <div className="text-[11px] text-slate-400 truncate">
+                                        {isCorporation ? '法人アカウント' : '個人事業主'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Navigation Groups */}
+                    <nav className={`flex-1 overflow-y-auto scrollbar-hide py-3.5 ${showExpanded ? 'px-3 space-y-6' : 'px-2 space-y-3'}`}>
+                        {navGroups.map((group) => (
+                            <div key={group.title}>
+                                {showExpanded && (
+                                    <div className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
+                                        {group.title}
+                                    </div>
                                 )}
-                            </Link>
+                                <div className="space-y-1.5">
+                                    {group.items.map((item) => {
+                                        const active = isActive(item.path);
+                                        return (
+                                            <Link
+                                                key={item.path}
+                                                to={item.path}
+                                                className={getLinkClasses(item.path)}
+                                                onClick={onCloseMobile}
+                                                title={!showExpanded ? item.label : undefined}
+                                            >
+                                                {active && (
+                                                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-blue-500" />
+                                                )}
+                                                <item.icon
+                                                    size={20}
+                                                    className={`flex-shrink-0 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`}
+                                                />
+                                                {showExpanded && (
+                                                    <span className="truncate">{item.label}</span>
+                                                )}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
                         ))}
                     </nav>
 
-                    {/* Bottom Actions */}
-                    <div className={`pt-4 border-t border-white/5 space-y-2 ${(isExpanded || isOpen) ? '' : 'px-0'}`}>
+                    {/* Bottom Utility Actions */}
+                    <div className={`border-t border-slate-800/80 py-3.5 space-y-1.5 flex-shrink-0 ${showExpanded ? 'px-3' : 'px-2'}`}>
                         <button
                             onClick={toggleTheme}
-                            className={getLinkClasses('theme-toggle')}
-                            title={(!isExpanded && !isOpen) ? (theme === 'dark' ? 'ライトモード' : 'ダークモード') : undefined}
+                            className={`w-full ${getLinkClasses('__theme__')}`}
+                            title={!showExpanded ? (theme === 'dark' ? 'ライトモード' : 'ダークモード') : undefined}
                         >
-                            {theme === 'dark' ? <Sun size={24} className="flex-shrink-0" /> : <Moon size={24} className="flex-shrink-0" />}
-                            {(isExpanded || isOpen) && <span className="ml-3 font-medium truncate">{theme === 'dark' ? 'ライトモード' : 'ダークモード'}</span>}
+                            {theme === 'dark' ? (
+                                <Sun size={20} className="flex-shrink-0 text-slate-400 group-hover:text-slate-200" />
+                            ) : (
+                                <Moon size={20} className="flex-shrink-0 text-slate-400 group-hover:text-slate-200" />
+                            )}
+                            {showExpanded && (
+                                <span className="truncate">{theme === 'dark' ? 'ライトモード' : 'ダークモード'}</span>
+                            )}
                         </button>
 
                         <Link
                             to="/integration-settings"
                             className={getLinkClasses('/integration-settings')}
                             onClick={onCloseMobile}
-                            title={(!isExpanded && !isOpen) ? '設定' : undefined}
+                            title={!showExpanded ? '設定' : undefined}
                         >
-                            <Settings size={24} className="flex-shrink-0" />
-                            {(isExpanded || isOpen) && <span className="ml-3 font-medium truncate">設定</span>}
+                            <Settings size={20} className={`flex-shrink-0 ${isActive('/integration-settings') ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
+                            {showExpanded && <span className="truncate">設定</span>}
                         </Link>
 
                         <button
                             onClick={handleSignOut}
-                            className={`w-full ${getLinkClasses('')}`}
-                            title={(!isExpanded && !isOpen) ? 'ログアウト' : undefined}
+                            className={`w-full ${getLinkClasses('__logout__')}`}
+                            title={!showExpanded ? 'ログアウト' : undefined}
                         >
-                            <LogOut size={24} className="flex-shrink-0" />
-                            {(isExpanded || isOpen) && <span className="ml-3 font-medium truncate">ログアウト</span>}
+                            <LogOut size={20} className="flex-shrink-0 text-slate-400 group-hover:text-rose-400" />
+                            {showExpanded && <span className="truncate group-hover:text-rose-300">ログアウト</span>}
                         </button>
                     </div>
-
-                    {/* Expand/Collapse Button (Desktop only) */}
-                    <button
-                        onClick={onToggleExpand}
-                        className="hidden md:flex absolute -right-3 top-8 w-8 h-8 bg-surface border border-white/10 rounded-full items-center justify-center text-text-muted hover:text-white hover:bg-surface-highlight transition-all duration-300 shadow-lg hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] drop-shadow-[0_0_3px_rgba(99,102,241,0.6)]"
-                    >
-                        {isExpanded ? <ChevronLeft size={20} className="text-primary drop-shadow-[0_0_5px_rgba(99,102,241,0.8)] hover:text-primary/80 transition-colors duration-300" /> : <ChevronRight size={20} className="text-primary drop-shadow-[0_0_5px_rgba(99,102,241,0.8)] hover:text-primary/80 transition-colors duration-300" />}
-                    </button>
                 </div>
             </aside>
         </>

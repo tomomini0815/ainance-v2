@@ -154,7 +154,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                 {
                     label: '実績',
                     data: sortedCats.map(([, amount]) => amount),
-                    backgroundColor: '#3b82f6',
+                    backgroundColor: '#1d4ed8',
                     borderRadius: 4,
                     barThickness: 12,
                     maxBarThickness: 12,
@@ -164,7 +164,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                 {
                     label: '目安',
                     data: budgetEstimates,
-                    backgroundColor: 'rgba(156, 163, 175, 0.3)',
+                    backgroundColor: 'rgba(148, 163, 184, 0.35)',
                     borderRadius: 4,
                     barThickness: 12,
                     maxBarThickness: 12,
@@ -233,7 +233,7 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                 {
                     label: '実績',
                     data: sortedCats.map(([, amount]) => amount),
-                    backgroundColor: '#10b981', // 緑色
+                    backgroundColor: '#0d9488', // Executive Cobalt Teal
                     borderRadius: 4,
                     barThickness: 12,
                     maxBarThickness: 12,
@@ -281,48 +281,45 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
     };
 
     return (
-        <div className="bg-white dark:bg-surface rounded-2xl p-4 border border-border shadow-sm h-full flex flex-col relative overflow-auto custom-scrollbar">
+        <div className="bg-surface rounded-xl p-3.5 sm:p-5 border border-border shadow-xs h-full flex flex-col relative overflow-auto custom-scrollbar">
             {/* Header & Tabs */}
-            <div className="flex flex-col gap-3 mb-3">
+            <div className="flex flex-col gap-2 sm:gap-3 mb-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h4 className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">
+                        <h4 className="text-[10px] sm:text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-0.5">
                             {selectedYear || new Date().getFullYear()}年度累計実績
                         </h4>
-                        <h3 className="text-base font-bold text-text-main leading-tight">経営管理コックピット</h3>
-                        <p className="text-[10px] text-text-muted">財務状況をリアルタイムに把握</p>
+                        <h3 className="text-sm sm:text-base font-semibold text-text-main leading-tight tracking-tight">経営管理コックピット</h3>
+                        <p className="text-xs text-text-muted mt-0.5 hidden sm:block">財務状況をリアルタイムに把握</p>
                     </div>
                 </div>
 
-                <div className="flex p-1 bg-surface-highlight rounded-xl w-fit">
+                <div className="grid grid-cols-3 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit">
                     <button
                         onClick={() => setActiveTab('total')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'total'
-                            ? 'bg-white dark:bg-surface text-primary shadow-sm'
-                            : 'text-text-muted hover:text-text-main'
+                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'total'
+                            ? 'bg-surface text-text-main font-semibold shadow-xs'
+                            : 'text-text-secondary hover:text-text-main'
                             }`}
                     >
-                        <TrendingDown className="w-3.5 h-3.5" />
                         累計予実
                     </button>
                     <button
                         onClick={() => setActiveTab('month')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'month'
-                            ? 'bg-white dark:bg-surface text-primary shadow-sm'
-                            : 'text-text-muted hover:text-text-main'
+                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'month'
+                            ? 'bg-surface text-text-main font-semibold shadow-xs'
+                            : 'text-text-secondary hover:text-text-main'
                             }`}
                     >
-                        <BarChart3 className="w-3.5 h-3.5" />
                         今月
                     </button>
                     <button
                         onClick={() => setActiveTab('tax')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'tax'
-                            ? 'bg-white dark:bg-surface text-primary shadow-sm'
-                            : 'text-text-muted hover:text-text-main'
+                        className={`px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium transition-colors text-center whitespace-nowrap ${activeTab === 'tax'
+                            ? 'bg-surface text-text-main font-semibold shadow-xs'
+                            : 'text-text-secondary hover:text-text-main'
                             }`}
                     >
-                        <TrendingUp className="w-3.5 h-3.5" />
                         納税予測
                     </button>
                 </div>
@@ -359,9 +356,9 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                                     )}
                                 </div>
                             </div>
-                            <div className="relative h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                            <div className="relative h-2 bg-surface-highlight rounded-full overflow-hidden">
                                 <div
-                                    className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ${budgetData.projected > budget ? 'bg-red-500' : 'bg-primary'
+                                    className={`absolute top-0 left-0 h-full rounded-full transition-all duration-700 ${budgetData.projected > budget ? 'bg-error' : 'bg-primary'
                                         }`}
                                     style={{ width: `${budgetData.progress}%` }}
                                 />
@@ -370,10 +367,10 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                                     style={{ left: `${Math.min((budgetData.projected / budget) * 100, 100)}%` }}
                                 />
                             </div>
-                            <div className="flex justify-between mt-1 text-[10px]">
-                                <span className="font-bold text-primary">支払済: {budgetData.total.toLocaleString()}円</span>
-                                <span className={`font-bold ${budgetData.projected > budget ? 'text-red-500' : 'text-text-muted'}`}>
-                                    着地: {Math.round(budgetData.projected).toLocaleString()}円
+                            <div className="flex justify-between mt-1.5 text-[11px] tabular-nums">
+                                <span className="font-semibold text-text-secondary">支払済: ¥{budgetData.total.toLocaleString()}</span>
+                                <span className={`font-semibold ${budgetData.projected > budget ? 'text-error' : 'text-text-muted'}`}>
+                                    着地予測: ¥{Math.round(budgetData.projected).toLocaleString()}
                                 </span>
                             </div>
                         </div>
@@ -383,8 +380,8 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                             <div className="flex justify-between items-center mb-2">
                                 <h4 className="text-[10px] font-bold text-text-main">支出TOPカテゴリ 予実</h4>
                                 <div className="flex gap-2 text-[8px]">
-                                    <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-blue-500"></div>実績</div>
-                                    <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-gray-300"></div>目安</div>
+                                    <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-primary"></div>実績</div>
+                                    <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-slate-300 dark:bg-slate-600"></div>目安</div>
                                 </div>
                             </div>
                             <div className="relative" style={{ height: `${Math.max(100, budgetData.chartData.labels.length * 25)}px` }}>
@@ -412,9 +409,9 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                                         </div>
                                     ) : (
                                         <div className="flex items-center justify-end gap-2">
-                                            <span className="text-base font-bold text-text-main">
-                                                ￥{totalBudgetData.total.toLocaleString()}
-                                                <span className="text-[10px] text-text-muted font-normal ml-1">/ ￥{totalBudgetData.cumulativeBudget.toLocaleString()}</span>
+                                            <span className="text-base font-bold text-text-main tabular-nums">
+                                                ¥{totalBudgetData.total.toLocaleString()}
+                                                <span className="text-[11px] text-text-muted font-normal ml-1">/ ¥{totalBudgetData.cumulativeBudget.toLocaleString()}</span>
                                             </span>
                                             <button
                                                 onClick={() => setIsEditing(true)}
@@ -428,22 +425,22 @@ const BudgetControlCard: React.FC<BudgetControlCardProps> = ({ transactions, rec
                             </div>
                             <div className="h-2 bg-surface-highlight rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full rounded-full transition-all duration-1000 ${totalBudgetData.progress > 90 ? 'bg-red-500' : totalBudgetData.progress > 70 ? 'bg-orange-400' : 'bg-emerald-500'}`}
+                                    className={`h-full rounded-full transition-all duration-700 ${totalBudgetData.progress > 90 ? 'bg-error' : totalBudgetData.progress > 70 ? 'bg-warning' : 'bg-secondary'}`}
                                     style={{ width: `${totalBudgetData.progress}%` }}
                                 />
                             </div>
-                            <div className="flex justify-between mt-1 text-[10px]">
-                                <span className="font-bold text-emerald-500">合計支出: {totalBudgetData.total.toLocaleString()}円</span>
-                                <span className="font-bold text-text-muted">対象月数: {totalBudgetData.monthCount}ヶ月</span>
+                            <div className="flex justify-between mt-1.5 text-[11px] tabular-nums">
+                                <span className="font-semibold text-secondary">合計支出: ¥{totalBudgetData.total.toLocaleString()}</span>
+                                <span className="font-medium text-text-muted">対象月数: {totalBudgetData.monthCount}ヶ月</span>
                             </div>
                         </div>
 
                         {/* Chart Section */}
-                        <div className="bg-surface-highlight/30 rounded-xl p-3 border border-border/50 flex flex-col">
+                        <div className="bg-surface-highlight/50 rounded-lg p-3 border border-border flex flex-col">
                             <div className="flex justify-between items-center mb-2">
-                                <h4 className="text-[10px] font-bold text-text-main">累計支出内訳</h4>
-                                <div className="flex gap-2 text-[8px]">
-                                    <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded bg-emerald-500"></div>累計実績</div>
+                                <h4 className="text-xs font-semibold text-text-main">累計支出内訳</h4>
+                                <div className="flex gap-2 text-[10px] text-text-secondary">
+                                    <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-secondary"></div>累計実績</div>
                                 </div>
                             </div>
                             <div className="relative" style={{ height: `${Math.max(100, totalBudgetData.chartData.labels.length * 25)}px` }}>

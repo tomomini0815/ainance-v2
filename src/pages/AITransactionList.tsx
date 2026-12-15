@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useSupabaseTransactions } from '../hooks/useSupabaseTransactions'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Search, Check, X, Brain, Eye, TrendingUp, SquareCheck as CheckSquare, Square, Target, Award, Clock, RefreshCw, Lightbulb, Activity, Cpu, Database, PieChart, Users, Globe, Star, Trophy, Gauge, Rocket, Sparkles } from 'lucide-react'
+import { ArrowLeft, Search, Check, CheckCircle, X, Brain, Eye, TrendingUp, SquareCheck as CheckSquare, Square, Target, Award, Clock, RefreshCw, Lightbulb, Activity, Cpu, Database, PieChart, Users, Globe, Star, Trophy, Gauge, Rocket, Sparkles, Trash2 } from 'lucide-react'
 
 // 金額範囲選択コンポーネント
 const AmountRangeSelector = ({ min, max, onMinChange, onMaxChange }: {
@@ -739,28 +739,34 @@ const AITransactionList: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="flex justify-end space-x-2 mt-3">
+                      <div className="flex justify-end gap-2.5 mt-3">
                         {!transaction.manual_verified ? (
                           <>
                             <button
                               onClick={() => handleVerification(transaction.id, true)}
-                              className="p-3 bg-green-50 text-green-600 rounded-full hover:bg-green-100"
+                              className="tbl-mobile-btn-primary"
+                              aria-label="承認"
+                              title="承認"
                             >
-                              <Check size={18} />
+                              <CheckCircle className="w-5 h-5" />
                             </button>
                             <button
                               onClick={() => handleVerification(transaction.id, false)}
-                              className="p-3 bg-red-50 text-red-600 rounded-full hover:bg-red-100"
+                              className="tbl-mobile-btn-danger"
+                              aria-label="却下"
+                              title="却下"
                             >
-                              <X size={18} />
+                              <Trash2 className="w-5 h-5" />
                             </button>
                           </>
                         ) : (
                           <button
                             onClick={() => handleVerification(transaction.id, false)}
-                            className="text-xs text-text-muted hover:text-text-main underline"
+                            className="tbl-mobile-btn"
+                            aria-label="修正する"
+                            title="修正する"
                           >
-                            修正する
+                            <RefreshCw className="w-5 h-5" />
                           </button>
                         )}
                       </div>
@@ -798,7 +804,7 @@ const AITransactionList: React.FC = () => {
                   <th className="px-6 py-4 text-center text-sm font-medium text-text-main">信頼度</th>
                   <th className="px-6 py-4 text-left text-sm font-medium text-text-main">詳細情報</th>
                   <th className="px-6 py-4 text-center text-sm font-medium text-text-main">確認状態</th>
-                  <th className="px-6 py-4 text-center text-sm font-medium text-text-main">操作</th>
+                  <th className="px-6 py-4 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">操作</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -921,22 +927,22 @@ const AITransactionList: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-center">
+                        <td className="px-6 py-4 text-right whitespace-nowrap">
                           {!transaction.manual_verified && (
-                            <div className="flex justify-center space-x-2">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleVerification(transaction.id, true)}
-                                className="bg-gradient-to-r from-green-500 to-emerald-500 text-white p-3 rounded-lg hover:from-green-600 hover:to-emerald-600 transition-colors"
+                                className="tbl-btn-primary"
                                 title="承認"
                               >
-                                <Check size={18} />
+                                承認
                               </button>
                               <button
                                 onClick={() => handleVerification(transaction.id, false)}
-                                className="bg-gradient-to-r from-red-500 to-pink-500 text-white p-3 rounded-lg hover:from-red-600 hover:to-pink-600 transition-colors"
+                                className="tbl-btn-danger"
                                 title="却下"
                               >
-                                <X size={18} />
+                                却下
                               </button>
                             </div>
                           )}

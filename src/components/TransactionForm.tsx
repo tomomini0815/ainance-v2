@@ -436,159 +436,142 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 text-text-main">
-      {/* Tabs */}
-      {/* Tabs */}
-      {/* Tabs */}
-      <div className="flex bg-slate-100 dark:bg-slate-900/60 p-1 rounded-full mt-4 mb-4 border border-slate-200 dark:border-slate-700/50 w-full shadow-inner backdrop-blur-md">
+    <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4 text-text-main">
+      {/* Tabs (Executive Cobalt Segmented Control) */}
+      <div className="grid grid-cols-2 bg-surface-highlight p-1 rounded-lg border border-border w-full">
         <button
           type="button"
           onClick={() => setActiveTab('normal')}
-          className={`flex-1 flex items-center justify-center py-2.5 px-2 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition-all duration-500 whitespace-nowrap ${activeTab === 'normal'
-            ? 'bg-white dark:bg-slate-800 text-primary shadow-lg shadow-black/5 dark:shadow-black/20 transform scale-[1.02]'
-            : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+          className={`flex items-center justify-center py-1.5 sm:py-2 px-2 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'normal'
+            ? 'bg-surface text-primary font-semibold shadow-xs'
+            : 'text-text-secondary hover:text-primary'
             }`}
         >
-          <Wallet className={`w-4 h-4 mr-2 transition-colors duration-500 ${activeTab === 'normal' ? 'text-primary' : 'text-slate-500'}`} />
           通常取引
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('depreciation')}
-          className={`flex-1 flex items-center justify-center py-2.5 px-2 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition-all duration-500 whitespace-nowrap ${activeTab === 'depreciation'
-            ? 'bg-white dark:bg-slate-800 text-primary shadow-lg shadow-black/5 dark:shadow-black/20 transform scale-[1.02]'
-            : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
+          className={`flex items-center justify-center py-1.5 sm:py-2 px-2 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${activeTab === 'depreciation'
+            ? 'bg-surface text-primary font-semibold shadow-xs'
+            : 'text-text-secondary hover:text-primary'
             }`}
         >
-          <Clock className={`w-4 h-4 mr-2 transition-colors duration-500 ${activeTab === 'depreciation' ? 'text-primary' : 'text-slate-500'}`} />
           減価償却資産
         </button>
       </div>
 
       {activeTab === 'normal' ? (
         <>
-          <div className="flex justify-between items-center mb-6 border-b border-border pb-4">
-            <div></div>
-            <div></div>
-          </div>
-
           {recentTransactions.length > 0 && !transaction && (
-            <div className="mb-6 bg-surface-highlight/30 rounded-xl p-4 border border-border">
-              <div className="flex items-center mb-3">
-                <Clock className="w-4 h-4 text-primary mr-2" />
-                <h3 className="text-sm font-medium text-text-secondary">最近の取引からコピー</h3>
+            <div className="bg-surface-highlight/50 rounded-lg p-2.5 border border-border">
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <Clock className="w-3.5 h-3.5 text-text-muted" />
+                <h3 className="text-[11px] font-medium text-text-secondary">最近の取引から入力</h3>
               </div>
-              <div className="grid grid-cols-1 gap-2 max-h-32 overflow-y-auto custom-scrollbar">
-                {recentTransactions.slice(0, 3).map((recent, index) => (
+              <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
+                {recentTransactions.slice(0, 4).map((recent, index) => (
                   <button
                     key={index}
                     type="button"
                     onClick={() => handleRecentTransactionSelect(recent)}
-                    className="flex items-center justify-between p-3 text-sm bg-surface rounded-lg hover:bg-surface-highlight transition-colors border border-border text-left w-full group"
+                    className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs bg-surface rounded-md hover:bg-surface-highlight transition-colors border border-border whitespace-nowrap shrink-0"
                   >
-                    <div className="flex items-center">
-                      <div className="mr-3 opacity-80 group-hover:opacity-100 transition-opacity">
-                        {getCategoryIcon(recent.category, recent.type)}
-                      </div>
-                      <span className="font-medium text-text-main">{recent.item}</span>
-                    </div>
-                    <div className={recent.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}>
+                    <span className="font-medium text-text-main">{recent.item}</span>
+                    <span className={`font-semibold tabular-nums ${recent.type === 'income' ? 'text-secondary' : 'text-text-secondary'}`}>
                       {recent.type === 'income' ? '+' : '-'}¥{Math.abs(recent.amount).toLocaleString()}
-                    </div>
+                    </span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">タイプ</label>
-              <div className="grid grid-cols-2 gap-3">
+              <label className="block text-xs font-medium text-text-secondary mb-1">タイプ</label>
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, type: 'expense' }))}
-                  className={`flex items-center justify-center px-4 py-2.5 rounded-xl border transition-all ${formData.type === 'expense'
-                    ? 'bg-rose-500/20 border-rose-500/30 text-rose-400 shadow-lg shadow-rose-500/10'
+                  className={`flex items-center justify-center px-2 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'expense'
+                    ? 'bg-error/10 border-error/40 text-error font-semibold'
                     : 'bg-surface border-border text-text-muted hover:bg-surface-highlight'
                     }`}
                 >
-                  <TrendingDown className="w-4 h-4 mr-2" />
                   支出
                 </button>
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, type: 'income' }))}
-                  className={`flex items-center justify-center px-4 py-2.5 rounded-xl border transition-all ${formData.type === 'income'
-                    ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/10'
+                  className={`flex items-center justify-center px-2 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'income'
+                    ? 'bg-secondary/10 border-secondary/40 text-secondary font-semibold'
                     : 'bg-surface border-border text-text-muted hover:bg-surface-highlight'
                     }`}
                 >
-                  <TrendingUp className="w-4 h-4 mr-2" />
                   収入
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">日付</label>
+              <label className="block text-xs font-medium text-text-secondary mb-1">日付</label>
               <div className="relative">
-                <Calendar className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-text-muted w-4 h-4 pointer-events-none z-10" />
+                <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted w-3.5 h-3.5 pointer-events-none z-10" />
                 <input
                   type="date"
                   name="date"
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full min-w-0 appearance-none pl-10 pr-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                  className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                   required
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">カテゴリ(勘定科目)</label>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">カテゴリ（勘定科目）</label>
               <div className="relative">
                 <select
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main appearance-none transition-all"
+                  className="w-full pl-3 pr-14 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main appearance-none transition-colors outline-none"
                   required
                 >
-                  <option value="" className="bg-surface-highlight text-text-muted">カテゴリを選択</option>
-                  <option value="業務委託収入" className="bg-surface-highlight">業務委託収入</option>
-                  <option value="給与" className="bg-surface-highlight">給与</option>
+                  <option value="" className="bg-surface text-text-muted">カテゴリを選択</option>
+                  <option value="業務委託収入" className="bg-surface">業務委託収入</option>
+                  <option value="給与" className="bg-surface">給与</option>
                   {categoryOptions.filter(category => category !== '業務委託収入' && category !== '給与').map(category => (
-                    <option key={category} value={category} className="bg-surface-highlight text-text-main">{category}</option>
+                    <option key={category} value={category} className="bg-surface text-text-main">{category}</option>
                   ))}
                 </select>
                 {formData.category && (
                   <button
                     type="button"
                     onClick={() => toggleFavoriteCategory(formData.category)}
-                    className="absolute right-10 top-1/2 transform -translate-y-1/2 text-text-muted hover:text-yellow-400 transition-colors"
+                    className="absolute right-8 top-1/2 -translate-y-1/2 text-text-muted hover:text-warning transition-colors p-1"
+                    title="お気に入り切替"
                   >
-                    <Star className={`w-4 h-4 ${favoriteCategories.includes(formData.category) ? 'fill-yellow-400 text-yellow-400' : ''}`} />
+                    <Star className={`w-3.5 h-3.5 ${favoriteCategories.includes(formData.category) ? 'fill-warning text-warning' : ''}`} />
                   </button>
                 )}
-                <div className="absolute right-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                  <Zap className="w-4 h-4 text-text-muted" />
-                </div>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
               </div>
 
               {favoriteCategories.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-1.5 flex flex-wrap gap-1">
                   {favoriteCategories.slice(0, 5).map(category => (
                     <button
                       key={category}
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, category }))}
-                      className={`px-2.5 py-1 text-xs rounded-lg flex items-center transition-all ${formData.category === category
-                        ? 'bg-primary/20 text-primary border border-primary/30'
-                        : 'bg-surface text-text-muted hover:bg-surface-highlight border border-border'
+                      className={`px-2 py-0.5 text-[11px] rounded-md flex items-center transition-colors ${formData.category === category
+                        ? 'bg-primary/15 text-primary border border-primary/30 font-medium'
+                        : 'bg-surface-highlight text-text-secondary hover:text-text-main border border-border'
                         }`}
                     >
-                      <Star className="w-3 h-3 mr-1.5 fill-yellow-400 text-yellow-400" />
+                      <Star className="w-2.5 h-2.5 mr-1 fill-warning text-warning" />
                       {category}
                     </button>
                   ))}
@@ -596,8 +579,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
               )}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">取引項目</label>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">取引項目</label>
               <div className="relative">
                 <input
                   name="item"
@@ -605,7 +588,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                   value={formData.item}
                   onChange={handleChange}
                   placeholder="取引項目を入力または選択"
-                  className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                   required
                 />
                 <datalist id="items-list">
@@ -651,14 +634,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                   <option value="為替" />
                   <option value="暗号資産" />
                 </datalist>
-                <div className="absolute right-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                  <Zap className="w-4 h-4 text-text-muted" />
-                </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">金額</label>
+              <label className="block text-xs font-medium text-text-secondary mb-1">金額</label>
               <div className="relative">
                 <input
                   type="number"
@@ -667,24 +647,25 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                   onChange={handleChange}
                   onFocus={() => setIsAmountFocused(true)}
                   onBlur={() => setTimeout(() => setIsAmountFocused(false), 200)}
-                  className="w-full pl-4 pr-10 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main placeholder-text-muted transition-all"
+                  placeholder="0"
+                  className="w-full pl-3 pr-8 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm font-semibold tabular-nums text-text-main placeholder-text-muted transition-colors outline-none"
                   required
                   min="0"
                   step="1"
                 />
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted text-sm pointer-events-none">円</span>
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted text-xs pointer-events-none">円</span>
                 {isAmountFocused && (
-                  <div className="absolute top-full left-0 mt-2 w-full bg-surface border border-border rounded-xl shadow-xl z-20 p-3 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="text-xs text-text-muted mb-2">クイック入力:</div>
-                    <div className="flex flex-wrap gap-2">
+                  <div className="absolute top-full left-0 mt-1.5 w-56 bg-surface border border-border rounded-lg shadow-lg z-20 p-2 animate-in fade-in duration-150">
+                    <div className="text-[10px] text-text-muted mb-1.5">クイック入力</div>
+                    <div className="flex flex-wrap gap-1">
                       {quickAmountOptions.map(amount => (
                         <button
                           key={amount}
                           type="button"
                           onClick={() => handleQuickAmountSelect(amount)}
-                          className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${quickAmount === amount
-                            ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                            : 'bg-surface-highlight text-text-secondary hover:bg-surface-highlight border border-border'
+                          className={`px-2 py-1 text-[11px] rounded-md tabular-nums transition-colors ${quickAmount === amount
+                            ? 'bg-primary text-white font-semibold'
+                            : 'bg-surface-highlight text-text-secondary hover:text-text-main border border-border'
                             }`}
                         >
                           {amount.toLocaleString()}円
@@ -697,15 +678,15 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-1.5">場所</label>
+              <label className="block text-xs font-medium text-text-secondary mb-1">場所</label>
               <div className="relative">
                 <input
                   type="text"
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
-                  placeholder="場所を入力"
-                  className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main placeholder-text-muted transition-all"
+                  placeholder="場所（任意）"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main placeholder-text-muted transition-colors outline-none"
                   list="location-options"
                 />
 
@@ -791,223 +772,222 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
           )}
 
           <div>
-            <label className="block text-sm font-medium text-text-muted mb-1.5">説明</label>
+            <label className="block text-xs font-medium text-text-secondary mb-1">メモ・説明</label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
               rows={2}
               placeholder="取引の詳細を入力（任意）"
-              className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-text-main placeholder-text-muted transition-all resize-none"
+              className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main placeholder-text-muted transition-colors resize-none outline-none"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-text-muted mb-1.5">タグ</label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {formData.tags?.map(tag => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-primary/20 text-primary border border-primary/30"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 items-start">
+            <div>
+              <label className="block text-xs font-medium text-text-secondary mb-1">タグ</label>
+              {formData.tags && formData.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mb-1.5">
+                  {formData.tags.map(tag => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary/10 text-primary border border-primary/20"
+                    >
+                      <Tag className="w-2.5 h-2.5 mr-1" />
+                      {tag}
+                      <button
+                        type="button"
+                        onClick={() => handleTagRemove(tag)}
+                        className="ml-1 hover:text-primary/80 transition-colors"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex">
+                <input
+                  type="text"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  placeholder="タグを追加"
+                  className="flex-1 min-w-0 px-3 py-1.5 bg-surface border border-border border-r-0 rounded-l-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main placeholder-text-muted transition-colors outline-none"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      handleTagAdd()
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleTagAdd}
+                  className="px-3 py-1.5 bg-surface-highlight border border-border rounded-r-lg text-xs font-medium text-text-secondary hover:text-text-main transition-colors whitespace-nowrap"
                 >
-                  <Tag className="w-3 h-3 mr-1.5" />
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => handleTagRemove(tag)}
-                    className="ml-1.5 hover:text-primary/80 transition-colors"
-                  >
-                    <span className="text-xs">×</span>
-                  </button>
-                </span>
-              ))}
+                  追加
+                </button>
+              </div>
             </div>
-            <div className="flex">
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                placeholder="タグを追加"
-                className="flex-1 px-4 py-2.5 bg-surface border border-border border-r-0 rounded-l-xl focus:ring-2 focus:ring-primary focus:border-transparent text-text-main placeholder-text-muted transition-all"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    handleTagAdd()
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={handleTagAdd}
-                className="px-4 py-2.5 bg-surface-highlight border border-border rounded-r-xl text-text-secondary hover:bg-surface-highlight transition-colors"
-              >
-                追加
-              </button>
-            </div>
-          </div>
 
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              name="recurring"
-              checked={formData.recurring}
-              onChange={handleChange}
-              className="h-4 w-4 text-primary focus:ring-primary border-border rounded bg-surface"
-            />
-            <label className="ml-2 block text-sm text-text-secondary">
-              繰り返し取引
-            </label>
+            <div className="sm:pt-5">
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none py-1.5">
+                <input
+                  type="checkbox"
+                  name="recurring"
+                  checked={formData.recurring}
+                  onChange={handleChange}
+                  className="h-4 w-4 text-primary focus:ring-primary border-border rounded bg-surface"
+                />
+                <span className="text-xs sm:text-sm text-text-secondary font-medium">
+                  繰り返し取引として登録
+                </span>
+              </label>
+            </div>
           </div>
 
           {formData.recurring && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 p-2.5 bg-surface-highlight/50 border border-border rounded-lg animate-in fade-in duration-150">
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">繰り返し頻度</label>
+                <label className="block text-[11px] font-medium text-text-secondary mb-1">頻度</label>
                 <select
                   name="recurring_frequency"
                   value={formData.recurring_frequency}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-text-main appearance-none transition-all"
+                  className="w-full px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
                 >
-                  <option value="daily" className="bg-surface-highlight">日次</option>
-                  <option value="weekly" className="bg-surface-highlight">週次</option>
-                  <option value="monthly" className="bg-surface-highlight">月次</option>
-                  <option value="yearly" className="bg-surface-highlight">年次</option>
+                  <option value="daily">日次</option>
+                  <option value="weekly">週次</option>
+                  <option value="monthly">月次</option>
+                  <option value="yearly">年次</option>
                 </select>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-text-muted mb-1.5">開始日</label>
-                  <input
-                    type="date"
-                    name="recurring_start_date"
-                    value={formData.recurring_start_date}
-                    onChange={handleChange}
-                    className="w-full min-w-0 appearance-none px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-text-muted mb-1.5">終了日</label>
-                  <input
-                    type="date"
-                    name="recurring_end_date"
-                    value={formData.recurring_end_date}
-                    onChange={handleChange}
-                    className="w-full min-w-0 appearance-none px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
-                  />
-                </div>
+              <div>
+                <label className="block text-[11px] font-medium text-text-secondary mb-1">開始日</label>
+                <input
+                  type="date"
+                  name="recurring_start_date"
+                  value={formData.recurring_start_date}
+                  onChange={handleChange}
+                  className="w-full min-w-0 appearance-none px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-text-secondary mb-1">終了日</label>
+                <input
+                  type="date"
+                  name="recurring_end_date"
+                  value={formData.recurring_end_date}
+                  onChange={handleChange}
+                  className="w-full min-w-0 appearance-none px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
+                />
               </div>
             </div>
           )}
 
-          <div className="flex justify-end space-x-3 pt-6 border-t border-border">
+          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
             <button
               type="button"
               onClick={onCancel}
-              className="btn-tertiary whitespace-nowrap"
+              className="px-4 py-2.5 bg-surface border border-border text-text-secondary hover:text-text-main hover:bg-surface-highlight rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               キャンセル
             </button>
             <button
               type="submit"
-              className="btn-primary px-10 py-3 text-base font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-[0.98] whitespace-nowrap"
             >
-              <span className="text-lg">+</span> {transaction ? '更新' : '記録する'}
+              {transaction ? '更新する' : '記録する'}
             </button>
           </div>
         </>
       ) : (
         <>
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-4">
             {/* Name & Price Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">資産名称 *</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">資産名称 *</label>
                 <input
                   type="text"
                   name="item"
                   value={formData.item}
                   onChange={handleChange}
                   placeholder="例: パソコン、営業車"
-                  className="w-full px-4 py-3 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all placeholder:text-text-muted/50"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none placeholder:text-text-muted/60"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">取得価額 *</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">取得価額 *</label>
                 <div className="relative">
                   <input
                     type="number"
                     name="amount"
                     value={formData.amount || ''}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                    className="w-full pl-3 pr-7 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm font-semibold tabular-nums text-text-main transition-colors outline-none"
                     placeholder="0"
                     min="0"
                     required
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-sm">円</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted text-xs">円</span>
                 </div>
               </div>
             </div>
 
             {/* Date Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">取得年月日</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">取得年月日</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Calendar className="h-4 w-4 text-text-muted" />
-                  </div>
+                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none" />
                   <input
                     type="date"
                     value={acqDate}
                     onChange={(e) => setAcqDate(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                    className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">計上年度の決算日等</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">計上年度の決算日等</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Calendar className="h-4 w-4 text-text-muted" />
-                  </div>
+                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none" />
                   <input
                     type="date"
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                    className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                     required
                   />
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">償却方法</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">償却方法</label>
                 <div className="relative">
                   <select
                     value={depreciationMethod}
                     onChange={(e) => setDepreciationMethod(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main appearance-none transition-all cursor-pointer"
+                    className="w-full pl-3 pr-8 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main appearance-none transition-colors cursor-pointer outline-none"
                   >
                     <option value="定額法">定額法</option>
                     <option value="定率法">定率法 (要届出)</option>
                     <option value="一括償却 (3年)">一括償却 (3年)</option>
                     <option value="少額減価償却資産 (特例)">少額特例 (30万未満)</option>
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">耐用年数</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">耐用年数</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -1016,119 +996,104 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                     min="1"
                     max="100"
                     disabled={depreciationMethod === '一括償却 (3年)' || depreciationMethod === '少額減価償却資産 (特例)'}
-                    className={`w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all ${(depreciationMethod === '一括償却 (3年)' || depreciationMethod === '少額減価償却資産 (特例)') ? 'opacity-50 cursor-not-allowed' : ''
+                    className={`w-full pl-3 pr-7 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm tabular-nums text-text-main transition-colors outline-none ${(depreciationMethod === '一括償却 (3年)' || depreciationMethod === '少額減価償却資産 (特例)') ? 'opacity-50 cursor-not-allowed' : ''
                       }`}
                     required
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-sm">年</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted text-xs">年</span>
                 </div>
               </div>
             </div>
 
             {/* Usage Ratio */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">事業専用割合 (%)</label>
+                <label className="block text-xs font-medium text-text-secondary mb-1">事業専用割合 (%)</label>
                 <input
                   type="number"
                   value={businessRatio}
                   onChange={(e) => setBusinessRatio(Number(e.target.value))}
                   min="0"
                   max="100"
-                  className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm tabular-nums text-text-main transition-colors outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-muted mb-1.5">勘定科目 (任意)</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    list="asset-categories"
-                    className="w-full px-4 py-2.5 bg-surface border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-text-main transition-all"
-                    placeholder="例: 工具器具備品"
-                  />
-                  <datalist id="asset-categories">
-                    <option value="工具器具備品" />
-                    <option value="車両運搬具" />
-                    <option value="機械装置" />
-                    <option value="建物付属設備" />
-                    <option value="一括償却資産" />
-                  </datalist>
-                </div>
+                <label className="block text-xs font-medium text-text-secondary mb-1">勘定科目 (任意)</label>
+                <input
+                  type="text"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  list="asset-categories"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
+                  placeholder="例: 工具器具備品"
+                />
+                <datalist id="asset-categories">
+                  <option value="工具器具備品" />
+                  <option value="車両運搬具" />
+                  <option value="機械装置" />
+                  <option value="建物付属設備" />
+                  <option value="一括償却資産" />
+                </datalist>
               </div>
             </div>
 
             {/* Calculated Depreciation Result */}
-            <div className="bg-surface-highlight/50 px-4 py-3 rounded-xl border border-border/50 animate-in fade-in slide-in-from-top-1 duration-300">
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider">償却年度</span>
-                  <span className="text-sm font-bold text-text-secondary">
-                    {formData.date ? new Date(formData.date).getFullYear() : new Date().getFullYear()}年度分
-                    <span className="text-[10px] text-text-muted ml-1">
-                      {(() => {
-                        const acquisitionDate = new Date(acqDate);
-                        const reportingDate = formData.date ? new Date(formData.date) : new Date();
-                        const acqYear = acquisitionDate.getFullYear();
-                        const repYear = reportingDate.getFullYear();
+            <div className="bg-surface-highlight/60 px-3.5 py-2.5 rounded-lg border border-border flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted">償却年度</span>
+                <span className="text-xs sm:text-sm font-semibold text-text-main tabular-nums truncate">
+                  {formData.date ? new Date(formData.date).getFullYear() : new Date().getFullYear()}年度分
+                  <span className="text-[11px] font-normal text-text-muted ml-1">
+                    {(() => {
+                      const acquisitionDate = new Date(acqDate);
+                      const reportingDate = formData.date ? new Date(formData.date) : new Date();
+                      const acqYear = acquisitionDate.getFullYear();
+                      const repYear = reportingDate.getFullYear();
 
-                        if (repYear < acqYear) return '(0ヶ月)';
-                        if (repYear === acqYear) return `(${(12 - (acquisitionDate.getMonth() + 1) + 1)}ヶ月)`;
+                      if (repYear < acqYear) return '(0ヶ月)';
+                      if (repYear === acqYear) return `(${(12 - (acquisitionDate.getMonth() + 1) + 1)}ヶ月)`;
 
-                        const yearsElapsed = repYear - acqYear;
-                        if (yearsElapsed >= usefulLife) {
-                          const lastYearMonths = 12 - (12 - (acquisitionDate.getMonth() + 1) + 1);
-                          if (yearsElapsed === Math.ceil(usefulLife) && lastYearMonths > 0) return `(${lastYearMonths}ヶ月)`;
-                          return '(償却済)';
-                        }
-                        return '(12ヶ月)';
-                      })()}
-                    </span>
+                      const yearsElapsed = repYear - acqYear;
+                      if (yearsElapsed >= usefulLife) {
+                        const lastYearMonths = 12 - (12 - (acquisitionDate.getMonth() + 1) + 1);
+                        if (yearsElapsed === Math.ceil(usefulLife) && lastYearMonths > 0) return `(${lastYearMonths}ヶ月)`;
+                        return '(償却済)';
+                      }
+                      return '(12ヶ月)';
+                    })()}
                   </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider">今期償却額</span>
-                  <div className="text-lg font-bold text-primary">
-                    ¥{Math.round(annualDepreciation).toLocaleString()}
-                  </div>
-                </div>
+                </span>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-[10px] font-medium text-text-muted block leading-none">今期償却額</span>
+                <span className="text-base sm:text-lg font-bold text-primary tabular-nums">
+                  ¥{Math.round(annualDepreciation).toLocaleString()}
+                </span>
               </div>
             </div>
+
+            {/* Info Box */}
+            <p className="text-[11px] text-text-muted leading-relaxed">
+              ※ 計算された償却費は自動で「減価償却費」に計上されます（10万円未満は消耗品費、青色申告は30万円未満の少額特例あり）。
+            </p>
           </div>
 
-          <div className="flex justify-end items-center gap-3 pt-4">
+          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
             <button
               type="button"
               onClick={onCancel}
-              className="btn-tertiary whitespace-nowrap"
+              className="px-4 py-2.5 bg-surface border border-border text-text-secondary hover:text-text-main hover:bg-surface-highlight rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               キャンセル
             </button>
             <button
               type="submit"
-              className="btn-primary px-10 py-3 text-base font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs active:scale-[0.98] whitespace-nowrap"
             >
-              <span className="text-lg">+</span> 追加する
+              追加する
             </button>
-          </div>
-
-          {/* Info Box */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-500/30 mt-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5">
-                <Clock className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-blue-800 dark:text-white mb-1">減価償却の記帳について</h4>
-                <p className="text-xs text-blue-700 dark:text-blue-200/80 leading-relaxed">
-                  ここで計算された償却費の合計額は、自動的に損益計算書の「減価償却費」として計上されます。
-                  10万円未満の資産は消耗品費として処理できます（青色申告の場合は30万円未満を少額減価償却資産として即時償却できる特例もあります）。
-                </p>
-              </div>
-            </div>
           </div>
         </>
       )}

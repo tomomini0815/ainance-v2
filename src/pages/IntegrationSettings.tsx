@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Plus, Check, RefreshCw, AlertCircle, Settings, Eye, EyeOff, Copy, Building2, User, Save, Loader2, Upload, FileText, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Plus, Check, RefreshCw, AlertCircle, Settings, Eye, EyeOff, Copy, Building2, User, Save, Loader2, Upload, FileText, ExternalLink, Edit, Trash2 } from 'lucide-react'
 import { useBusinessTypeContext } from '../context/BusinessTypeContext'
 import { useAuth } from '../hooks/useAuth'
 import PreviousYearImportModal from '../components/PreviousYearImportModal'
@@ -240,39 +240,27 @@ const IntegrationSettings: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
+    <div className="min-h-dvh bg-background">
+      <main className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
         {/* Under Development Notice */}
-        <div className="bg-surface border border-border rounded-lg p-4 mb-4 flex items-start gap-4 shadow-sm">
-          <AlertCircle className="w-5 h-5 text-amber-500/80 shrink-0 mt-0.5" />
-          <div className="text-sm">
-            <h3 className="text-base font-semibold text-text-main mb-1">
+        <div className="bg-surface border border-border rounded-lg p-3 sm:p-4 mb-3 sm:mb-4 flex items-start gap-3 shadow-sm">
+          <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500/80 shrink-0 mt-0.5" />
+          <div className="text-xs sm:text-sm">
+            <h3 className="text-sm sm:text-base font-semibold text-text-main mb-0.5">
               サービス連携は現在開発中です
             </h3>
             <p className="text-text-muted leading-relaxed">
-              このページの機能は開発中のデモ表示です。実際の外部サービスとの連携はまだ行われていません。<br />
-              今後のアップデートで順次対応予定です。
+              このページの機能は開発中のデモ表示です。実際の外部サービスとの連携はまだ行われていません。今後のアップデートで順次対応予定です。
             </p>
           </div>
         </div>
-        {/* ヘッダー */}
-        <div className="flex items-center mb-4">
-          <Link to="/dashboard" className="mr-4">
-            <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-text-main">連携設定</h1>
-            <p className="text-text-muted">外部サービスとの連携を管理します</p>
-          </div>
-        </div>
-
         {/* タブナビゲーション */}
-        <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
-          <div>
-            <nav className="flex space-x-8 px-6">
+        <div className="bg-surface rounded-xl shadow-sm border border-border mb-3 sm:mb-4 overflow-hidden">
+          <div className="overflow-x-auto scrollbar-hide">
+            <nav className="flex space-x-4 sm:space-x-8 px-3 sm:px-6 min-w-max">
               <button
                 onClick={() => setActiveTab('setup')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'setup'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'setup'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -281,7 +269,7 @@ const IntegrationSettings: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('invoice')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'invoice'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'invoice'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -290,7 +278,7 @@ const IntegrationSettings: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('integrations')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'integrations'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'integrations'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -299,7 +287,7 @@ const IntegrationSettings: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('api')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'api'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'api'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -308,7 +296,7 @@ const IntegrationSettings: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('sync')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'sync'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'sync'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -317,7 +305,7 @@ const IntegrationSettings: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('account')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === 'account'
+                className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === 'account'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-main'
                   }`}
@@ -490,9 +478,13 @@ const IntegrationSettings: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex justify-end space-x-2 pt-2 border-t border-border">
-                      <button className="text-sm text-primary hover:text-primary/80 px-2 py-1">編集</button>
-                      <button className="text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 px-2 py-1">削除</button>
+                    <div className="flex justify-end gap-2.5 pt-2 border-t border-border">
+                      <button className="tbl-mobile-btn" aria-label="編集" title="編集">
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <button className="tbl-mobile-btn-danger" aria-label="削除" title="削除">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -507,7 +499,7 @@ const IntegrationSettings: React.FC = () => {
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">権限</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">最終使用</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">ステータス</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">操作</th>
+                      <th className="px-6 py-3 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">操作</th>
                     </tr>
                   </thead>
                   <tbody className="bg-surface divide-y divide-border">
@@ -553,10 +545,10 @@ const IntegrationSettings: React.FC = () => {
                             {apiKey.status === 'active' ? 'アクティブ' : '無効'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <div className="flex space-x-2">
-                            <button className="text-primary hover:text-primary/80">編集</button>
-                            <button className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">削除</button>
+                        <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button className="tbl-btn">編集</button>
+                            <button className="tbl-btn-danger">削除</button>
                           </div>
                         </td>
                       </tr>
@@ -888,7 +880,7 @@ const IntegrationSettings: React.FC = () => {
                     <div className="flex gap-2 mt-auto">
                       <button
                         onClick={() => setIsBSModalOpen(true)}
-                        className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
+                        className="flex-1 bg-primary hover:bg-primary-hover text-white px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Upload size={14} /> {savedBS ? '再インポート' : 'B/Sインポート'}
                       </button>

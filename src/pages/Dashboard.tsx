@@ -248,30 +248,25 @@ const Dashboard: React.FC = () => {
 
   // Skeleton Loader Component
   const DashboardSkeleton = () => (
-    <div className="min-h-screen p-4 sm:p-0">
-      <div className="p-4 bg-red-500 text-white text-center mb-4">
-        <p>ダッシュボードのローディング中...</p>
-        <p>authLoading: {authLoading ? 'true' : 'false'}</p>
-        <p>isAuthenticated: {isAuthenticated ? 'true' : 'false'}</p>
-      </div>
-      <div className="flex justify-between items-center mb-8">
+    <div className="min-h-screen animate-pulse space-y-5">
+      <div className="flex justify-between items-center">
         <div>
-          <div className="h-8 w-48 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
-          <div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div className="h-7 w-44 bg-border rounded-lg mb-2"></div>
+          <div className="h-4 w-64 bg-border/70 rounded-md"></div>
         </div>
-        <div className="flex gap-3">
-          <div className="h-10 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
-          <div className="h-10 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        <div className="flex gap-2.5">
+          <div className="h-9 w-28 bg-border rounded-lg"></div>
+          <div className="h-9 w-28 bg-border rounded-lg"></div>
         </div>
       </div>
-      <div className="h-24 w-full bg-gray-200 dark:bg-gray-700 rounded-xl mb-8"></div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div className="h-80 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-        <div className="h-80 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-28 bg-surface border border-border rounded-xl"></div>
+        ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="h-96 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
-        <div className="h-96 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="h-80 bg-surface border border-border rounded-xl"></div>
+        <div className="h-80 bg-surface border border-border rounded-xl"></div>
       </div>
     </div>
   );
@@ -281,67 +276,119 @@ const Dashboard: React.FC = () => {
     return <DashboardSkeleton />;
   }
 
-  return (
-    <div className="min-h-screen p-4 sm:p-0">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3.5 gap-4">
-        <div className="flex items-center">
-          <div>
-            <div>
-              <h1 className="text-xl font-bold text-text-main tracking-tight">ダッシュボード</h1>
-              <p className="text-xs text-text-muted mt-0.5">財務状況の概要と最近の活動</p>
-            </div>
-          </div>
-        </div>
+  const profitMargin = stats.income > 0 ? ((stats.balance / stats.income) * 100).toFixed(1) : '0.0';
 
-        <div className="flex gap-3 w-full sm:w-auto h-10">
+  return (
+    <div className="min-h-dvh space-y-2.5 sm:space-y-5">
+      {/* Page Section Header (財務サマリー + ダッシュボード説明 + アクション) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-sm sm:text-xl font-bold text-text-main tracking-tight truncate">
+            {selectedYear}年度 財務サマリー
+          </h2>
+          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 truncate hidden sm:block">
+            ダッシュボード — 収支状況の概要と最新の取引を確認できます
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <Link
             to="/transaction-inbox"
-            className={`group flex-1 sm:flex-none relative inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full transition-all duration-200 border whitespace-nowrap ${stats.pendingCount > 0
-              ? 'border-red-500/50 hover:border-red-500 text-red-500 hover:bg-red-500/10'
-              : 'border-border hover:border-border-strong text-text-muted hover:bg-surface-highlight'
-              } bg-surface`}
+            className={`relative inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors border whitespace-nowrap ${
+              stats.pendingCount > 0
+                ? 'border-error/30 text-error bg-error-light hover:bg-error/10'
+                : 'border-border hover:border-border-strong text-text-secondary bg-surface hover:bg-surface-highlight'
+            }`}
           >
-            <Inbox className="w-4 h-4" />
-            <span className="font-bold text-sm">確認待ち{stats.pendingCount === 0 ? '(0)' : ''}</span>
-            {stats.pendingCount > 0 && (
-              <>
-                <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 ml-1 rounded-full text-[10px] font-bold bg-white/10 text-red-500">
-                  {stats.pendingCount}
-                </span>
-                <span className="absolute top-0 right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse border-2 border-surface shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span>
-              </>
-            )}
+            <Inbox className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span>確認待ち</span>
+            <span className={`inline-flex items-center justify-center min-w-[16px] sm:min-w-[18px] h-4 sm:h-5 px-1 sm:px-1.5 rounded text-[10px] sm:text-[11px] font-semibold tabular-nums ${
+              stats.pendingCount > 0 ? 'bg-error text-white' : 'bg-surface-highlight text-text-muted'
+            }`}>
+              {stats.pendingCount}
+            </span>
           </Link>
           <button
             onClick={() => setShowCreateForm(true)}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-1.5 rounded-full bg-primary hover:bg-primary/90 text-white text-sm font-bold transition-all shadow-lg shadow-primary/25 active:scale-95"
+            className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-[11px] sm:text-sm font-semibold transition-colors shadow-xs whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
-            新規取引
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="sm:hidden">登録</span>
+            <span className="hidden sm:inline">取引を登録</span>
           </button>
         </div>
       </div>
 
+      {/* Executive Cobalt KPI Cards - Restrained Monochrome Hierarchy */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+        <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-5 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-0.5 sm:mb-2">売上・収入合計</div>
+          <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+            ¥{stats.income.toLocaleString()}
+          </div>
+          <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1">{selectedYear}年度 累計</div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-5 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-0.5 sm:mb-2">経費・支出合計</div>
+          <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+            ¥{stats.expense.toLocaleString()}
+          </div>
+          <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1">{selectedYear}年度 累計</div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-2">
+            <span className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">収支バランス</span>
+            {stats.income > 0 && (
+              <span className={`text-[10px] sm:text-[11px] font-semibold tabular-nums shrink-0 ${
+                stats.balance >= 0 ? 'text-secondary' : 'text-error'
+              }`}>
+                {profitMargin}%
+              </span>
+            )}
+          </div>
+          <div className={`text-base sm:text-2xl font-bold tabular-nums tracking-tight truncate ${
+            stats.balance >= 0 ? 'text-text-main' : 'text-error'
+          }`}>
+            {stats.balance < 0 ? '-' : ''}¥{Math.abs(stats.balance).toLocaleString()}
+          </div>
+          <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1">売上 − 経費</div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-1 mb-0.5 sm:mb-2">
+            <span className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">登録済み取引</span>
+            {stats.pendingCount > 0 && (
+              <span className="text-[10px] sm:text-[11px] font-semibold text-warning tabular-nums shrink-0">
+                未承認{stats.pendingCount}
+              </span>
+            )}
+          </div>
+          <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight">
+            {stats.total.toLocaleString()}<span className="text-xs sm:text-sm font-medium text-text-muted ml-0.5 sm:ml-1">件</span>
+          </div>
+          <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5 sm:mt-1 truncate">未処理レシート {receipts.length}件</div>
+        </div>
+      </section>
+
       <QuickActions />
 
-
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3.5">
-        <Suspense fallback={<div className="h-[580px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[580px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <Suspense fallback={<div className="h-[340px] lg:h-[580px] bg-surface border border-border rounded-xl flex items-center justify-center"><div className="text-text-muted text-sm">読み込み中...</div></div>}>
+          <div className="lg:h-[580px]">
             <RevenueChart transactions={transactions} selectedYear={selectedYear} />
           </div>
         </Suspense>
-        <Suspense fallback={<div className="h-[580px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[580px]">
+        <Suspense fallback={<div className="h-[340px] lg:h-[580px] bg-surface border border-border rounded-xl flex items-center justify-center"><div className="text-text-muted text-sm">読み込み中...</div></div>}>
+          <div className="lg:h-[580px]">
             <ExpenseChart transactions={transactions} selectedYear={selectedYear} />
           </div>
         </Suspense>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Suspense fallback={<div className="h-[480px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[480px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+        <Suspense fallback={<div className="h-[320px] lg:h-[480px] bg-surface border border-border rounded-xl flex items-center justify-center"><div className="text-text-muted text-sm">読み込み中...</div></div>}>
+          <div className="lg:h-[480px]">
             <TransactionTable
               transactions={transactions}
               onOpenCreateModal={() => setShowCreateForm(true)}
@@ -350,8 +397,8 @@ const Dashboard: React.FC = () => {
             />
           </div>
         </Suspense>
-        <Suspense fallback={<div className="h-[480px] bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center"><div className="text-gray-400">読み込み中...</div></div>}>
-          <div className="h-[480px]">
+        <Suspense fallback={<div className="h-[320px] lg:h-[480px] bg-surface border border-border rounded-xl flex items-center justify-center"><div className="text-text-muted text-sm">読み込み中...</div></div>}>
+          <div className="lg:h-[480px]">
             <BudgetControlCard
               transactions={transactions}
               receipts={receipts}

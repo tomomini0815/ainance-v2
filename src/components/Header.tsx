@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Search, Bell, Menu, Settings, LogOut, Building, User, TrendingUp, TrendingDown, FileText, CheckSquare, Calendar, AlertCircle, ChevronDown } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Search, Bell, Menu, Settings, LogOut, Building, User, TrendingUp, TrendingDown, FileText, CheckSquare, Calendar, AlertCircle, ChevronDown, ArrowLeft } from 'lucide-react'
 import BusinessTypeSwitcher from './BusinessTypeSwitcher'
 import CreateBusinessTypeModal from './CreateBusinessTypeModal'
+import BrandLogo from './BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import { useBusinessTypeContext } from '../context/BusinessTypeContext'
 import { useGlobalSearch } from '../hooks/useGlobalSearch'
@@ -30,11 +31,141 @@ interface NotificationItem {
   priority: 'high' | 'medium' | 'low';
 }
 
+interface PageMeta {
+  title: string;
+  subtitle: string;
+  showBack?: boolean;
+}
+
+const getPageMeta = (pathname: string, selectedYear: number): PageMeta => {
+  const map: Record<string, PageMeta> = {
+    '/dashboard': {
+      title: 'ダッシュボード',
+      subtitle: '',
+      showBack: false,
+    },
+    '/chat-to-book': {
+      title: '音声で記録',
+      subtitle: '音声やテキスト入力から取引をすばやく記帳できます',
+      showBack: true,
+    },
+    '/receipt-processing': {
+      title: 'レシート処理',
+      subtitle: 'レシートの読取・確認・仕訳登録を行えます',
+      showBack: true,
+    },
+    '/quick-scan': {
+      title: 'クイックスキャン',
+      subtitle: 'レシートを連続スキャンして取り込めます',
+      showBack: true,
+    },
+    '/invoice-creation': {
+      title: '書類作成管理',
+      subtitle: '請求書・見積書などの作成とPDF出力を行えます',
+      showBack: true,
+    },
+    '/csv-import': {
+      title: 'CSV入出力管理',
+      subtitle: '取引データの一括インポート・エクスポートを行えます',
+      showBack: true,
+    },
+    '/business-analysis': {
+      title: '経営分析',
+      subtitle: `${selectedYear}年度の収支推移と損益計算書を確認できます`,
+      showBack: true,
+    },
+    '/budget-analysis': {
+      title: '予算管理',
+      subtitle: '月次・累計の予算消化状況を確認できます',
+      showBack: true,
+    },
+    '/cumulative-analysis': {
+      title: '累積分析',
+      subtitle: '累計の収支推移を分析できます',
+      showBack: true,
+    },
+    '/settlement-history': {
+      title: '過去データ・引継ぎ管理',
+      subtitle: '過去の決算・申告履歴を確認・管理できます',
+      showBack: true,
+    },
+    '/transaction-history': {
+      title: '取引履歴',
+      subtitle: 'すべての取引履歴を検索・編集・管理できます',
+      showBack: true,
+    },
+    '/transaction-inbox': {
+      title: '確認待ちインボックス',
+      subtitle: '未承認の取引を確認して確定できます',
+      showBack: true,
+    },
+    '/expense-breakdown': {
+      title: '支出カテゴリ詳細',
+      subtitle: `${selectedYear}年度の勘定科目別支出内訳を確認できます`,
+      showBack: true,
+    },
+    '/corporate-tax': {
+      title: '法人税申告サポート',
+      subtitle: '法人税申告に必要な書類作成と提出を案内します',
+      showBack: true,
+    },
+    '/corporate-tax-input': {
+      title: '法人税申告書 直接編集',
+      subtitle: '法人税申告書の各項目を直接編集できます',
+      showBack: true,
+    },
+    '/tax-filing-wizard': {
+      title: '確定申告サポート',
+      subtitle: '確定申告の作成から提出までを案内します',
+      showBack: true,
+    },
+    '/tax-return-input': {
+      title: '確定申告書 直接編集',
+      subtitle: '確定申告書の各項目を直接編集できます',
+      showBack: true,
+    },
+    '/quick-tax-filing': {
+      title: '即日申告',
+      subtitle: '集計済みデータから申告書をすばやく作成できます',
+      showBack: true,
+    },
+    '/subsidy-matching': {
+      title: '補助金マッチング',
+      subtitle: '事業内容に適した補助金の確認と申請準備ができます',
+      showBack: true,
+    },
+    '/integration-settings': {
+      title: '連携・アプリ設定',
+      subtitle: '外部サービス連携やAPIキーを管理できます',
+      showBack: true,
+    },
+    '/account-settings': {
+      title: 'アカウント設定',
+      subtitle: 'プロフィールや通知設定を管理できます',
+      showBack: true,
+    },
+    '/ai-transactions': {
+      title: '仕訳分析一覧',
+      subtitle: '自動仕訳された取引の確認・承認を行えます',
+      showBack: true,
+    },
+  };
+
+  return map[pathname] || {
+    title: 'Ainance',
+    subtitle: `${selectedYear}年度 経理・財務ワークスペース`,
+    showBack: pathname !== '/dashboard',
+  };
+}
+
 const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user, signOut, loading } = useAuth()
-  const { currentBusinessType } = useBusinessTypeContext()
+  const { currentBusinessType, businessTypes, switchBusinessType } = useBusinessTypeContext()
   const [showUserMenu, setShowUserMenu] = useState(false)
+  const [showBusinessMenu, setShowBusinessMenu] = useState(false)
+  const [businessMenuPos, setBusinessMenuPos] = useState({ top: 0, right: 0 })
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 })
   const [searchTerm, setSearchTerm] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
@@ -46,6 +177,25 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   )
   const notificationRef = useRef<HTMLDivElement>(null)
   const { selectedYear, setSelectedYear, yearOptions } = useFiscalYear()
+  const pageMeta = getPageMeta(location.pathname, selectedYear)
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1)
+    } else {
+      navigate('/dashboard')
+    }
+  }
+
+  const handleQuickSwitchBusinessType = async (targetType: 'individual' | 'corporation') => {
+    if (currentBusinessType?.business_type === targetType) return
+    const target = businessTypes.find((bt) => bt.business_type === targetType)
+    if (target) {
+      await switchBusinessType(target.id)
+    } else {
+      setShowCreateModal(true)
+    }
+  }
 
   const { pages, transactions: searchTransactions } = useGlobalSearch(searchTerm)
   const { transactions: allTransactions } = useTransactions(user?.id, currentBusinessType?.business_type)
@@ -89,7 +239,6 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       }
 
       // 2. 承認待ちの取引 (AI登録など)
-      // useTransactionsですでに取得しているデータを使用
       const pendingTransactions = notificationPreferences.transaction
         ? allTransactions.filter(t => t.approval_status === 'pending')
         : [];
@@ -99,7 +248,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           type: 'transaction',
           title: '承認待ちの取引',
           message: `${pendingTransactions.length}件の取引が承認待ちです`,
-          link: '/transaction-inbox', // または承認画面
+          link: '/transaction-inbox',
           priority: 'medium'
         });
       }
@@ -108,21 +257,18 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
       if (notificationPreferences.taxDeadline && currentBusinessType.business_type === 'individual') {
         const today = new Date();
         const currentYear = today.getFullYear();
-        // 確定申告期間: 2/16 - 3/15 (翌年)
-        // 現在が1/1 - 3/15なら、前年分の申告期限
         let deadlineYear = currentYear;
         if (today.getMonth() + 1 <= 3 && today.getDate() <= 15) {
           // そのまま
         } else {
-          // 3/16以降は来年の3/15
           deadlineYear = currentYear + 1;
         }
 
-        const deadline = new Date(deadlineYear, 2, 15); // 3月15日 (Month is 0-indexed)
+        const deadline = new Date(deadlineYear, 2, 15);
         const diffTime = deadline.getTime() - today.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        if (diffDays > 0 && diffDays <= 60) { // 60日前から通知
+        if (diffDays > 0 && diffDays <= 60) {
           newNotifications.push({
             id: 'tax-deadline',
             type: 'tax',
@@ -202,107 +348,114 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case 'receipt': return <FileText className="w-4 h-4 text-blue-500" />;
-      case 'transaction': return <CheckSquare className="w-4 h-4 text-green-500" />;
-      case 'tax': return <Calendar className="w-4 h-4 text-orange-500" />;
-      default: return <AlertCircle className="w-4 h-4 text-gray-500" />;
+      case 'receipt': return <FileText className="w-4 h-4 text-primary" />;
+      case 'transaction': return <CheckSquare className="w-4 h-4 text-success" />;
+      case 'tax': return <Calendar className="w-4 h-4 text-warning" />;
+      default: return <AlertCircle className="w-4 h-4 text-text-muted" />;
     }
   };
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-white/5 h-16 transition-colors duration-300">
-        <div className="px-4 sm:px-6 lg:px-8 h-full">
-          <div className="flex justify-between items-center h-full">
-            {/* Left: Logo (Mobile only) */}
-            <div className="md:hidden flex items-center gap-2">
-              <Link to="/dashboard" className="flex items-center gap-2">
-                <img src="/ainance-logo.png" alt="Ainance" className="w-8 h-8 object-contain" />
-                <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent hidden sm:block">Ainance</h1>
+      <header className="sticky top-0 z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 transition-colors duration-200">
+        <div className="px-3 sm:px-6 lg:px-8 h-full">
+          <div className="flex justify-between items-center h-full gap-2 sm:gap-3">
+            {/* Left: Mobile Logo, Back Arrow & Page Title + Subtitle */}
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+              <Link to="/dashboard" className="md:hidden shrink-0" aria-label="Ainance ダッシュボード">
+                <BrandLogo size={26} variant="mark" surface="dark" />
               </Link>
+
+              {pageMeta.showBack && (
+                <button
+                  onClick={handleBack}
+                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 md:text-text-secondary md:hover:text-text-main md:hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+                  title="前の画面へ戻る"
+                  aria-label="前の画面へ戻る"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+
+              <div className={`min-w-0 ${location.pathname === '/dashboard' ? 'hidden md:block' : ''}`}>
+                <h1 className="text-sm sm:text-base font-bold text-white md:text-text-main tracking-tight leading-tight truncate">
+                  {location.pathname === '/dashboard'
+                    ? (currentBusinessType?.company_name || user?.name || (currentBusinessType?.business_type === 'corporation' ? '法人アカウント' : '個人事業主'))
+                    : pageMeta.title}
+                </h1>
+                {pageMeta.subtitle && (
+                  <p className="text-[11px] text-slate-400 md:text-text-muted leading-tight truncate mt-0.5 hidden md:block">
+                    {pageMeta.subtitle}
+                  </p>
+                )}
+              </div>
             </div>
 
-            {/* Left/Center: Empty space or Search (Adjusted) */}
-            <div className="hidden md:flex flex-1 items-center justify-center">
-              {/* This space can be used for search or global announcements */}
-            </div>
-
-            {/* Right: Actions */}
-            <div className="flex items-center space-x-2 sm:space-x-4">
-              {/* Search (Desktop) */}
-              <div className="hidden md:block relative">
-                <form onSubmit={handleSearch} className={`relative flex items-center transition-all duration-300 ${isSearchExpanded ? 'w-64' : 'w-10'}`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSearchExpanded(!isSearchExpanded);
-                      if (!isSearchExpanded) {
-                        setTimeout(() => document.getElementById('search-input')?.focus(), 100);
-                      }
-                    }}
-                    className={`absolute left-0 z-10 p-2 rounded-full transition-colors ${isSearchExpanded ? 'text-primary' : 'text-text-muted hover:text-white hover:bg-white/5'}`}
-                  >
-                    <Search className="h-5 w-5" />
-                  </button>
+            {/* Right: Clean, minimal controls */}
+            <div className="flex items-center gap-1 sm:gap-2">
+              {/* 1. Search (Desktop) */}
+              <div className="hidden lg:block relative">
+                <form onSubmit={handleSearch} className={`relative flex items-center transition-all duration-200 ${isSearchExpanded ? 'w-64' : 'w-48'}`}>
+                  <Search className="h-4 w-4 text-text-muted absolute left-3 pointer-events-none" />
                   <input
                     id="search-input"
                     type="text"
-                    placeholder="検索..."
+                    placeholder="取引・ページを検索..."
                     value={searchTerm}
+                    onFocus={() => setIsSearchExpanded(true)}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     onBlur={() => {
-                      // ドロップダウン内のクリックを許可するために遅延させる
                       setTimeout(() => {
                         if (!searchTerm) setIsSearchExpanded(false);
                       }, 200);
                     }}
-                    className={`w-full pl-10 pr-4 py-2 bg-surface border border-white/10 rounded-full text-sm text-text-main placeholder-slate-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all duration-300 ${isSearchExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                    className="w-full pl-9 pr-3 py-1.5 bg-surface-highlight border border-border rounded-lg text-xs sm:text-sm text-text-main placeholder:text-text-muted focus:outline-none focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
                   />
                 </form>
 
                 {/* Search Results Dropdown */}
                 {isSearchExpanded && searchTerm && (pages.length > 0 || searchTransactions.length > 0) && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-surface border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-200">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-surface border border-border rounded-xl shadow-lg overflow-hidden z-50">
                     {pages.length > 0 && (
                       <div className="py-2">
-                        <div className="px-4 py-1 text-xs font-semibold text-text-muted uppercase tracking-wider">ページ</div>
+                        <div className="px-4 py-1 text-[11px] font-semibold text-text-muted uppercase tracking-wider">ページ</div>
                         {pages.map((page) => (
                           <button
                             key={page.path}
                             onClick={() => handlePageClick(page.path)}
-                            className="w-full text-left px-4 py-2 hover:bg-white/5 flex items-center gap-3 transition-colors"
+                            className="w-full text-left px-4 py-2 hover:bg-surface-highlight flex items-center gap-3 transition-colors"
                           >
-                            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                              <page.icon size={16} />
+                            <div className="p-1.5 rounded-lg bg-primary-light text-primary">
+                              <page.icon size={15} />
                             </div>
-                            <div>
-                              <div className="text-sm font-medium text-text-main">{page.title}</div>
-                              <div className="text-xs text-text-muted">{page.description}</div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-medium text-text-main truncate">{page.title}</div>
+                              <div className="text-xs text-text-muted truncate">{page.description}</div>
                             </div>
                           </button>
                         ))}
                       </div>
                     )}
 
-                    {pages.length > 0 && searchTransactions.length > 0 && <div className="h-px bg-white/5 mx-2" />}
+                    {pages.length > 0 && searchTransactions.length > 0 && <div className="h-px bg-border mx-2" />}
 
                     {searchTransactions.length > 0 && (
                       <div className="py-2">
-                        <div className="px-4 py-1 text-xs font-semibold text-text-muted uppercase tracking-wider">最近の取引</div>
+                        <div className="px-4 py-1 text-[11px] font-semibold text-text-muted uppercase tracking-wider">最近の取引</div>
                         {searchTransactions.map((t) => (
                           <button
                             key={t.id}
                             onClick={() => handleTransactionClick(t.item)}
-                            className="w-full text-left px-4 py-2 hover:bg-white/5 flex items-center gap-3 transition-colors"
+                            className="w-full text-left px-4 py-2 hover:bg-surface-highlight flex items-center gap-3 transition-colors"
                           >
-                            <div className={`p-1.5 rounded-lg ${t.type === 'income' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                              {t.type === 'income' ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                            <div className={`p-1.5 rounded-lg ${t.type === 'income' ? 'bg-success-light text-success' : 'bg-error-light text-error'}`}>
+                              {t.type === 'income' ? <TrendingUp size={15} /> : <TrendingDown size={15} />}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-sm font-medium text-text-main truncate">{t.item}</div>
                               <div className="text-xs text-text-muted truncate">{t.date} • {t.category}</div>
                             </div>
-                            <div className={`text-sm font-medium ${t.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
+                            <div className={`text-sm font-semibold tabular-nums ${t.type === 'income' ? 'text-success' : 'text-text-main'}`}>
                               {t.amount.toLocaleString()}円
                             </div>
                           </button>
@@ -313,15 +466,14 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 )}
               </div>
 
-              {/* Fiscal Year Selector (Pill Design) */}
+              {/* 2. Fiscal Year Selector */}
               <div className="relative group">
-                <div className="flex items-center bg-surface border border-white/10 px-2 sm:px-3 py-1.5 rounded-full transition-all duration-200 hover:bg-white/5 hover:border-white/20">
-                  <Calendar className="w-4 h-4 text-secondary mr-2" />
-                  <span className="text-sm font-bold text-text-main mr-1">
+                <div className="flex items-center h-8 px-2.5 rounded-lg bg-white/[0.08] border border-white/15 md:bg-surface md:border-border transition-colors hover:bg-white/[0.14] md:hover:bg-surface-highlight active:scale-[0.98]">
+                  <span className="text-xs sm:text-sm font-semibold text-white md:text-text-main tabular-nums mr-1">
                     {selectedYear}
                     <span className="hidden sm:inline">年度</span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-text-muted transition-transform group-hover:rotate-180" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-300 md:text-text-muted" />
                 </div>
                 <select
                   value={selectedYear}
@@ -337,55 +489,146 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 </select>
               </div>
 
-              {/* Notifications */}
+              {/* 3. Unified Business Type Switcher (モバイル: プルダウン / デスクトップ: セグメント+メニュー) */}
+              {user && (
+                <div className="relative">
+                  {/* Mobile Pull-down */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setBusinessMenuPos({ top: rect.bottom + 8, right: Math.max(12, window.innerWidth - rect.right) });
+                      setShowBusinessMenu((prev) => !prev);
+                    }}
+                    className="md:hidden flex items-center h-8 px-2.5 rounded-lg bg-white/[0.08] border border-white/15 text-xs font-semibold text-white hover:bg-white/[0.14] active:bg-white/20 active:scale-[0.98] transition-all"
+                    title="個人・法人を切り替え"
+                    aria-label="個人・法人を切り替え"
+                  >
+                    <span className="mr-1">
+                      {currentBusinessType?.business_type === 'corporation' ? '法人' : '個人'}
+                    </span>
+                    <ChevronDown className={`w-3.5 h-3.5 text-slate-300 transition-transform ${showBusinessMenu ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {/* Desktop Segmented Switcher */}
+                  <div className="hidden md:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg text-[11px] h-8 items-center">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickSwitchBusinessType('individual')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
+                        currentBusinessType?.business_type !== 'corporation'
+                          ? 'bg-surface text-text-main font-semibold'
+                          : 'text-text-secondary hover:text-text-main font-medium'
+                      }`}
+                    >
+                      <span>個人</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickSwitchBusinessType('corporation')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
+                        currentBusinessType?.business_type === 'corporation'
+                          ? 'bg-surface text-text-main font-semibold'
+                          : 'text-text-secondary hover:text-text-main font-medium'
+                      }`}
+                    >
+                      <span>法人</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setBusinessMenuPos({ top: rect.bottom + 8, right: Math.max(12, window.innerWidth - rect.right) });
+                        setShowBusinessMenu((prev) => !prev);
+                      }}
+                      className="inline-flex px-1 py-1 text-text-muted hover:text-text-main rounded-md transition-colors"
+                      title="業態の追加・管理"
+                      aria-label="業態の追加・管理"
+                    >
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showBusinessMenu ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+
+                  {showBusinessMenu && createPortal(
+                    <>
+                      <div
+                        className="fixed inset-0 z-[999]"
+                        onClick={() => setShowBusinessMenu(false)}
+                      />
+                      <div
+                        className="fixed w-64 bg-surface border border-border rounded-xl shadow-lg z-[1000] p-2 overflow-hidden"
+                        style={{
+                          top: `${businessMenuPos.top}px`,
+                          right: `${businessMenuPos.right}px`
+                        }}
+                      >
+                        <div className="px-2 py-1">
+                          <h3 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-1.5">業態の切り替え・管理</h3>
+                          <BusinessTypeSwitcher
+                            displayMode="inline"
+                            onCreateClick={() => {
+                              setShowCreateModal(true);
+                              setShowBusinessMenu(false);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </>,
+                    document.body
+                  )}
+                </div>
+              )}
+
+              {/* 4. Notifications */}
               <div className="relative" ref={notificationRef}>
                 <button
-                  className={`relative p-2 rounded-full transition-colors ${showNotifications ? 'bg-white/10 text-primary' : 'text-text-muted hover:text-primary hover:bg-white/5'}`}
+                  className={`relative p-1.5 sm:p-2 rounded-lg transition-colors border ${showNotifications ? 'bg-primary/20 border-primary/30 text-blue-300 md:bg-primary-light md:border-primary/20 md:text-primary' : 'border-transparent text-slate-300 hover:text-white hover:bg-white/10 md:text-text-secondary md:hover:text-text-main md:hover:bg-surface-highlight'}`}
                   onClick={() => setShowNotifications(!showNotifications)}
+                  aria-label="お知らせ"
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-[18px] w-[18px]" />
                   {notifications.length > 0 && (
-                    <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] animate-pulse"></span>
+                    <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-error ring-2 ring-[#0F172A] md:ring-surface"></span>
                   )}
                 </button>
 
                 {/* Notification Dropdown */}
                 {showNotifications && (
-                  <div className="fixed top-16 right-4 left-4 w-auto md:absolute md:top-full md:right-0 md:left-auto md:w-80 md:mt-2 bg-surface border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
-                      <h3 className="font-semibold text-text-main">お知らせ</h3>
+                  <div className="fixed top-16 right-4 left-4 w-auto md:absolute md:top-full md:right-0 md:left-auto md:w-80 md:mt-2 bg-surface border border-border rounded-xl shadow-lg overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-text-main">お知らせ</h3>
                       {notifications.length > 0 && (
-                        <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full">
-                          {notifications.length}件の未読
+                        <span className="text-xs font-medium bg-primary-light text-primary px-2 py-0.5 rounded-md">
+                          {notifications.length}件
                         </span>
                       )}
                     </div>
 
                     <div className="max-h-96 overflow-y-auto">
                       {notifications.length > 0 ? (
-                        <div className="py-2">
+                        <div className="divide-y divide-border">
                           {notifications.map((notification) => (
                             <button
                               key={notification.id}
                               onClick={() => handleNotificationClick(notification.link)}
-                              className="w-full text-left px-4 py-3 hover:bg-white/5 flex items-start gap-3 transition-colors border-l-2 border-transparent hover:border-primary/50"
+                              className="w-full text-left px-4 py-3 hover:bg-surface-highlight flex items-start gap-3 transition-colors"
                             >
-                              <div className={`mt-0.5 p-1.5 rounded-lg bg-surface border border-white/5 shadow-sm`}>
+                              <div className="mt-0.5 p-1.5 rounded-lg bg-surface-highlight border border-border">
                                 {getNotificationIcon(notification.type)}
                               </div>
-                              <div className="flex-1">
+                              <div className="flex-1 min-w-0">
                                 <div className="text-sm font-medium text-text-main">{notification.title}</div>
-                                <div className="text-xs text-text-muted mt-0.5">{notification.message}</div>
+                                <div className="text-xs text-text-secondary mt-0.5">{notification.message}</div>
                               </div>
                               {notification.priority === 'high' && (
-                                <span className="h-2 w-2 rounded-full bg-red-500 mt-2"></span>
+                                <span className="h-2 w-2 rounded-full bg-error mt-2 flex-shrink-0"></span>
                               )}
                             </button>
                           ))}
                         </div>
                       ) : (
                         <div className="px-4 py-8 text-center text-text-muted">
-                          <Bell className="w-8 h-8 mx-auto mb-2 opacity-20" />
+                          <Bell className="w-7 h-7 mx-auto mb-2 opacity-30" />
                           <p className="text-sm">新しいお知らせはありません</p>
                         </div>
                       )}
@@ -394,10 +637,10 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 )}
               </div>
 
-              {/* User Menu */}
-              <div className="relative">
+              {/* 5. User Menu (PCのみ表示・モバイルはサイドバーに集約してシンプル化) */}
+              <div className="hidden md:block relative">
                 {loading ? (
-                  <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center animate-pulse">
+                  <div className="w-8 h-8 rounded-lg bg-surface-highlight flex items-center justify-center animate-pulse">
                     <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                   </div>
                 ) : user ? (
@@ -408,19 +651,16 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                         setMenuPosition({ top: rect.bottom + 8, right: window.innerWidth - rect.right });
                         setShowUserMenu(!showUserMenu);
                       }}
-                      className="flex items-center gap-3 p-1 pr-3 rounded-full hover:bg-white/5 transition-colors border border-transparent hover:border-white/5"
+                      className="flex items-center justify-center p-0.5 rounded-lg hover:bg-white/10 md:hover:bg-surface-highlight transition-colors border border-transparent md:hover:border-border"
+                      title={currentBusinessType?.company_name || user.name || 'アカウント'}
+                      aria-label="アカウントメニュー"
                     >
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
+                      <div className="w-8 h-8 rounded-lg bg-white/15 md:bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center">
                         {currentBusinessType?.business_type === 'corporation' ? (
-                          <Building className="w-4 h-4 text-white" />
+                          <Building className="w-4 h-4" />
                         ) : (
-                          <User className="w-4 h-4 text-white" />
+                          <User className="w-4 h-4" />
                         )}
-                      </div>
-                      <div className="hidden md:flex flex-col items-start leading-tight">
-                        <span className="text-sm font-medium text-text-main truncate max-w-[120px]">
-                          {currentBusinessType?.company_name || user.name || 'ユーザー'}
-                        </span>
                       </div>
                     </button>
 
@@ -431,47 +671,34 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                           onClick={() => setShowUserMenu(false)}
                         />
                         <div
-                          className="fixed w-64 bg-surface border border-white/10 rounded-xl shadow-2xl z-[1000] py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+                          className="fixed w-56 bg-surface border border-border rounded-xl shadow-lg z-[1000] py-1.5 overflow-hidden"
                           style={{
                             top: `${menuPosition.top}px`,
                             right: `${menuPosition.right}px`
                           }}
                         >
-                          <div className="px-4 py-3 border-b border-white/5 bg-white/5">
-                            <div className="font-medium text-text-main">{user?.name}</div>
+                          <div className="px-4 py-3 border-b border-border bg-surface-highlight">
+                            <div className="text-sm font-semibold text-text-main">{user?.name}</div>
                             <div className="text-xs text-text-muted truncate">{user?.email}</div>
                           </div>
 
-                          <div className="p-2">
-                            <div className="px-2 py-1.5">
-                              <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2">業態形態</h3>
-                              <BusinessTypeSwitcher
-                                displayMode="inline"
-                                onCreateClick={() => {
-                                  setShowCreateModal(true)
-                                  setShowUserMenu(false)
-                                }}
-                              />
-                            </div>
-
-                            <div className="h-px bg-white/5 my-2" />
-
+                          <div className="p-1.5">
                             <Link
                               to="/account-settings"
-                              className="flex items-center px-3 py-2 text-sm text-text-secondary hover:bg-white/5 hover:text-white rounded-lg transition-colors"
+                              className="flex items-center px-3 py-2 text-sm text-text-secondary hover:bg-surface-highlight hover:text-text-main rounded-lg transition-colors"
                               onClick={() => setShowUserMenu(false)}
                             >
-                              <Settings className="w-4 h-4 mr-3" />
-                              設定
+                              <Settings className="w-4 h-4 mr-2.5" />
+                              アカウント設定
                             </Link>
                             <button
                               onClick={() => {
                                 setShowUserMenu(false)
                                 handleSignOut()
                               }}
-                              className="flex items-center w-full px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 rounded-lg transition-colors"
+                              className="flex items-center w-full px-3 py-2 text-sm text-error hover:bg-error-light rounded-lg transition-colors"
                             >
-                              <LogOut className="w-4 h-4 mr-3" />
+                              <LogOut className="w-4 h-4 mr-2.5" />
                               ログアウト
                             </button>
                           </div>
@@ -483,20 +710,20 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 ) : (
                   <Link
                     to="/login"
-                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-medium"
+                    className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary text-white hover:bg-primary-hover transition-colors text-xs sm:text-sm font-medium"
                   >
                     <User className="w-4 h-4" />
                     <span>ログイン</span>
                   </Link>
                 )}
               </div>
-
-              {/* Mobile Menu Button (Mobile only) */}
+              {/* 6. Mobile Menu Button (Right Edge) */}
               <button
                 onClick={onMenuClick}
-                className="md:hidden p-2 text-text-muted hover:text-primary rounded-lg hover:bg-white/5 transition-colors"
+                className="md:hidden p-2 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
+                aria-label="メニューを開く"
               >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-5 h-5" />
               </button>
             </div>
           </div>

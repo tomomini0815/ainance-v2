@@ -225,7 +225,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-hidden touch-none animate-in fade-in duration-300">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto touch-auto animate-in zoom-in-95 duration-300">
                 {/* ヘッダー */}
-                <div className="sticky top-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white p-4 border-b border-gray-200 dark:border-gray-700 rounded-t-2xl z-10">
+                <div className="sticky top-0 bg-surface text-text-main p-4 border-b border-border rounded-t-xl z-10">
                     <div className="flex justify-between items-center">
                         <div className="flex items-center">
                             <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2" />
@@ -242,7 +242,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                 </div>
 
                 {/* 信頼度バー */}
-                <div className="bg-gray-50 dark:bg-gray-700 p-3 border-b border-gray-200 dark:border-gray-600">
+                <div className="bg-surface-highlight p-3 border-b border-border">
                     <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center">
                             <div className="w-2 h-2 bg-green-500 rounded-full mr-2" />
@@ -305,7 +305,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                     type="text"
                                     value={editedData.merchant}
                                     onChange={(e) => handleFieldEdit('merchant', e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white text-base sm:text-sm"
+                                    className="w-full px-3 py-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary bg-background text-text-main text-base sm:text-sm"
                                     placeholder="店舗名を入力"
                                 />
                             </div>
@@ -323,7 +323,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                         type="date"
                                         value={editedData.date}
                                         onChange={(e) => handleFieldEdit('date', e.target.value)}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white text-base sm:text-sm"
+                                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary bg-background text-text-main text-base sm:text-sm"
                                     />
                                 </div>
 
@@ -339,7 +339,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                         type="number"
                                         value={editedData.amount}
                                         onChange={(e) => handleFieldEdit('amount', parseInt(e.target.value))}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white text-base sm:text-sm"
+                                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary bg-background text-text-main text-base sm:text-sm"
                                         placeholder="金額を入力"
                                     />
                                 </div>
@@ -364,7 +364,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                     onClick={() => handleCategoryChange(cat.value)}
                                     className={`p-3 rounded-lg border text-left transition-all text-sm ${selectedCategory === cat.value
                                         ? 'border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/50 shadow-sm'
-                                        : 'border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                        : 'border-border hover:border-primary/40 hover:bg-surface-highlight'
                                         }`}
                                 >
                                     <div className="flex items-center">
@@ -388,7 +388,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
 
                     {/* AI抽出明細リスト表示 (編集可能) */}
                     {editedData.items && editedData.items.length > 0 && (
-                        <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-3">
+                        <div className="mt-4 border-t border-border pt-3">
                             <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center justify-between">
                                 <span className="flex items-center">
                                     <FileText className="w-4 h-4 mr-1 text-gray-500" />
@@ -398,7 +398,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                     </span>
                                 </span>
                             </h4>
-                            <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-h-40 overflow-y-auto shadow-inner">
+                            <div className="bg-surface rounded-lg border border-border max-h-40 overflow-y-auto">
                                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                                     <thead className="bg-gray-100 dark:bg-gray-900 sticky top-0 z-10">
                                         <tr>
@@ -448,10 +448,10 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                 </div>
 
                 {/* フッター */}
-                <div className="sticky bottom-0 bg-gray-50 dark:bg-gray-700 p-4 rounded-b-2xl border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div className="sticky bottom-0 bg-surface-highlight p-4 rounded-b-xl border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4">
                     <button
                         onClick={onRetake}
-                        className="w-full sm:w-auto px-4 py-2.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 text-gray-700 dark:text-white rounded-lg hover:bg-gray-50 dark:hover:bg-gray-500 transition-all text-sm font-medium flex items-center justify-center"
+                        className="w-full sm:w-auto px-4 py-2.5 bg-surface border border-border text-text-secondary rounded-lg hover:bg-surface-highlight hover:text-text-main transition-colors text-sm font-medium flex items-center justify-center"
                     >
                         <RotateCcw className="w-4 h-4 mr-1" />
                         撮り直す

@@ -138,18 +138,8 @@ const CumulativeAnalysisPage: React.FC = () => {
     return (
         <div className="min-h-screen pb-20 bg-background">
             <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-4">
-                        <Link to="/" className="p-2 hover:bg-surface-highlight rounded-full transition-colors border border-border">
-                            <ArrowLeft className="w-6 h-6 text-text-muted" />
-                        </Link>
-                        <div>
-                            <h1 className="text-2xl font-bold text-text-main">累計予算分析レポート</h1>
-                            <p className="text-sm text-text-muted">全期間（{analysis.monthCount}ヶ月分）の累計予実状況</p>
-                        </div>
-                    </div>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-surface border border-border rounded-lg text-sm font-bold text-text-main hover:bg-gray-50 transition-colors shadow-sm">
+                <div className="flex items-center justify-end mb-4">
+                    <button className="flex items-center gap-2 px-3.5 py-2 bg-surface border border-border rounded-lg text-xs sm:text-sm font-medium text-text-main hover:bg-surface-highlight transition-colors">
                         <Download className="w-4 h-4" />
                         レポート出力
                     </button>

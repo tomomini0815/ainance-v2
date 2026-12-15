@@ -2,13 +2,13 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { Doughnut } from 'react-chartjs-2'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   Chart as ChartJS,
   ArcElement,
   Tooltip,
   Legend,
 } from 'chart.js'
+import { useTheme } from '../context/ThemeContext'
 
 ChartJS.register(ArcElement, Tooltip, Legend)
 
@@ -18,21 +18,21 @@ interface ExpenseChartProps {
 }
 
 const ExpenseChart: React.FC<ExpenseChartProps> = ({ transactions, selectedYear }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
   const calculateExpenseByCategory = () => {
     const expenseTransactions = transactions.filter(t => t.type === 'expense' && t.approval_status !== 'pending');
-    // 保留中は除外
     const categoryTotals: { [key: string]: { amount: number; count: number } } = {};
 
     expenseTransactions.forEach(transaction => {
       let amount = Math.abs(typeof transaction.amount === 'string' ? parseFloat(transaction.amount) : transaction.amount);
 
-      // 減価償却資産の場合、全額ではなく「今期償却額」を加算する
       if (transaction.tags?.includes('depreciation_asset')) {
         const depMatch = transaction.description?.match(/今期\(\d+年\)償却額:¥([\d,]+)/);
         if (depMatch) {
           amount = parseInt(depMatch[1].replace(/,/g, ''), 10);
         } else {
-          // 旧形式のフォールバック
           const oldMatch = transaction.description?.match(/年間償却費: ¥([\d,]+)/);
           if (oldMatch) {
             amount = parseInt(oldMatch[1].replace(/,/g, ''), 10);
@@ -53,7 +53,7 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ transactions, selectedYear 
 
     const percentages: { [key: string]: number } = {};
     Object.keys(categoryTotals).forEach(category => {
-      percentages[category] = Math.round((categoryTotals[category].amount / totalAmount) * 100);
+      percentages[category] = totalAmount > 0 ? Math.round((categoryTotals[category].amount / totalAmount) * 100) : 0;
     });
 
     return { categoryTotals, percentages, totalAmount };
@@ -61,128 +61,158 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ transactions, selectedYear 
 
   const { percentages, categoryTotals, totalAmount } = calculateExpenseByCategory();
 
-  const labels = Object.keys(percentages);
-  const percentageData = Object.values(percentages);
-  const amountData = labels.map(label => categoryTotals[label].amount);
+  const sortedLabels = Object.keys(percentages).sort(
+    (a, b) => (categoryTotals[b]?.amount || 0) - (categoryTotals[a]?.amount || 0)
+  );
+  const percentageData = sortedLabels.map(label => percentages[label]);
+  const amountData = sortedLabels.map(label => categoryTotals[label].amount);
 
-  // Ainanceのグラデーションから始まり、青系を中心に展開
-  const colorPalette = [
-    '#6366f1', // Indigo 500 (Primary)
-    '#8b5cf6', // Violet 500 (Secondary)
-    '#3b82f6', // Blue 500
-    '#0ea5e9', // Sky 500
-    '#06b6d4', // Cyan 500
-    '#14b8a6', // Teal 500
-    '#f59e0b', // Amber 500
-    '#f97316', // Orange 500
-    '#ef4444', // Red 500
-    '#ec4899', // Pink 500
-  ];
+  // Restrained Monochrome-Cobalt Tonal Palette (no rainbow hues)
+  const colorPalette = isDark
+    ? ['#3B82F6', '#60A5FA', '#2DD4BF', '#64748B', '#475569', '#94A3B8', '#334155']
+    : ['#1D4ED8', '#3B82F6', '#0D9488', '#475569', '#64748B', '#94A3B8', '#CBD5E1'];
 
-  const backgroundColors = labels.map((_, index) => colorPalette[index % colorPalette.length]);
+  const backgroundColors = sortedLabels.map((_, index) => colorPalette[index % colorPalette.length]);
+  const hasData = totalAmount > 0 && sortedLabels.length > 0;
 
-  const data = {
-    labels: labels,
-    datasets: [
-      {
-        data: percentageData,
-        backgroundColor: backgroundColors,
-        borderWidth: 0,
-        cutout: '75%',
-      },
-    ],
-  };
+  const data = hasData
+    ? {
+        labels: sortedLabels,
+        datasets: [
+          {
+            data: percentageData,
+            backgroundColor: backgroundColors,
+            borderWidth: 2,
+            borderColor: isDark ? '#111827' : '#FFFFFF',
+            cutout: '76%',
+          },
+        ],
+      }
+    : {
+        labels: ['データなし'],
+        datasets: [
+          {
+            data: [100],
+            backgroundColor: [isDark ? '#1F2937' : '#E2E8F0'],
+            borderWidth: 0,
+            cutout: '76%',
+          },
+        ],
+      };
 
   const options = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false, // Disable built-in legend to center the chart
+        display: false,
       },
       tooltip: {
+        enabled: hasData,
         callbacks: {
           label: function (context: any) {
             const label = context.label || '';
-            const amount = amountData[context.dataIndex];
-            return `${label}: ${context.parsed}% (${amount.toLocaleString()}円)`;
+            const amount = amountData[context.dataIndex] || 0;
+            return ` ${label}: ${context.parsed}% (¥${amount.toLocaleString()})`;
           },
         },
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-        titleColor: '#f8fafc',
-        bodyColor: '#e2e8f0',
+        backgroundColor: '#0F172A',
+        titleColor: '#F8FAFC',
+        bodyColor: '#E2E8F0',
         borderColor: 'rgba(255, 255, 255, 0.1)',
         borderWidth: 1,
         padding: 10,
+        cornerRadius: 8,
       },
     },
-  }
+  };
 
   return (
-    <div className="bg-white dark:bg-surface rounded-2xl p-6 border border-border shadow-sm transition-all duration-200 hover:shadow-md h-full flex flex-col">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-semibold text-text-main">
-          支出カテゴリ {selectedYear ? `(${selectedYear}年度)` : ''}
-        </h3>
-        <Link to="/expense-breakdown" className="flex items-center text-sm text-primary hover:text-primary/80 transition-colors">
+    <div className="bg-surface rounded-xl p-3.5 sm:p-5 border border-border shadow-xs h-full flex flex-col min-w-0 overflow-hidden">
+      <div className="flex justify-between items-start mb-3 sm:mb-4">
+        <div>
+          <h3 className="text-sm sm:text-base font-semibold text-text-main tracking-tight">
+            支出カテゴリ {selectedYear ? `(${selectedYear}年度)` : ''}
+          </h3>
+          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 hidden sm:block">勘定科目別の構成比</p>
+        </div>
+        <Link
+          to="/expense-breakdown"
+          className="inline-flex items-center text-xs font-semibold text-primary hover:text-primary-hover transition-colors whitespace-nowrap"
+        >
           詳細を見る
-          <ChevronRight className="w-4 h-4 ml-1" />
+          <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
         </Link>
       </div>
 
-      <div className="chart-container h-64 w-full relative flex-shrink-0">
+      <div className="chart-container h-44 sm:h-52 w-full relative flex-shrink-0">
         <Doughnut data={data} options={options} />
-        {/* Center Text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <p className="text-sm text-text-muted">総支出</p>
-          <p className="text-2xl font-bold text-text-main">¥{totalAmount.toLocaleString()}</p>
+          <p className="text-[11px] sm:text-xs font-medium text-text-muted">総支出</p>
+          <p className="text-xl sm:text-2xl font-bold text-text-main tabular-nums tracking-tight mt-0.5">
+            ¥{totalAmount.toLocaleString()}
+          </p>
         </div>
       </div>
 
-      <div className="mt-8 flex-1 min-h-0 flex flex-col">
-        <div className="flex items-center justify-between mb-4 flex-shrink-0">
-          <h4 className="font-bold text-text-main text-sm">カテゴリ別支出内訳</h4>
+      <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-border flex-1 min-h-0 flex flex-col">
+        <div className="flex items-center justify-between mb-3 flex-shrink-0">
+          <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+            カテゴリ別支出内訳
+          </h4>
+          {hasData && (
+            <span className="text-xs text-text-muted tabular-nums">
+              {sortedLabels.length}カテゴリ
+            </span>
+          )}
         </div>
 
-        <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar flex-1 -mr-2">
-          <AnimatePresence mode="popLayout">
-            {labels.map((label, index) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ delay: index * 0.05 }}
-                className="flex items-center justify-between group p-3 rounded-xl hover:bg-surface-highlight/80 border border-transparent hover:border-border/50 transition-all duration-300 backdrop-blur-sm"
-              >
-                <div className="flex items-center min-w-0">
+        {hasData ? (
+          <div className="space-y-3 overflow-y-auto pr-1 custom-scrollbar flex-1 max-h-[240px]">
+            {sortedLabels.map((label, index) => (
+              <div key={label} className="group">
+                <div className="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
+                      style={{ backgroundColor: backgroundColors[index] }}
+                    />
+                    <span className="font-medium text-text-main truncate">{label}</span>
+                    <span className="text-[11px] text-text-muted flex-shrink-0">
+                      ({categoryTotals[label].count || 0}件)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0 tabular-nums">
+                    <span className="font-semibold text-text-main">
+                      ¥{amountData[index].toLocaleString()}
+                    </span>
+                    <span className="text-xs text-text-muted w-9 text-right">
+                      {percentageData[index]}%
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full h-1.5 bg-surface-highlight rounded-full overflow-hidden">
                   <div
-                    className="w-2 h-2 rounded-full mr-4 shadow-lg group-hover:scale-125 transition-transform"
-                    style={{ backgroundColor: backgroundColors[index] }}
-                  ></div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-semibold text-text-main truncate group-hover:text-primary transition-colors">{label}</span>
-                    <span className="text-[10px] text-text-muted">{categoryTotals[label].count || 0}件の取引</span>
-                  </div>
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${percentageData[index]}%`,
+                      backgroundColor: backgroundColors[index],
+                    }}
+                  />
                 </div>
-                <div className="flex items-center gap-4 shrink-0">
-                  <div className="flex flex-col items-end">
-                    <span className="text-sm font-black text-text-main tracking-tight">¥{amountData[index].toLocaleString()}</span>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-12 bg-surface-highlight rounded-full h-1 overflow-hidden">
-                        <div
-                          className="h-full bg-current opacity-80"
-                          style={{ width: `${percentageData[index]}%`, color: backgroundColors[index] }}
-                        />
-                      </div>
-                      <span className="text-[10px] font-bold text-text-muted">{percentageData[index]}%</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+              </div>
             ))}
-          </AnimatePresence>
-        </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-6 bg-surface-highlight/60 rounded-lg border border-dashed border-border">
+            <p className="text-xs font-medium text-text-secondary">
+              {selectedYear ? `${selectedYear}年度の支出データはまだありません` : '支出データはまだありません'}
+            </p>
+            <p className="text-[11px] text-text-muted mt-1">
+              取引またはレシートを登録すると自動で集計されます
+            </p>
+          </div>
+        )}
       </div>
     </div>
   )

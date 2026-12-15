@@ -41,6 +41,7 @@ const CumulativeAnalysisPage = React.lazy(() => import('./pages/CumulativeAnalys
 const TaxReportPage = React.lazy(() => import('./pages/TaxReportPage'));
 const YearlySettlementHistory = React.lazy(() => import('./pages/YearlySettlementHistory'));
 const LP_Test = React.lazy(() => import('./pages/LP_Test'));
+const DemoWorkspace = React.lazy(() => import('./pages/DemoWorkspace'));
 
 const Login = React.lazy(() => import('./pages/Login'));
 const DatabaseTestPage = React.lazy(() => import('./pages/DatabaseTestPage'));
@@ -142,6 +143,7 @@ function App() {
                 {/* パブリックルート */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/demo" element={<DemoWorkspace />} />
 
                 {/* 保護されたルート - Layoutでラップ */}
                 <Route element={<Layout />}>

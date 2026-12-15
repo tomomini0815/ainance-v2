@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import BrandLogo from '../components/BrandLogo';
 import { Lock, Mail, ArrowRight } from 'lucide-react';
 
 const Login: React.FC = () => {
@@ -105,15 +106,16 @@ const Login: React.FC = () => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-background p-4">
             <div className="w-full max-w-md">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
-                        Ainance
-                    </h1>
-                    <p className="text-text-muted">AI経理プラットフォームへようこそ</p>
+                <div className="text-center mb-7">
+                    <div className="inline-flex items-center gap-3 mb-2">
+                        <BrandLogo size={46} variant="tile" />
+                        <h1 className="text-3xl font-bold text-text-main tracking-tight">Ainance</h1>
+                    </div>
+                    <p className="text-sm text-text-secondary">経理・財務プラットフォームへようこそ</p>
                 </div>
 
-                <div className="bg-surface border border-white/10 rounded-2xl p-8 shadow-xl backdrop-blur-sm">
-                    <h2 className="text-xl font-semibold text-text-main mb-6">
+                <div className="bg-surface border border-border rounded-xl p-7 shadow-sm">
+                    <h2 className="text-lg font-semibold text-text-main mb-5">
                         {showResetForm ? 'パスワードリセット' : 'ログイン'}
                     </h2>
 
@@ -157,7 +159,7 @@ const Login: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={loading || !isOnline}
-                                className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? (
                                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -206,7 +208,7 @@ const Login: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={loading || !isOnline}
-                                    className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {loading ? (
                                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -245,7 +247,7 @@ const Login: React.FC = () => {
                                     }
                                 }}
                                 disabled={loading || !isOnline}
-                                className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-700 font-medium py-2.5 px-4 rounded-xl border border-gray-300 transition-all shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full flex items-center justify-center gap-3 bg-surface hover:bg-surface-highlight text-text-main font-medium py-2.5 px-4 rounded-lg border border-border transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                                     <path

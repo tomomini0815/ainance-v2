@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mic, Send, Save, Trash2, Edit, CheckCircle, ArrowLeft, ArrowUpDown, Circle, Info, AlertCircle, Square, ChevronDown } from 'lucide-react';
+import { Mic, Send, Save, Trash2, Edit, CheckCircle, ArrowLeft, ArrowUpDown, Circle, Info, AlertCircle, Square, ChevronDown, ChevronLeft, X } from 'lucide-react';
 import TransactionIcon from '../components/TransactionIcon';
 import { useTransactions } from '../hooks/useTransactions';
 import { useBusinessType } from '../hooks/useBusinessType';
@@ -943,121 +943,45 @@ const ChatToBook: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-        <div className="flex items-center mb-6">
-          <Link to="/dashboard" className="mr-4">
-            <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-text-main">音声で記録</h1>
-            <p className="text-text-muted">音声やチャットで簡単に取引を記録できます</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-          {/* 音声入力セクション */}
-          <div className="lg:col-span-2 bg-surface rounded-xl shadow-sm border border-border p-3 md:p-4">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-2">
+        <div className="mb-4">
+          {/* 音声入力セクション（フルワイド + 右上端に「使い方」スライドインボタン） */}
+          <div className="bg-surface rounded-xl shadow-xs border border-border p-4 md:p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <h2 className="text-lg font-semibold text-text-main">音声で記録</h2>
+                <h2 className="text-base font-semibold text-text-main">音声入力</h2>
                 {/* 連続記録モードトグル */}
-                <label className="relative inline-flex items-center cursor-pointer scale-75 origin-left">
+                <label className="relative inline-flex items-center cursor-pointer scale-90 origin-left">
                   <input
                     type="checkbox"
                     className="sr-only peer"
                     checked={isAutoMode}
                     onChange={(e) => setIsAutoMode(e.target.checked)}
                   />
-                  <div className="w-11 h-6 bg-surface-highlight peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                  <span className="ml-2 text-sm font-medium text-text-muted whitespace-nowrap">連続モード</span>
+                  <div className="w-10 h-5 bg-surface-highlight border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                  <span className="ml-2 text-xs font-medium text-text-secondary whitespace-nowrap">連続モード</span>
                 </label>
               </div>
               <button
-                onClick={isMobileUsageOpen ? () => setIsMobileUsageOpen(false) : () => setIsMobileUsageOpen(true)}
-                className="lg:hidden flex items-center text-[10px] text-primary hover:text-primary/80 transition-colors bg-primary/10 px-2.5 py-1 rounded-full"
+                type="button"
+                onClick={() => setIsMobileUsageOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-highlight hover:bg-border/60 border border-border text-xs font-medium text-text-secondary hover:text-text-main transition-colors"
+                title="使い方を表示"
               >
-                <Info className="w-3.5 h-3.5 mr-1.5" />
-                使い方
-                <ChevronDown className={`w-3.5 h-3.5 ml-1 transition-transform duration-200 ${isMobileUsageOpen ? 'rotate-180' : ''}`} />
+                <ChevronLeft className="w-3.5 h-3.5 text-text-muted" />
+                <span>使い方</span>
               </button>
             </div>
 
-            {/* モバイル用：使い方の折りたたみ表示 */}
-            <div className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMobileUsageOpen ? 'max-h-[600px] opacity-100 mb-6' : 'max-h-0 opacity-0'}`}>
-              <div className="bg-surface-highlight/30 rounded-xl p-4 border border-border/50">
-                <h3 className="text-sm font-semibold text-text-main mb-3 flex items-center">
-                  <Info className="w-4 h-4 mr-2 text-primary" />
-                  音声記録の使い方
-                </h3>
-                <div className="space-y-3">
-                  <div className="border border-border rounded-lg p-3 bg-surface">
-                    <div className="flex items-start">
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
-                        <span className="text-primary font-bold text-xs">1</span>
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-text-main text-sm">音声記録開始</h3>
-                        <p className="text-xs text-text-muted">マイクボタンをクリックして、取引内容を話してください。</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="border border-border rounded-lg p-3 bg-surface">
-                    <div className="flex items-start">
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
-                        <span className="text-primary font-bold text-xs">2</span>
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-text-main text-sm mb-1">日付選択</h3>
-                        <p className="text-xs text-text-muted">必要に応じてカレンダーから日付を選択してください。</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="border border-border rounded-lg p-3 bg-surface">
-                    <div className="flex items-start">
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
-                        <span className="text-primary font-bold text-xs">3</span>
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-text-main text-sm mb-1">テキスト確認</h3>
-                        <p className="text-xs text-text-muted">認識されたテキストを確認・編集してください。</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="border border-border rounded-lg p-3 bg-surface">
-                    <div className="flex items-start">
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
-                        <span className="text-primary font-bold text-xs">4</span>
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-text-main text-sm mb-1">カテゴリ選択</h3>
-                        <p className="text-xs text-text-muted">未選択でもAIが自動認識しますが、選択した方が確実です。</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="border border-border rounded-lg p-3 bg-surface">
-                    <div className="flex items-start">
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
-                        <span className="text-primary font-bold text-xs">5</span>
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-text-main text-sm mb-1">取引に変換</h3>
-                        <p className="text-xs text-text-muted">「取引に変換」ボタンをクリックして、取引を登録してください。</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-4">
+            <div className="mb-2.5 sm:mb-4">
 
 
-              <div className="flex items-center justify-center mb-4">
+              <div className="flex items-center justify-center mb-2.5 sm:mb-4">
                 <button
                   onClick={isListening ? stopListening : startListening}
                   disabled={!isSupported}
                   title={!isSupported ? "このブラウザは音声認識をサポートしていません" : ""}
-                  className={`flex items-center justify-center w-16 h-16 rounded-full ${!isSupported
+                  className={`flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full active:scale-95 ${!isSupported
                     ? 'bg-gray-400 cursor-not-allowed'
                     : isListening
                       ? 'bg-red-500 hover:bg-red-600 animate-pulse'
@@ -1065,22 +989,22 @@ const ChatToBook: React.FC = () => {
                     } text-white transition-colors shadow-lg shadow-primary/25`}
                 >
                   {isListening ? (
-                    <Square className="w-8 h-8 fill-current" />
+                    <Square className="w-7 h-7 sm:w-8 sm:h-8 fill-current" />
                   ) : (
-                    <Mic className="w-8 h-8" />
+                    <Mic className="w-7 h-7 sm:w-8 sm:h-8" />
                   )}
                 </button>
               </div>
 
               {/* エラーメッセージ表示 */}
               {errorMessage && (
-                <div className="text-center mb-4">
-                  <p className="text-sm text-red-500">{errorMessage}</p>
+                <div className="text-center mb-2.5 sm:mb-4">
+                  <p className="text-xs sm:text-sm text-red-500">{errorMessage}</p>
                 </div>
               )}
 
-              <div className="text-center mb-4">
-                <p className="text-sm text-text-muted">
+              <div className="text-center mb-2.5 sm:mb-4">
+                <p className="text-xs sm:text-sm text-text-muted">
                   {isListening ? (
                     <span className="flex items-center justify-center">
                       <span className="flex h-3 w-3 mr-2">
@@ -1090,20 +1014,20 @@ const ChatToBook: React.FC = () => {
                       音声認識中... 話してください
                     </span>
                   ) : (
-                    'マイクボタンをクリックして開始'
+                    'マイクボタンをタップして開始'
                   )}
                 </p>
               </div>
             </div>
 
-            <div className="mb-4">
-              <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="mb-3 sm:mb-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
                 <div>
-                  <label className="block text-sm font-medium text-text-muted mb-2">年度</label>
+                  <label className="block text-xs sm:text-sm font-medium text-text-muted mb-1 sm:mb-2">年度</label>
                   <select
                     value={selectedFiscalYear}
                     onChange={(e) => setSelectedFiscalYear(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-background border border-border rounded-md text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     {[selectedFiscalYear + 1, selectedFiscalYear, selectedFiscalYear - 1, selectedFiscalYear - 2].map(y => (
                       <option key={y} value={y}>{y}年度</option>
@@ -1111,36 +1035,36 @@ const ChatToBook: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-text-muted mb-2">日付</label>
+                  <label className="block text-xs sm:text-sm font-medium text-text-muted mb-1 sm:mb-2">日付</label>
                   <input
                     type="date"
                     value={selectedDate}
                     min={fiscalRange.min}
                     max={fiscalRange.max}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-background border border-border rounded-md text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
-              <label className="block text-sm font-medium text-text-muted mb-2">
+              <label className="block text-xs sm:text-sm font-medium text-text-muted mb-1 sm:mb-2">
                 認識テキスト
-                <span className="text-xs font-normal ml-2 text-primary">（例：5月2日 ランチ 1500円）</span>
+                <span className="text-[11px] sm:text-xs font-normal ml-1.5 text-primary">（例：5月2日 ランチ 1500円）</span>
               </label>
               <textarea
                 value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
-                rows={4}
-                className="w-full px-3 py-2 bg-background border border-border rounded-md text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
+                rows={3}
+                className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
                 placeholder="音声認識されたテキストがここに表示されます..."
               />
 
               {/* カテゴリタグ */}
-              <label className="block text-sm font-medium text-text-muted mt-3 mb-2">
+              <label className="block text-xs sm:text-sm font-medium text-text-muted mt-2.5 sm:mt-3 mb-1.5 sm:mb-2">
                 カテゴリ選択
-                <span className="ml-2 text-xs text-primary font-normal">未選択でも認識可</span>
+                <span className="ml-1.5 text-[11px] sm:text-xs text-primary font-normal">未選択でも認識可</span>
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {STANDARD_CATEGORIES.map((category) => (
                   <button
                     key={category}
@@ -1198,35 +1122,47 @@ const ChatToBook: React.FC = () => {
             </div>
           </div>
 
-          {/* 使い方セクション */}
-          <div className="hidden lg:block bg-surface rounded-xl shadow-sm border border-border p-4 h-fit sticky top-24">
-            <div className="flex items-center gap-2 mb-4">
-              <Info className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-semibold text-text-main">使い方</h2>
+          {/* 使い方スライドインドロワー（右から表示） */}
+          {isMobileUsageOpen && (
+            <div
+              className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px] z-40 transition-opacity"
+              onClick={() => setIsMobileUsageOpen(false)}
+            />
+          )}
+          <aside
+            className={`fixed top-0 right-0 h-screen w-80 sm:w-96 max-w-[90vw] bg-surface border-l border-border shadow-xl z-50 flex flex-col transition-transform duration-200 ease-out ${
+              isMobileUsageOpen ? 'translate-x-0' : 'translate-x-full'
+            }`}
+            aria-label="音声で記録の使い方"
+          >
+            <div className="flex items-center justify-between px-5 h-16 border-b border-border flex-shrink-0">
+              <h2 className="text-sm font-semibold text-text-main">音声で記録の使い方</h2>
+              <button
+                type="button"
+                onClick={() => setIsMobileUsageOpen(false)}
+                className="p-1.5 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-highlight transition-colors"
+                aria-label="閉じる"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {[
-                { step: 1, title: '音声記録開始', desc: 'マイクボタンをクリックして、取引内容を話してください。' },
-                { step: 2, title: '日付選択', desc: '必要に応じてカレンダーから日付を選択してください。' },
-                { step: 3, title: 'テキスト確認', desc: '認識されたテキストを確認・編集してください。' },
-                { step: 4, title: 'カテゴリ選択', desc: '未選択でもAIが自動認識しますが、選択した方が確実です。' },
-                { step: 5, title: '取引に変換', desc: '「取引に変換」ボタンをクリックして、取引を登録してください。' }
+                { step: '01', title: '音声記録を開始', desc: 'マイクボタンをクリックして、取引内容を話してください。' },
+                { step: '02', title: '日付を選択', desc: '必要に応じて年度・カレンダーから日付を選択してください。' },
+                { step: '03', title: 'テキストを確認', desc: '認識されたテキストを確認し、必要に応じて修正してください。' },
+                { step: '04', title: 'カテゴリを選択', desc: '未選択でも自動で振り分けられますが、選択するとより確実です。' },
+                { step: '05', title: '取引に変換して登録', desc: '「取引に変換」ボタンを押したあと、下の一覧で「登録」を押して確定します。' }
               ].map((item) => (
-                <div key={item.step} className="group border border-border rounded-xl p-4 bg-background hover:bg-surface-highlight transition-all duration-300">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 group-hover:bg-primary transition-colors duration-300">
-                      <span className="text-primary font-bold text-sm group-hover:text-white">{item.step}</span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-text-main text-sm mb-1 group-hover:text-primary transition-colors">{item.title}</h3>
-                      <p className="text-xs text-text-muted leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
+                <div key={item.step} className="border border-border rounded-xl p-4 bg-surface-highlight/60">
+                  <div className="text-[11px] font-semibold text-primary tracking-wider mb-1">STEP {item.step}</div>
+                  <h3 className="font-semibold text-text-main text-sm mb-1">{item.title}</h3>
+                  <p className="text-xs text-text-secondary leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
-          </div>
+          </aside>
         </div>
 
 
@@ -1429,7 +1365,7 @@ const ChatToBook: React.FC = () => {
                     <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">説明</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">金額</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">カテゴリ</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">操作</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-text-muted uppercase tracking-wider">操作</th>
                   </tr>
                 </thead>
                 <tbody className="bg-surface divide-y divide-border">
@@ -1523,50 +1459,37 @@ const ChatToBook: React.FC = () => {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium">
+                      <td className="px-4 py-3 whitespace-nowrap text-right">
                         {editingId === transaction.id ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={handleSave}
-                              className="p-2 bg-green-500/10 text-green-600 rounded-lg hover:bg-green-500 hover:text-white transition-all shadow-sm flex items-center gap-1 text-xs whitespace-nowrap"
+                              className="tbl-btn-primary"
                             >
-                              <Save className="w-4 h-4" />
                               保存
                             </button>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => recordTransaction(transaction)}
-                              className={`p-2 rounded-lg transition-all shadow-sm flex items-center gap-1 text-xs whitespace-nowrap ${transaction.approval_status === 'approved'
-                                ? 'bg-surface-highlight text-text-muted cursor-not-allowed shadow-none'
-                                : 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white'
-                                }`}
+                              className="tbl-btn-primary"
                               disabled={transaction.approval_status === 'approved'}
                             >
-                              <CheckCircle className="w-4 h-4" />
                               登録
                             </button>
                             <button
                               onClick={() => handleEdit(transaction)}
-                              className={`p-2 rounded-lg transition-all shadow-sm flex items-center gap-1 text-xs whitespace-nowrap ${transaction.approval_status === 'approved'
-                                ? 'bg-surface-highlight text-text-muted cursor-not-allowed shadow-none'
-                                : 'bg-primary/10 text-primary hover:bg-primary hover:text-white'
-                                }`}
+                              className="tbl-btn"
                               disabled={transaction.approval_status === 'approved'}
                             >
-                              <Edit className="w-4 h-4" />
                               編集
                             </button>
                             <button
                               onClick={() => handleDelete(transaction.id)}
-                              className={`p-2 rounded-lg transition-all shadow-sm flex items-center gap-1 text-xs whitespace-nowrap ${transaction.approval_status === 'approved'
-                                ? 'bg-surface-highlight text-text-muted cursor-not-allowed shadow-none'
-                                : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white'
-                                }`}
+                              className="tbl-btn-danger"
                               disabled={transaction.approval_status === 'approved'}
                             >
-                              <Trash2 className="w-4 h-4" />
                               削除
                             </button>
                           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import BrandLogo from '../components/BrandLogo';
 import { User, Mail, Lock, ArrowRight } from 'lucide-react';
 
 const Signup: React.FC = () => {
@@ -90,9 +91,9 @@ const Signup: React.FC = () => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-background p-4">
                 <div className="w-full max-w-md">
-                    <div className="bg-surface border border-white/10 rounded-2xl p-8 shadow-xl backdrop-blur-sm text-center">
-                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="bg-surface border border-border rounded-xl p-7 shadow-sm text-center">
+                        <div className="w-14 h-14 bg-success-light rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg className="w-7 h-7 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
@@ -117,15 +118,16 @@ const Signup: React.FC = () => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-background p-4">
             <div className="w-full max-w-md">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
-                        Ainance
-                    </h1>
-                    <p className="text-text-muted">AI経理プラットフォームに登録</p>
+                <div className="text-center mb-7">
+                    <div className="inline-flex items-center gap-3 mb-2">
+                        <BrandLogo size={46} variant="tile" />
+                        <h1 className="text-3xl font-bold text-text-main tracking-tight">Ainance</h1>
+                    </div>
+                    <p className="text-sm text-text-secondary">経理・財務プラットフォームに登録</p>
                 </div>
 
-                <div className="bg-surface border border-white/10 rounded-2xl p-8 shadow-xl backdrop-blur-sm">
-                    <h2 className="text-xl font-semibold text-text-main mb-6">新規登録</h2>
+                <div className="bg-surface border border-border rounded-xl p-7 shadow-sm">
+                    <h2 className="text-lg font-semibold text-text-main mb-5">新規登録</h2>
 
                     {/* ネットワーク状態の表示 */}
                     {!isOnline && (

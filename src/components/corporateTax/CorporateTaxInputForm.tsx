@@ -401,15 +401,7 @@ export const CorporateTaxInputForm: React.FC = () => {
 
     return (
         <div className="bg-background min-h-screen">
-            <div className="max-w-[1280px] mx-auto px-2 py-3">
-                {/* Main Page Header */}
-                <div className="mb-4 sm:mb-5">
-                    <h1 className="text-xl sm:text-2xl font-bold text-text-main whitespace-nowrap">法人税申告書エディタ</h1>
-                    <p className="text-xs sm:text-base text-text-muted mt-1">
-                        法人税申告書類の各項目を詳細に入力・編集します
-                    </p>
-                </div>
-
+            <div className="max-w-[1280px] mx-auto px-2 py-2">
                 {/* Styled Tabs Section */}
                 <div className="bg-surface rounded-xl shadow-sm border border-border mb-4 overflow-hidden">
                     <div className="overflow-x-auto scrollbar-hide">

@@ -651,13 +651,13 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
 
     // 進捗バー
     const ProgressBar = () => (
-        <div className="mb-8">
+        <div>
             <div className="flex items-center justify-between">
                 {WIZARD_STEPS.map((step, index) => (
                     <React.Fragment key={step.id}>
                         <div className="flex flex-col items-center">
                             <div
-                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${currentStep > step.id
+                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${currentStep > step.id
                                     ? 'bg-success text-white'
                                     : currentStep === step.id
                                         ? 'bg-primary text-white'
@@ -665,18 +665,18 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
                                     }`}
                             >
                                 {currentStep > step.id ? (
-                                    <Check className="w-4 h-4" />
+                                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                 ) : (
-                                    <step.icon className="w-4 h-4" />
+                                    <step.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                 )}
                             </div>
-                            <span className={`text-xs mt-2 hidden sm:block ${currentStep >= step.id ? 'text-text-main font-medium' : 'text-text-muted'
+                            <span className={`text-xs mt-1 hidden sm:block ${currentStep >= step.id ? 'text-text-main font-medium' : 'text-text-muted'
                                 }`}>
                                 {step.title}
                             </span>
                         </div>
                         {index < WIZARD_STEPS.length - 1 && (
-                            <div className={`flex-1 h-1 mx-2 rounded ${currentStep > step.id ? 'bg-success' : 'bg-surface-highlight'
+                            <div className={`flex-1 h-0.5 sm:h-1 mx-1 sm:mx-2 rounded ${currentStep > step.id ? 'bg-success' : 'bg-surface-highlight'
                                 }`} />
                         )}
                     </React.Fragment>
@@ -687,57 +687,54 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
 
     // ステップ1: 基本情報
     const Step1BasicInfo = () => (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-5">
             {/* 前期データ取込の案内 */}
-            <div className="bg-surface border border-border rounded-xl p-5 shadow-sm">
-                <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Upload className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                        <h4 className="font-bold text-text-main mb-1">前期データの引き継ぎ</h4>
-                        <p className="text-sm text-text-muted mb-4">
-                            前期の決算データを取り込むことで、今期の収支比較やBSの期首残高設定がスムーズに行えます。
+            <div className="bg-surface-highlight/70 border border-border rounded-lg p-3 sm:p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <h4 className="text-sm font-semibold text-text-main mb-0.5">前期データの引き継ぎ</h4>
+                        <p className="text-xs text-text-muted leading-relaxed">
+                            前期の決算データを取り込むと、今期の収支比較やBS期首残高の設定が自動で行えます。
                         </p>
-                        <div className="flex flex-wrap gap-3">
-                            {prevYearSettlement ? (
-                                <div className="flex items-center gap-2 text-sm text-success font-medium">
-                                    <CheckCircle className="w-4 h-4" />
-                                    {prevYearSettlement.year}年度のデータが取込済みです
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={() => setIsImportModalOpen(true)}
-                                    className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-                                >
-                                    <Upload className="w-4 h-4" />
-                                    前期データをインポート
-                                </button>
-                            )}
-                            <Link
-                                to="/settlement-history"
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-surface-highlight border border-border text-text-muted hover:text-text-main rounded-lg transition-colors text-sm font-medium"
+                    </div>
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+                        {prevYearSettlement ? (
+                            <div className="col-span-2 sm:col-span-1 flex items-center gap-1.5 text-xs text-success font-medium">
+                                <CheckCircle className="w-4 h-4 shrink-0" />
+                                {prevYearSettlement.year}年度取込済み
+                            </div>
+                        ) : (
+                            <button
+                                onClick={() => setIsImportModalOpen(true)}
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors text-xs font-semibold whitespace-nowrap"
                             >
-                                <FileText className="w-4 h-4" />
-                                履歴・引継ぎ管理
-                            </Link>
-                        </div>
+                                <Upload className="w-3.5 h-3.5 shrink-0" />
+                                <span>前期データ取込</span>
+                            </button>
+                        )}
+                        <Link
+                            to="/settlement-history"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-surface border border-border text-text-main hover:bg-surface-highlight rounded-lg transition-colors text-xs font-medium whitespace-nowrap"
+                        >
+                            <FileText className="w-3.5 h-3.5 shrink-0 text-text-muted" />
+                            <span>履歴・引継ぎ</span>
+                        </Link>
                     </div>
                 </div>
             </div>
 
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h3 className="text-lg font-semibold text-text-main mb-1">{isCorporation ? '法人税申告' : '確定申告'}の基本設定</h3>
-                    <p className="text-text-muted">
+            <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-semibold text-text-main">{isCorporation ? '法人税申告' : '確定申告'}の基本設定</h3>
+                    <p className="text-xs text-text-muted mt-0.5 hidden sm:block">
                         申告年度、方法、および基本情報を設定してください。
                     </p>
                 </div>
                 <button
                     onClick={handleTranscribe}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors text-primary text-sm font-medium whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors text-primary text-xs font-semibold whitespace-nowrap shrink-0"
                 >
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="w-3.5 h-3.5" />
                     登録データから転記
                 </button>
             </div>
@@ -1789,33 +1786,23 @@ ${deductions.filter(d => d.isApplicable).map(d => `${d.name.padEnd(20, '　')}: 
     };
 
     return (
-        <div className="min-h-screen bg-background">
-            <div className="w-full px-2 sm:px-4 lg:px-5 py-3">
-                {/* ヘッダー */}
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <Link to="/dashboard" className="flex items-center text-xs text-primary hover:text-primary-hover">
-                            <ArrowLeft className="h-4 w-4 mr-1.5" />
-                            ダッシュボードに戻る
-                        </Link>
-                        <Link
-                            to="/tax-filing-guide"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-xs font-medium"
-                        >
-                            📖 申告ガイド
-                        </Link>
+        <div className="min-h-dvh bg-background">
+            <div className="w-full px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
+                {/* 進捗バー & ガイドリンク（1行配置） */}
+                <div className="flex items-center justify-between gap-2 sm:gap-3 mb-2.5">
+                    <div className="flex-1 min-w-0">
+                        <ProgressBar />
                     </div>
-                    <h1 className="text-xl font-bold text-text-main mb-1">確定申告サポート</h1>
-                    <p className="text-xs text-text-muted">
-                        6つのステップで簡単に確定申告を完了できます
-                    </p>
+                    <Link
+                        to="/tax-filing-guide"
+                        className="shrink-0 inline-flex items-center px-2.5 sm:px-3.5 py-1.5 bg-surface border border-border text-text-main rounded-lg hover:bg-surface-highlight transition-colors text-[11px] sm:text-xs font-medium whitespace-nowrap"
+                    >
+                        申告ガイド
+                    </Link>
                 </div>
 
-                {/* 進捗バー */}
-                <ProgressBar />
-
                 {/* メインコンテンツ */}
-                <div className="bg-surface border border-border rounded-xl p-3 mb-6">
+                <div className="bg-surface border border-border rounded-xl p-3 sm:p-5 mb-4">
                     {renderStepContent()}
                 </div>
 

@@ -140,208 +140,182 @@ const SubsidyMatching: React.FC = () => {
     const getDifficultyColor = (difficulty: 'easy' | 'medium' | 'hard') => {
         switch (difficulty) {
             case 'easy':
-                return 'text-green-500 bg-green-500/10';
+                return 'text-secondary bg-secondary/10';
             case 'medium':
-                return 'text-yellow-500 bg-yellow-500/10';
+                return 'text-warning bg-warning/10';
             case 'hard':
-                return 'text-red-500 bg-red-500/10';
+                return 'text-error bg-error/10';
         }
     };
 
     return (
-        <div className="bg-background min-h-full p-4 sm:p-0">
-            <div className="mx-auto">
-                {/* ヘッダー */}
-                <div className="flex items-center mb-4">
-                    <Link to="/dashboard" className="mr-4">
-                        <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
-                    </Link>
-                    <div>
-                        <h1 className="text-2xl font-bold text-text-main">補助金マッチング</h1>
-                        <p className="text-text-muted">あなたに最適な補助金をAIが提案</p>
+        <div className="min-h-full space-y-3 sm:space-y-5">
+            {isLoading ? (
+                <div className="flex items-center justify-center py-20">
+                    <div className="text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary/20 border-t-primary mx-auto mb-3"></div>
+                        <p className="text-xs text-text-muted">補助金を検索中...</p>
                     </div>
                 </div>
+            ) : (
+                <>
+                    {/* サマリーカード（Executive Cobalt モノクロ統一） */}
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-surface rounded-xl p-2.5 sm:p-4 border border-border shadow-xs">
+                            <span className="block text-[10px] sm:text-xs font-medium text-text-secondary mb-1 truncate">該当補助金</span>
+                            <div className="flex items-baseline gap-0.5 sm:gap-1">
+                                <p className="text-base sm:text-2xl font-bold text-text-main tabular-nums">{matches.length}</p>
+                                <span className="text-[10px] sm:text-xs text-text-muted">件</span>
+                            </div>
+                        </div>
 
-                {isLoading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <div className="text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-text-muted">補助金を検索中...</p>
+                        <div className="bg-surface rounded-xl p-2.5 sm:p-4 border border-border shadow-xs">
+                            <span className="block text-[10px] sm:text-xs font-medium text-text-secondary mb-1 truncate">推定受給総額</span>
+                            <div className="flex items-baseline gap-0.5 sm:gap-1">
+                                <p className="text-base sm:text-2xl font-bold text-text-main tabular-nums truncate">
+                                    ¥{Math.round(matches.reduce((sum, m) => sum + m.estimatedAmount, 0) / 10000).toLocaleString()}
+                                </p>
+                                <span className="text-[10px] sm:text-xs text-text-muted shrink-0">万円</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-surface rounded-xl p-2.5 sm:p-4 border border-border shadow-xs">
+                            <span className="block text-[10px] sm:text-xs font-medium text-text-secondary mb-1 truncate">高適合(70%+)</span>
+                            <div className="flex items-baseline gap-0.5 sm:gap-1">
+                                <p className="text-base sm:text-2xl font-bold text-primary tabular-nums">
+                                    {matches.filter(m => m.matchScore >= 70).length}
+                                </p>
+                                <span className="text-[10px] sm:text-xs text-text-muted">件</span>
+                            </div>
                         </div>
                     </div>
-                ) : (
-                    <>
-                        {/* サマリーカード */}
-                        <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-5">
-                            <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/10 rounded-xl p-2.5 sm:p-4 border border-blue-500/20">
-                                <div className="flex items-center justify-between mb-0.5">
-                                    <span className="text-[10px] sm:text-xs font-medium text-text-muted">マッチ</span>
-                                    <Search className="w-3.5 h-3.5 sm:w-4 h-4 text-blue-500" />
-                                </div>
-                                <div className="flex items-baseline gap-1">
-                                    <p className="text-lg sm:text-2xl font-bold text-text-main">{matches.length}</p>
-                                    <span className="text-[9px] sm:text-xs text-text-muted">件</span>
-                                </div>
-                            </div>
 
-                            <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 rounded-xl p-2.5 sm:p-4 border border-green-500/20">
-                                <div className="flex items-center justify-between mb-0.5">
-                                    <span className="text-[10px] sm:text-xs font-medium text-text-muted">推定総額</span>
-                                    <JapaneseYen className="w-3.5 h-3.5 sm:w-4 h-4 text-green-500" />
-                                </div>
-                                <div className="flex items-baseline gap-1">
-                                    <p className="text-lg sm:text-2xl font-bold text-text-main">
-                                        ¥{Math.round(matches.reduce((sum, m) => sum + m.estimatedAmount, 0) / 10000).toLocaleString()}
-                                    </p>
-                                    <span className="text-[9px] sm:text-xs text-text-muted">万円相当</span>
-                                </div>
-                            </div>
+                    {/* 補助金一覧 */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+                        {matches.map((match) => {
+                            const daysUntil = getDaysUntilDeadline(match.subsidy.deadline);
+                            const urgency = getDeadlineUrgency(match.subsidy.deadline);
 
-                            <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/10 rounded-xl p-2.5 sm:p-4 border border-purple-500/20">
-                                <div className="flex items-center justify-between mb-0.5">
-                                    <span className="text-[10px] sm:text-xs font-medium text-text-muted">高マッチ</span>
-                                    <TrendingUp className="w-3.5 h-3.5 sm:w-4 h-4 text-purple-500" />
-                                </div>
-                                <div className="flex items-baseline gap-1">
-                                    <p className="text-lg sm:text-2xl font-bold text-text-main">
-                                        {matches.filter(m => m.matchScore >= 70).length}
-                                    </p>
-                                    <span className="text-[9px] sm:text-xs text-text-muted">件</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* 補助金一覧 */}
-                        <div className="space-y-4">
-                            {matches.map((match) => {
-                                const daysUntil = getDaysUntilDeadline(match.subsidy.deadline);
-                                const urgency = getDeadlineUrgency(match.subsidy.deadline);
-
-                                return (
-                                    <div
-                                        key={match.subsidy.id}
-                                        className="bg-surface rounded-xl shadow-sm border border-border p-3 sm:p-6 hover:shadow-md transition-all"
-                                    >
-                                        <div className="flex items-start justify-between mb-4">
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-3 mb-2">
-                                                    <h3 className="text-lg font-bold text-text-main">{match.subsidy.name}</h3>
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${match.matchScore >= 80 ? 'bg-green-500/20 text-green-500' :
-                                                        match.matchScore >= 60 ? 'bg-blue-500/20 text-blue-500' :
-                                                            'bg-gray-500/20 text-gray-500'
-                                                        }`}>
-                                                        マッチ度 {match.matchScore}%
-                                                    </span>
-                                                </div>
-                                                <p className="text-sm text-text-muted mb-3">{match.subsidy.description}</p>
-
-                                                {/* マッチ理由 */}
-                                                <div className="flex flex-wrap gap-2 mb-3">
-                                                    {match.matchReasons.map((reason, idx) => (
-                                                        <span
-                                                            key={idx}
-                                                            className="px-2 py-1 bg-primary/10 text-primary text-xs rounded-lg"
-                                                        >
-                                                            ✓ {reason}
-                                                        </span>
-                                                    ))}
-                                                </div>
-
-                                                {/* 詳細情報 */}
-                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                                                    <div>
-                                                        <p className="text-xs text-text-muted mb-1">推定受給額</p>
-                                                        <p className="text-sm font-bold text-green-500">
-                                                            ¥{match.estimatedAmount.toLocaleString()}
-                                                        </p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs text-text-muted mb-1">申請難易度</p>
-                                                        <p className={`text-sm font-bold px-2 py-1 rounded inline-block ${getDifficultyColor(match.applicationDifficulty)}`}>
-                                                            {match.applicationDifficulty === 'easy' ? '易' :
-                                                                match.applicationDifficulty === 'medium' ? '中' : '難'}
-                                                        </p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs text-text-muted mb-1">採択確率</p>
-                                                        <p className="text-sm font-bold text-purple-500">
-                                                            {match.adoptionProbability.toFixed(0)}%
-                                                        </p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs text-text-muted mb-1">申請期限</p>
-                                                        <p className={`text-sm font-bold px-2 py-1 rounded inline-block border ${getUrgencyColor(urgency)}`}>
-                                                            残り{daysUntil}日
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                {/* 必要書類 */}
-                                                <div className="mb-4">
-                                                    <p className="text-xs text-text-muted mb-2">必要書類:</p>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {match.subsidy.requiredDocuments.map((doc, idx) => (
-                                                            <span
-                                                                key={idx}
-                                                                className="px-2 py-1 bg-surface-highlight text-text-main text-xs rounded border border-border"
-                                                            >
-                                                                <FileText className="w-3 h-3 inline mr-1" />
-                                                                {doc}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                </div>
+                            return (
+                                <div
+                                    key={match.subsidy.id}
+                                    className="bg-surface rounded-xl shadow-xs border border-border p-3.5 sm:p-5 transition-colors hover:border-border-strong flex flex-col justify-between"
+                                >
+                                    <div>
+                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 mb-2.5">
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                                                <h3 className="text-sm sm:text-base font-semibold text-text-main tracking-tight">{match.subsidy.name}</h3>
+                                                <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums ${
+                                                    match.matchScore >= 80
+                                                        ? 'bg-primary/10 text-primary'
+                                                        : 'bg-surface-highlight text-text-secondary border border-border'
+                                                }`}>
+                                                    適合度 {match.matchScore}%
+                                                </span>
                                             </div>
-                                        </div>
-
-                                        {/* アクションボタン */}
-                                        <div className="flex flex-wrap gap-2 sm:gap-3">
-                                            <button
-                                                onClick={() => {
-                                                    setSelectedSubsidyForWizard(match);
-                                                    setShowDraftWizard(true);
-                                                }}
-                                                className="btn-primary flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm py-1.5 sm:py-2.5 whitespace-nowrap"
-                                            >
-                                                <Sparkles className="w-3 h-3 sm:w-4 h-4" />
-                                                申請書作成
-                                            </button>
-                                            <button
-                                                onClick={() => handleGenerateGuide(match)}
-                                                disabled={isGeneratingGuide}
-                                                className="btn-ghost flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm py-1.5 sm:py-2.5 whitespace-nowrap border-primary/30 text-primary hover:bg-primary/5"
-                                            >
-                                                {isGeneratingGuide && selectedSubsidy?.subsidy.id === match.subsidy.id ? (
-                                                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary"></div>
-                                                ) : (
-                                                    <Info className="w-3 h-3 sm:w-4 h-4" />
-                                                )}
-                                                申請ガイド
-                                            </button>
-                                            <a
-                                                href={match.subsidy.applicationUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn-ghost flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm py-1.5 sm:py-2.5 whitespace-nowrap border-border text-text-muted hover:text-text-main border"
-                                            >
-                                                <Download className="w-3 h-3 sm:w-4 h-4" />
-                                                公式サイト
-                                            </a>
+                                            <p className="text-xs text-text-secondary leading-relaxed line-clamp-2">{match.subsidy.description}</p>
                                         </div>
                                     </div>
-                                );
-                            })}
 
-                            {matches.length === 0 && !isLoading && (
-                                <div className="text-center py-20 bg-surface rounded-2xl border border-border border-dashed">
-                                    <div className="bg-surface-highlight w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <Search className="w-8 h-8 text-text-muted opacity-20" />
+                                    {/* マッチ理由 */}
+                                    <div className="flex flex-wrap gap-1 mb-3">
+                                        {match.matchReasons.map((reason, idx) => (
+                                            <span
+                                                key={idx}
+                                                className="px-1.5 py-0.5 bg-surface-highlight text-text-secondary text-[11px] rounded border border-border"
+                                            >
+                                                {reason}
+                                            </span>
+                                        ))}
                                     </div>
-                                    <h3 className="text-lg font-bold text-text-main mb-2">該当する補助金が見つかりませんでした</h3>
-                                    <p className="text-sm text-text-muted">条件を変更して再度お試しください</p>
+
+                                    {/* 詳細情報（4列1行） */}
+                                    <div className="grid grid-cols-4 gap-2 sm:gap-3 py-2.5 border-y border-border mb-3">
+                                        <div className="min-w-0">
+                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5 truncate">推定受給額</p>
+                                            <p className="text-xs sm:text-sm font-bold text-text-main tabular-nums truncate">
+                                                ¥{match.estimatedAmount.toLocaleString()}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">難易度</p>
+                                            <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ${getDifficultyColor(match.applicationDifficulty)}`}>
+                                                {match.applicationDifficulty === 'easy' ? '易' :
+                                                    match.applicationDifficulty === 'medium' ? '中' : '難'}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">採択率</p>
+                                            <p className="text-xs sm:text-sm font-bold text-text-main tabular-nums">
+                                                {match.adoptionProbability.toFixed(0)}%
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] sm:text-[11px] text-text-muted mb-0.5">期限</p>
+                                            <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block border tabular-nums ${getUrgencyColor(urgency)}`}>
+                                                残{daysUntil}日
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* 必要書類 */}
+                                    <div className="mb-3">
+                                        <p className="text-[10px] sm:text-[11px] font-medium text-text-muted mb-1">必要書類</p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {match.subsidy.requiredDocuments.map((doc, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className="px-1.5 py-0.5 bg-surface-highlight text-text-secondary text-[11px] rounded border border-border"
+                                                >
+                                                    {doc}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    </div>
+
+                                    {/* アクションボタン */}
+                                    <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
+                                        <button
+                                            onClick={() => {
+                                                setSelectedSubsidyForWizard(match);
+                                                setShowDraftWizard(true);
+                                            }}
+                                            className="px-3 sm:px-4 py-1.5 sm:py-2 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
+                                        >
+                                            申請書を作成
+                                        </button>
+                                        <button
+                                            onClick={() => handleGenerateGuide(match)}
+                                            disabled={isGeneratingGuide}
+                                            className="px-3 py-1.5 sm:py-2 bg-surface hover:bg-surface-highlight text-text-main border border-border rounded-lg text-xs font-medium transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
+                                        >
+                                            {isGeneratingGuide && selectedSubsidy?.subsidy.id === match.subsidy.id && (
+                                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary"></div>
+                                            )}
+                                            申請ガイド
+                                        </button>
+                                        <a
+                                            href={match.subsidy.applicationUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="px-3 py-1.5 sm:py-2 bg-surface hover:bg-surface-highlight text-text-secondary hover:text-text-main border border-border rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                                        >
+                                            公式サイト
+                                        </a>
+                                    </div>
                                 </div>
-                            )}
-                        </div>
+                            );
+                        })}
+
+                        {matches.length === 0 && !isLoading && (
+                            <div className="lg:col-span-2 text-center py-12 bg-surface rounded-xl border border-dashed border-border">
+                                <h3 className="text-base font-semibold text-text-main mb-1">該当する補助金が見つかりませんでした</h3>
+                                <p className="text-xs text-text-muted">条件を変更して再度お試しください</p>
+                            </div>
+                        )}
+                    </div>
 
                         {/* 申請書下書きモーダル */}
                         {applicationDraft && selectedSubsidy && (
@@ -513,7 +487,6 @@ const SubsidyMatching: React.FC = () => {
                         )}
                     </>
                 )}
-            </div>
         </div>
     );
 };

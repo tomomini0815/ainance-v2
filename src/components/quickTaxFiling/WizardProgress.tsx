@@ -40,10 +40,10 @@ const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps = DE
     }, [currentStep]);
 
     return (
-        <div className="mb-8">
+        <div>
             <div
                 ref={scrollContainerRef}
-                className="overflow-x-auto pb-4 -mx-4 px-4 md:mx-0 md:px-0 md:overflow-visible cursor-grab active:cursor-grabbing scrollbar-hide"
+                className="overflow-x-auto pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:overflow-visible cursor-grab active:cursor-grabbing scrollbar-hide"
             >
                 <div className="flex items-center min-w-max md:w-full md:justify-between px-1">
                     {steps.map((step, index) => (
@@ -69,14 +69,14 @@ const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps = DE
                                 </div>
 
                                 {/* ステップタイトル */}
-                                <div className="mt-2 text-center whitespace-nowrap">
+                                <div className="mt-1 text-center whitespace-nowrap">
                                     <div
                                         className={`text-xs md:text-sm font-medium ${step.number <= currentStep ? 'text-text-main' : 'text-text-muted'
                                             }`}
                                     >
                                         {step.title}
                                     </div>
-                                    <div className="text-[10px] md:text-xs text-text-muted mt-0.5 md:mt-1">
+                                    <div className="text-[10px] md:text-xs text-text-muted">
                                         {step.description}
                                     </div>
                                 </div>
@@ -85,7 +85,7 @@ const WizardProgress: React.FC<WizardProgressProps> = ({ currentStep, steps = DE
                             {/* 接続線 */}
                             {index < steps.length - 1 && (
                                 <div
-                                    className={`h-0.5 md:h-1 w-2 md:w-auto md:flex-1 mx-0 md:mx-2 mb-5 md:mb-8 transition-all ${step.number < currentStep
+                                    className={`h-0.5 md:h-1 w-2 md:w-auto md:flex-1 mx-0 md:mx-2 mb-5 md:mb-6 transition-all ${step.number < currentStep
                                         ? 'bg-green-500'
                                         : 'bg-border'
                                         }`}

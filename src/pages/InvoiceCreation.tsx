@@ -813,20 +813,6 @@ const InvoiceCreation: React.FC = () => {
   return (
     <div className="min-h-screen bg-background p-2 sm:p-3 md:p-4">
       <div className="max-w-6xl mx-auto">
-        {/* ヘッダー */}
-        {/* ヘッダー */}
-        <div className="flex items-center mb-6">
-          <Link to="/dashboard" className="mr-4">
-            <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-text-main">
-              {documentType === 'invoice' ? '請求書作成' : '見積書作成'}
-            </h1>
-            <p className="text-text-muted">請求書や見積書を簡単に作成・管理できます</p>
-          </div>
-        </div>
-
         {/* 文書タイプ切り替え */}
         <div className="bg-surface rounded-xl shadow-sm border border-border mb-6 overflow-hidden">
           <div>

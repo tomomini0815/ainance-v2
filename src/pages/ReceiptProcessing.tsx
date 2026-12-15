@@ -414,19 +414,7 @@ const ReceiptProcessing: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-
-
-        <div className="flex items-center mb-6">
-          <Link to="/dashboard" className="mr-4">
-            <ArrowLeft className="w-6 h-6 text-text-muted hover:text-text-main" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-text-main">レシート処理</h1>
-            <p className="text-text-muted">レシートのアップロードで簡単に取引を記録できます</p>
-          </div>
-        </div>
-
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-2">
         <div className="max-w-7xl mx-auto space-y-6 mb-5">
           {/* Upload Area and Recent Uploads Placeholder */}
           {/* アップロードエリア */}
@@ -591,14 +579,14 @@ const ReceiptProcessing: React.FC = () => {
                 </div>
               ) : (
                 filteredReceipts.map((receipt) => (
-                  <div key={receipt.id} className="bg-surface p-3 rounded-lg shadow-sm border border-border">
-                    <div className="flex justify-between items-start mb-1">
-                      <div className="flex items-start flex-1 min-w-0">
-                        <div className="mr-3 mt-1">
+                  <div key={receipt.id} className="bg-surface p-2.5 rounded-xl shadow-xs border border-border">
+                    <div className="flex justify-between items-center gap-2 mb-1">
+                      <div className="flex items-center flex-1 min-w-0">
+                        <div className="mr-2 shrink-0">
                           <TransactionIcon item={receipt.merchant} category={receipt.category} size="sm" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-text-main text-base mb-1">
+                          <div className="font-semibold text-text-main text-sm truncate">
                             {editingId === receipt.id ? (
                               <input
                                 type="text"
@@ -610,20 +598,7 @@ const ReceiptProcessing: React.FC = () => {
                                 autoFocus
                               />
                             ) : (
-                              <div>{receipt.merchant}</div>
-                            )}
-                          </div>
-                          <div className="text-sm text-text-muted">
-                            {editingId === receipt.id ? (
-                              <input
-                                type="date"
-                                value={editData.date || receipt.date}
-                                onChange={(e) => setEditData(prev => ({ ...prev, date: e.target.value }))}
-                                onClick={(e) => e.stopPropagation()}
-                                className="w-full px-2 py-1 border border-border rounded text-sm bg-background text-text-main"
-                              />
-                            ) : (
-                              <span>{receipt.date}</span>
+                              <span className="truncate block">{receipt.merchant}</span>
                             )}
                           </div>
                         </div>
@@ -639,59 +614,66 @@ const ReceiptProcessing: React.FC = () => {
                             className="w-24 px-2 py-1 border border-border rounded text-sm text-right bg-background text-text-main"
                           />
                         ) : (
-                          <div className="font-medium text-lg text-text-main">
+                          <div className="font-bold text-sm text-text-main tabular-nums">
                             ¥{receipt.amount.toLocaleString()}
                           </div>
                         )}
-                        <div className="flex justify-end gap-1 mt-1">
-                          {receipt.confidence >= 90 ? (
-                            <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                          ) : receipt.confidence >= 70 ? (
-                            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-                          ) : (
-                            <AlertTriangle className="w-3.5 h-3.5 text-yellow-500" />
-                          )}
-                        </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-                      <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-border/60">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         {editingId === receipt.id ? (
-                          <select
-                            value={editData.category || receipt.category}
-                            onChange={(e) => setEditData(prev => ({ ...prev, category: e.target.value }))}
-                            onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-[140px] px-2 py-1 border border-border rounded text-sm bg-background text-text-main"
-                          >
-                            {categories.map(cat => (
-                              <option key={cat} value={cat}>{cat}</option>
-                            ))}
-                            <option value="消耗品費">消耗品費</option>
-                            <option value="接待交際費">接待交際費</option>
-                            <option value="旅費交通費">旅費交通費</option>
-                            <option value="通信費">通信費</option>
-                            <option value="役員報酬">役員報酬</option>
-                            <option value="雜費">雜費</option>
-                          </select>
+                          <>
+                            <input
+                              type="date"
+                              value={editData.date || receipt.date}
+                              onChange={(e) => setEditData(prev => ({ ...prev, date: e.target.value }))}
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-28 px-1.5 py-1 border border-border rounded text-xs bg-background text-text-main"
+                            />
+                            <select
+                              value={editData.category || receipt.category}
+                              onChange={(e) => setEditData(prev => ({ ...prev, category: e.target.value }))}
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-24 px-1.5 py-1 border border-border rounded text-xs bg-background text-text-main"
+                            >
+                              {categories.map(cat => (
+                                <option key={cat} value={cat}>{cat}</option>
+                              ))}
+                              <option value="消耗品費">消耗品費</option>
+                              <option value="接待交際費">接待交際費</option>
+                              <option value="旅費交通費">旅費交通費</option>
+                              <option value="通信費">通信費</option>
+                              <option value="役員報酬">役員報酬</option>
+                              <option value="雜費">雜費</option>
+                            </select>
+                          </>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-highlight text-text-main border border-border">
-                            {receipt.category}
-                          </span>
+                          <>
+                            <span className="text-[10px] text-text-muted tabular-nums shrink-0">{receipt.date}</span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-highlight text-text-secondary border border-border truncate">
+                              {receipt.category}
+                            </span>
+                            <span className={`text-[10px] font-semibold tabular-nums shrink-0 ${receipt.confidence >= 90 ? 'text-primary' : receipt.confidence >= 70 ? 'text-secondary' : 'text-warning'}`}>
+                              {receipt.confidence}%
+                            </span>
+                          </>
                         )}
                       </div>
 
-                      <div className="flex gap-2.5">
+                      <div className="flex items-center gap-2.5 shrink-0">
                         {editingId === receipt.id ? (
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSave();
                             }}
-                            className="w-11 h-11 rounded-full flex items-center justify-center bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-md active:scale-95"
+                            className="tbl-mobile-btn-primary"
+                            aria-label="保存"
                             title="保存"
                           >
-                            <Save className="w-6 h-6" />
+                            <Save className="w-5 h-5" />
                           </button>
                         ) : (
                           <>
@@ -700,30 +682,33 @@ const ReceiptProcessing: React.FC = () => {
                                 e.stopPropagation();
                                 handleApprove(receipt.id);
                               }}
-                              className="w-11 h-11 rounded-full flex items-center justify-center bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-md active:scale-95"
+                              className="tbl-mobile-btn-primary"
+                              aria-label="承認"
                               title="承認"
                             >
-                              <CheckCircle className="w-6 h-6" />
+                              <CheckCircle className="w-5 h-5" />
                             </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleEdit(receipt);
                               }}
-                              className="w-11 h-11 rounded-full flex items-center justify-center bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-md active:scale-95"
+                              className="tbl-mobile-btn"
+                              aria-label="編集"
                               title="編集"
                             >
-                              <Edit className="w-6 h-6" />
+                              <Edit className="w-5 h-5" />
                             </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleReject(receipt.id);
                               }}
-                              className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-md active:scale-95"
+                              className="tbl-mobile-btn-danger"
+                              aria-label="削除"
                               title="削除"
                             >
-                              <Trash2 className="w-6 h-6" />
+                              <Trash2 className="w-5 h-5" />
                             </button>
                           </>
                         )}
@@ -735,90 +720,82 @@ const ReceiptProcessing: React.FC = () => {
             </div>
 
             {/* デスクトップ用テーブル表示 */}
-            <div className="hidden md:block bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
+            <div className="hidden md:block bg-surface border border-border rounded-xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead className="bg-surface-highlight">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-surface-highlight border-b border-border">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">日付</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">店舗名</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">金額</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">カテゴリ</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">信頼度</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider whitespace-nowrap">操作</th>
+                      <th className="px-4 py-3 text-left text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">日付</th>
+                      <th className="px-4 py-3 text-left text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">店舗名</th>
+                      <th className="px-4 py-3 text-right text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">金額</th>
+                      <th className="px-4 py-3 text-left text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">カテゴリ</th>
+                      <th className="px-4 py-3 text-left text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">信頼度</th>
+                      <th className="px-4 py-3 text-right text-[11px] font-semibold text-text-muted uppercase tracking-wider whitespace-nowrap">操作</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-border bg-surface">
                     {filteredReceipts.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-6 py-12 text-center text-text-muted">
-                          <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                          <p>処理済みのレシートはありません</p>
-                          <p className="text-sm mt-1">新しいレシートをアップロードしてください</p>
+                          <p className="text-sm font-medium text-text-secondary">処理済みのレシートはありません</p>
+                          <p className="text-xs mt-1">新しいレシートをアップロードしてください</p>
                         </td>
                       </tr>
                     ) : (
                       filteredReceipts.map((receipt) => (
                         <tr key={receipt.id} className="hover:bg-surface-highlight transition-colors">
-                          <td className="px-4 py-3 text-sm text-text-main">
-                            <span>{receipt.date}</span>
+                          <td className="px-4 py-3 text-xs text-text-secondary tabular-nums whitespace-nowrap">
+                            {receipt.date}
                           </td>
-                          <td className="px-4 py-3 text-sm text-text-main min-w-[220px]">
-                            <div className="flex items-center gap-2">
-                              <TransactionIcon item={receipt.merchant} category={receipt.category} size="sm" />
-                              <div className="flex min-w-0 flex-col">
-                                <span className="font-medium whitespace-nowrap">{receipt.merchant}</span>
-                                <span className="text-[10px] text-text-muted mt-0.5 whitespace-nowrap">{receipt.category}</span>
-                              </div>
-                            </div>
+                          <td className="px-4 py-3 text-sm font-medium text-text-main min-w-[200px] whitespace-nowrap">
+                            {receipt.merchant}
                           </td>
-                          <td className="px-4 py-3 text-sm text-text-main">
-                            <span className="font-medium text-text-main">¥{receipt.amount.toLocaleString()}</span>
+                          <td className="px-4 py-3 text-sm font-semibold text-text-main text-right tabular-nums whitespace-nowrap">
+                            ¥{receipt.amount.toLocaleString()}
                           </td>
-                          <td className="px-4 py-3 text-sm text-text-main">
-                            <span
-                              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-highlight text-text-main border border-border whitespace-nowrap"
-                            >
+                          <td className="px-4 py-3 text-xs">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-highlight text-text-secondary border border-border whitespace-nowrap">
                               {receipt.category}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-sm">
-                            <div className="flex items-center">
-                              <div className="w-16 bg-border rounded-full h-1.5 mr-2">
+                          <td className="px-4 py-3 text-xs">
+                            <div className="flex items-center gap-2">
+                              <div className="w-14 bg-surface-highlight rounded-full h-1.5 overflow-hidden">
                                 <div
-                                  className={`h-1.5 rounded-full ${receipt.confidence >= 90 ? 'bg-green-500' :
-                                    receipt.confidence >= 70 ? 'bg-yellow-500' : 'bg-red-500'
-                                    }`}
+                                  className={`h-full rounded-full ${
+                                    receipt.confidence >= 90
+                                      ? 'bg-secondary'
+                                      : receipt.confidence >= 70
+                                        ? 'bg-warning'
+                                        : 'bg-error'
+                                  }`}
                                   style={{ width: `${receipt.confidence}%` }}
-                                ></div>
+                                />
                               </div>
-                              <span className="text-[10px] text-text-muted">{receipt.confidence}%</span>
+                              <span className="text-[11px] text-text-muted tabular-nums">{receipt.confidence}%</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-sm font-medium">
-                            <div className="flex items-center gap-2">
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => handleApprove(receipt.id)}
-                                className="px-3 py-2 bg-emerald-500/10 text-emerald-500 rounded-lg hover:bg-emerald-500 hover:text-white transition-all shadow-sm flex items-center gap-1.5 text-xs font-bold whitespace-nowrap"
+                                className="tbl-btn-primary"
                                 title="登録"
                               >
-                                <CheckCircle className="w-4 h-4" />
                                 登録
                               </button>
                               <button
                                 onClick={() => handleEdit(receipt)}
-                                className="px-3 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all shadow-sm flex items-center gap-1.5 text-xs font-bold whitespace-nowrap"
+                                className="tbl-btn"
                                 title="編集"
                               >
-                                <Edit className="w-4 h-4" />
                                 編集
                               </button>
                               <button
                                 onClick={() => handleReject(receipt.id)}
-                                className="px-3 py-2 bg-rose-500/10 text-rose-500 rounded-lg hover:bg-rose-500 hover:text-white transition-all shadow-sm flex items-center gap-1.5 text-xs font-bold whitespace-nowrap"
+                                className="tbl-btn-danger"
                                 title="削除"
                               >
-                                <Trash2 className="w-4 h-4" />
                                 削除
                               </button>
                             </div>

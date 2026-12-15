@@ -1,28 +1,23 @@
 import React, { useState, useMemo } from 'react'
-import { motion } from 'framer-motion'
-import { Line } from 'react-chartjs-2'
+import { Bar } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
+  BarElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 } from 'chart.js'
-import { Calendar, PieChart, Activity } from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
 
 ChartJS.register(
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
+  BarElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 )
 
 interface RevenueChartProps {
@@ -34,6 +29,8 @@ type Period = 'monthly' | 'quarterly' | 'yearly';
 
 const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear }) => {
   const [period, setPeriod] = useState<Period>('monthly');
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   const chartData = useMemo(() => {
     const data: { [key: string]: { revenue: number; expense: number; count: number } } = {};
@@ -43,7 +40,6 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
     const effectiveYear = selectedYear || now.getFullYear();
 
     if (period === 'monthly') {
-      // 選択された年度の1月から12月を表示
       for (let m = 0; m < 12; m++) {
         const d = new Date(effectiveYear, m, 1);
         const key = `${d.getFullYear()}年${d.getMonth() + 1}月`;
@@ -51,14 +47,12 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
         data[key] = { revenue: 0, expense: 0, count: 0 };
       }
     } else if (period === 'quarterly') {
-      // 選択された年度の4四半期を表示
       for (let q = 1; q <= 4; q++) {
         const key = `${effectiveYear}年 Q${q}`;
         labels.push(key);
         data[key] = { revenue: 0, expense: 0, count: 0 };
       }
     } else if (period === 'yearly') {
-      // 選択された年度を含めた過去5年を表示
       for (let i = 4; i >= 0; i--) {
         const y = effectiveYear - i;
         const key = `${y}年`;
@@ -67,12 +61,9 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
       }
     }
 
-    // トランザクション集計
+    // トランザクション集計（既存ロジック維持）
     transactions.forEach(transaction => {
-      // 未承認（保留中）のデータは集計から除外
       if (transaction.approval_status === 'pending') return;
-
-      // 集計対象のフィルタリング（必要に応じて拡張）
 
       const amountVal = transaction.amount;
       const amount = typeof amountVal === 'number' ? amountVal : parseFloat(String(amountVal || '0').replace(/,/g, ''));
@@ -94,7 +85,6 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
         data[key].count += 1;
         let finalAmount = amount;
 
-        // 減価償却資産の場合、今期償却額を抽出
         if (transaction.tags?.includes('depreciation_asset')) {
           const depMatch = transaction.description?.match(/今期\(\d+年\)償却額:¥([\d,]+)/);
           if (depMatch) {
@@ -124,14 +114,19 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
     const profitData = labels.map(label => data[label].revenue - data[label].expense);
     const countData = labels.map(label => data[label].count);
 
+    // 月次ラベルは画面で見やすいよう「1月〜12月」に短縮表示
+    const displayLabels = period === 'monthly'
+      ? labels.map(l => l.replace(/^\d+年/, ''))
+      : labels;
+
     return {
-      labels,
+      labels: displayLabels,
       revenue: revenueData,
       expense: expenseData,
       profit: profitData,
       count: countData
     };
-  }, [transactions, period]);
+  }, [transactions, period, selectedYear]);
 
   const { labels, revenue, expense, profit, count } = chartData;
 
@@ -140,51 +135,42 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
   const totalProfit = totalRevenue - totalExpense;
   const totalCount = count.reduce((sum: number, c: number) => sum + c, 0);
 
+  // Executive Cobalt Chart Palette
+  const cobaltPrimary = isDark ? '#3B82F6' : '#1D4ED8';
+  const slateSecondary = isDark ? '#334155' : '#CBD5E1';
+  const tealAccent = isDark ? '#2DD4BF' : '#0D9488';
+  const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : '#F1F5F9';
+  const tickColor = isDark ? '#94A3B8' : '#64748B';
+
   const data = {
     labels,
     datasets: [
       {
         label: '収益',
         data: revenue,
-        borderColor: '#06b6d4',
-        backgroundColor: 'rgba(6, 182, 212, 0.15)',
-        tension: 0.4,
-        pointBackgroundColor: '#06b6d4',
-        pointBorderColor: '#fff',
-        pointBorderWidth: 2,
-        pointRadius: 0,
-        pointHoverRadius: 6,
-        pointHoverBorderWidth: 3,
-        fill: true,
+        backgroundColor: cobaltPrimary,
+        hoverBackgroundColor: isDark ? '#60A5FA' : '#1E40AF',
+        borderRadius: 4,
+        borderSkipped: false as const,
+        maxBarThickness: 22,
       },
       {
         label: '支出',
         data: expense,
-        borderColor: '#f472b6',
-        backgroundColor: 'rgba(244, 114, 182, 0.15)',
-        tension: 0.4,
-        pointBackgroundColor: '#f472b6',
-        pointBorderColor: '#fff',
-        pointBorderWidth: 2,
-        pointRadius: 0,
-        pointHoverRadius: 6,
-        pointHoverBorderWidth: 3,
-        fill: true,
+        backgroundColor: slateSecondary,
+        hoverBackgroundColor: isDark ? '#475569' : '#94A3B8',
+        borderRadius: 4,
+        borderSkipped: false as const,
+        maxBarThickness: 22,
       },
       {
         label: '利益',
         data: profit,
-        borderColor: '#10b981',
-        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-        tension: 0.4,
-        pointBackgroundColor: '#10b981',
-        pointBorderColor: '#fff',
-        pointBorderWidth: 2,
-        pointRadius: 0,
-        pointHoverRadius: 6,
-        pointHoverBorderWidth: 3,
-        fill: true,
-        borderDash: [5, 5],
+        backgroundColor: tealAccent,
+        hoverBackgroundColor: isDark ? '#5EEAD4' : '#0F766E',
+        borderRadius: 4,
+        borderSkipped: false as const,
+        maxBarThickness: 22,
       },
     ],
   };
@@ -195,207 +181,164 @@ const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, selectedYear 
     plugins: {
       legend: {
         position: 'top' as const,
+        align: 'end' as const,
         labels: {
           usePointStyle: true,
-          boxWidth: 9, // 12pxと6pxの中間
-          boxHeight: 9, // 12pxと6pxの中間
-          padding: 20,
-          color: '#94a3b8', // Slate 400
+          pointStyle: 'rectRounded',
+          boxWidth: 8,
+          boxHeight: 8,
+          padding: 16,
+          color: tickColor,
           font: {
-            size: 12,
-            family: 'Inter',
+            size: 11.5,
+            family: 'Inter, Noto Sans JP, sans-serif',
+            weight: 500 as const,
           },
         },
       },
       tooltip: {
         mode: 'index' as const,
         intersect: false,
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-        titleColor: '#f8fafc',
-        bodyColor: '#e2e8f0',
+        backgroundColor: '#0F172A',
+        titleColor: '#F8FAFC',
+        bodyColor: '#E2E8F0',
         borderColor: 'rgba(255, 255, 255, 0.1)',
         borderWidth: 1,
         padding: 10,
+        cornerRadius: 8,
         callbacks: {
           label: function (context: any) {
-            let label = context.dataset.label || '';
-            if (label) {
-              label += ': ';
-            }
-            if (context.parsed.y !== null) {
-              label += context.parsed.y.toLocaleString() + '円';
-            }
-            return label;
+            const label = context.dataset.label || '';
+            const val = context.parsed.y !== null ? context.parsed.y.toLocaleString() : '0';
+            return ` ${label}: ¥${val}`;
           }
         }
       },
     },
     scales: {
       x: {
-        display: true,
         grid: {
           display: false,
-          color: 'rgba(255, 255, 255, 0.05)',
+        },
+        border: {
+          display: false,
         },
         ticks: {
-          color: '#64748b',
+          color: tickColor,
           font: {
             size: 11,
+            family: 'Inter, Noto Sans JP, sans-serif',
           },
         },
       },
       y: {
-        display: true,
+        grace: '8%',
         grid: {
-          color: 'rgba(255, 255, 255, 0.05)',
+          color: gridColor,
+        },
+        border: {
+          display: false,
         },
         ticks: {
-          color: '#64748b',
+          color: tickColor,
           font: {
             size: 11,
+            family: 'Inter, sans-serif',
           },
           callback: function (value: any) {
-            if (value >= 1000000) return value / 1000000 + 'M';
-            if (value >= 1000) return value / 1000 + 'k';
+            const num = Number(value);
+            if (Math.abs(num) >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+            if (Math.abs(num) >= 10000) return `${Math.round(num / 10000)}万`;
+            if (Math.abs(num) >= 1000) return `${Math.round(num / 1000)}k`;
             return value;
           },
         },
       },
     },
     interaction: {
-      mode: 'nearest' as const,
-      axis: 'x' as const,
+      mode: 'index' as const,
       intersect: false,
     },
-  }
+  };
 
   return (
-    <div className="bg-white dark:bg-surface rounded-2xl p-5 border border-border shadow-sm transition-all duration-200 hover:shadow-md h-full flex flex-col">
-      <div className="flex flex-wrap items-center justify-between mb-4 gap-2">
-        <h3 className="text-sm sm:text-lg font-semibold text-text-main whitespace-nowrap">
-          収益・支出・利益推移 {selectedYear ? `(${selectedYear}年度)` : ''}
-        </h3>
-        <div className="flex p-1 bg-surface-highlight rounded-xl w-fit">
+    <div className="bg-surface rounded-xl p-3.5 sm:p-5 border border-border shadow-xs h-full flex flex-col min-w-0 overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
+        <div>
+          <h3 className="text-sm sm:text-base font-semibold text-text-main tracking-tight">
+            収益・支出・利益推移 {selectedYear ? `(${selectedYear}年度)` : ''}
+          </h3>
+          <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 hidden sm:block">
+            期間別のキャッシュフロー比較
+          </p>
+        </div>
+        <div className="grid grid-cols-3 sm:inline-flex p-0.5 bg-surface-highlight border border-border rounded-lg w-full sm:w-fit">
           <button
             onClick={() => setPeriod('monthly')}
-            className={`whitespace-nowrap text-xs px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${period === 'monthly' ? 'bg-white dark:bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}
+            className={`whitespace-nowrap text-xs px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md font-medium transition-colors text-center ${
+              period === 'monthly'
+                ? 'bg-surface text-text-main font-semibold shadow-xs'
+                : 'text-text-secondary hover:text-text-main'
+            }`}
           >
-            <Calendar className="w-3.5 h-3.5" />
             月次
           </button>
           <button
             onClick={() => setPeriod('quarterly')}
-            className={`whitespace-nowrap text-xs px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${period === 'quarterly' ? 'bg-white dark:bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}
+            className={`whitespace-nowrap text-xs px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md font-medium transition-colors text-center ${
+              period === 'quarterly'
+                ? 'bg-surface text-text-main font-semibold shadow-xs'
+                : 'text-text-secondary hover:text-text-main'
+            }`}
           >
-            <PieChart className="w-3.5 h-3.5" />
             四半期
           </button>
           <button
             onClick={() => setPeriod('yearly')}
-            className={`whitespace-nowrap text-xs px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${period === 'yearly' ? 'bg-white dark:bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}
+            className={`whitespace-nowrap text-xs px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md font-medium transition-colors text-center ${
+              period === 'yearly'
+                ? 'bg-surface text-text-main font-semibold shadow-xs'
+                : 'text-text-secondary hover:text-text-main'
+            }`}
           >
-            <Activity className="w-3.5 h-3.5" />
             年次
           </button>
         </div>
       </div>
 
-      <div className="chart-container h-64 w-full flex-shrink-0">
-        <Line data={data} options={options} />
+      <div className="chart-container h-48 sm:h-64 w-full flex-shrink-0">
+        <Bar data={data} options={options} />
       </div>
 
-      <div className="mt-6">
-        <h4 className="text-sm font-black text-text-main mb-4 flex items-center gap-2.5">
-          <div className="w-1.5 h-4 bg-primary rounded-full shadow-sm shadow-primary/30" />
-          統計データ
-        </h4>
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            {
-              id: 'count',
-              icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              ),
-              label: '総取引数',
-              period: period === 'yearly' ? '過去5年' : '過去1年',
-              value: `${totalCount}件`,
-              color: 'from-blue-500/10 to-indigo-500/10',
-              iconColor: 'bg-blue-500/15 text-blue-500',
-              borderColor: 'border-blue-500/20'
-            },
-            {
-              id: 'revenue',
-              icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-              ),
-              label: '総収益',
-              period: period === 'yearly' ? '過去5年' : '過去1年',
-              value: `¥${totalRevenue.toLocaleString()}`,
-              color: 'from-cyan-500/10 to-blue-500/10',
-              iconColor: 'bg-cyan-500/15 text-cyan-500',
-              borderColor: 'border-cyan-500/20'
-            },
-            {
-              id: 'expense',
-              icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-                </svg>
-              ),
-              label: '総支出',
-              period: period === 'yearly' ? '過去5年' : '過去1年',
-              value: `¥${totalExpense.toLocaleString()}`,
-              color: 'from-pink-500/10 to-red-500/10',
-              iconColor: 'bg-pink-500/15 text-pink-500',
-              borderColor: 'border-pink-500/20'
-            },
-            {
-              id: 'profit',
-              icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 9.5V17" />
-                  <path d="M12 9.5 8 5" />
-                  <path d="M12 9.5 16 5" />
-                  <path d="M9 12h6" />
-                  <path d="M9 15h6" />
-                </svg>
-              ),
-              label: '純利益',
-              period: period === 'yearly' ? '過去5年' : '過去1年',
-              value: `¥${totalProfit.toLocaleString()}`,
-              color: 'from-emerald-500/10 to-green-500/10',
-              iconColor: 'bg-emerald-500/15 text-emerald-500',
-              borderColor: 'border-emerald-500/20'
-            }
-          ].map((metric, index) => (
-            <motion.div
-              key={metric.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className={`relative overflow-hidden bg-gradient-to-br ${metric.color} p-2.5 rounded-xl border ${metric.borderColor} shadow-sm backdrop-blur-sm group hover:scale-[1.02] transition-transform flex flex-col justify-between min-h-[84px]`}
-            >
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className={`p-1.5 rounded-lg ${metric.iconColor} shrink-0`}>
-                    {React.cloneElement(metric.icon as React.ReactElement, { className: 'w-3.5 h-3.5' })}
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <p className="text-[10px] text-slate-900 dark:text-white font-bold truncate leading-tight">{metric.label}</p>
-                    <p className="text-[8px] text-gray-400 truncate uppercase tracking-tighter">{metric.period}</p>
-                  </div>
-                </div>
-                <p className="text-base font-black text-text-main truncate tracking-tight">{metric.value}</p>
-              </div>
-              {/* Background design elements */}
-              <div className={`absolute -right-3 -bottom-3 w-10 h-10 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-500 ${metric.id === 'revenue' ? 'bg-cyan-500' : metric.id === 'expense' ? 'bg-pink-500' : metric.id === 'profit' ? 'bg-emerald-500' : 'bg-blue-500'}`} />
-            </motion.div>
-          ))}
+      {/* Executive Cobalt Summary Strip */}
+      <div className="mt-5 pt-4 border-t border-border">
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+            統計サマリー（{period === 'yearly' ? '過去5年' : `${selectedYear || new Date().getFullYear()}年度`}）
+          </h4>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="bg-surface-highlight border border-border rounded-lg p-3">
+            <span className="block text-[11px] font-medium text-text-muted mb-1">総取引数</span>
+            <p className="text-base font-bold text-text-main tabular-nums">{totalCount.toLocaleString()}件</p>
+          </div>
+
+          <div className="bg-surface-highlight border border-border rounded-lg p-3">
+            <span className="block text-[11px] font-medium text-text-muted mb-1">総収益</span>
+            <p className="text-base font-bold text-text-main tabular-nums">¥{totalRevenue.toLocaleString()}</p>
+          </div>
+
+          <div className="bg-surface-highlight border border-border rounded-lg p-3">
+            <span className="block text-[11px] font-medium text-text-muted mb-1">総支出</span>
+            <p className="text-base font-bold text-text-main tabular-nums">¥{totalExpense.toLocaleString()}</p>
+          </div>
+
+          <div className="bg-surface-highlight border border-border rounded-lg p-3">
+            <span className="block text-[11px] font-medium text-text-muted mb-1">純利益</span>
+            <p className={`text-base font-bold tabular-nums ${totalProfit >= 0 ? 'text-secondary' : 'text-error'}`}>
+              {totalProfit < 0 ? '-' : ''}¥{Math.abs(totalProfit).toLocaleString()}
+            </p>
+          </div>
         </div>
       </div>
     </div>

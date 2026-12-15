@@ -321,68 +321,43 @@ const TransactionHistory: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
-        {/* ヘッダー */}
-        <div className="flex flex-row justify-between items-center mb-6 gap-4">
-          <div className="flex items-center">
-            <Link to="/dashboard" className="mr-3 p-1.5 rounded-lg hover:bg-surface-highlight transition-colors">
-              <ArrowLeft className="w-5 h-5 text-text-muted hover:text-text-main" />
-            </Link>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-text-main">取引履歴</h1>
-              <p className="hidden sm:block text-xs text-text-muted mt-0.5">すべての取引履歴を確認・管理できます</p>
-            </div>
-          </div>
+    <div className="min-h-dvh bg-background">
+      <main className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
+        {/* アクションバー */}
+        <div className="flex justify-end items-center mb-2.5 sm:mb-4">
           <button
             onClick={() => setShowCreateForm(true)}
-            className="btn-primary flex items-center px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+            className="btn-primary flex items-center px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm whitespace-nowrap"
           >
-            <Plus className="w-4 h-4 mr-1.5" />
+            <Plus className="w-4 h-4 mr-1" />
             新規取引
           </button>
         </div>
 
-        {/* 統計カード */}
-        <div className="bg-surface rounded-xl shadow-sm p-2 border border-border hover:shadow-md transition-shadow mb-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-            <div className="border border-border rounded-lg p-2">
-              <div className="flex items-center justify-between">
-                <div className="text-[10px] font-medium text-text-muted">総取引数</div>
-                <div className="rounded-lg bg-primary/5 p-1">
-                  <FileText className="w-3.5 h-3.5 text-primary" />
-                </div>
-              </div>
-              <div className="text-base sm:text-lg font-bold text-primary mt-0.5">{stats.total}</div>
+        {/* 統計カード（Executive Cobalt モノクロ統一） */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-3 sm:mb-5">
+          <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-4 shadow-xs">
+            <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1">総取引数</div>
+            <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight">
+              {stats.total.toLocaleString()}<span className="text-[11px] sm:text-xs font-medium text-text-muted ml-0.5 sm:ml-1">件</span>
             </div>
-            <div className="border border-border rounded-lg p-2">
-              <div className="flex items-center justify-between">
-                <div className="text-[10px] font-medium text-text-muted">収入</div>
-                <div className="rounded-lg bg-green-500/5 p-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-green-500" />
-                </div>
-              </div>
-              <div className="text-base sm:text-lg font-bold text-green-500 mt-0.5">{stats.income.toLocaleString()}円</div>
+          </div>
+          <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-4 shadow-xs">
+            <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1">収入合計</div>
+            <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+              ¥{stats.income.toLocaleString()}
             </div>
-            <div className="border border-border rounded-lg p-2">
-              <div className="flex items-center justify-between">
-                <div className="text-[10px] font-medium text-text-muted">支出</div>
-                <div className="rounded-lg bg-red-500/5 p-1">
-                  <TrendingDown className="w-3.5 h-3.5 text-red-500" />
-                </div>
-              </div>
-              <div className="text-base sm:text-lg font-bold text-red-500 mt-0.5">{stats.expense.toLocaleString()}円</div>
+          </div>
+          <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-4 shadow-xs">
+            <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1">支出合計</div>
+            <div className="text-base sm:text-2xl font-bold text-text-main tabular-nums tracking-tight truncate">
+              ¥{stats.expense.toLocaleString()}
             </div>
-            <div className="border border-border rounded-lg p-2">
-              <div className="flex items-center justify-between">
-                <div className="text-[10px] font-medium text-text-muted">収支</div>
-                <div className={`rounded-lg p-1 ${stats.balance >= 0 ? 'bg-green-500/5' : 'bg-red-500/5'}`}>
-                  <JapaneseYen className={`w-3.5 h-3.5 ${stats.balance >= 0 ? 'text-green-500' : 'text-red-500'}`} />
-                </div>
-              </div>
-              <div className={`text-base sm:text-lg font-bold mt-0.5 ${stats.balance >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                {stats.balance.toLocaleString()}円
-              </div>
+          </div>
+          <div className="bg-surface border border-border rounded-xl p-2.5 sm:p-4 shadow-xs">
+            <div className="text-[11px] sm:text-xs font-medium text-text-secondary mb-1">収支バランス</div>
+            <div className={`text-base sm:text-2xl font-bold tabular-nums tracking-tight truncate ${stats.balance >= 0 ? 'text-secondary' : 'text-error'}`}>
+              {stats.balance < 0 ? '-' : ''}¥{Math.abs(stats.balance).toLocaleString()}
             </div>
           </div>
         </div>
@@ -529,20 +504,19 @@ const TransactionHistory: React.FC = () => {
         <div className="bg-surface rounded-xl shadow-sm border border-border overflow-hidden">
           {/* モバイル: カード表示 */}
           <div className="block md:hidden divide-y divide-border">
-            {/* モバイル用タブ切り替え (元のデザインを維持) */}
-            <div className="p-3 border-b border-border bg-surface-highlight/30">
-              <div className="flex bg-surface-highlight p-1 rounded-xl border border-border w-full">
+            {/* モバイル用タブ切り替え */}
+            <div className="p-2 border-b border-border bg-surface-highlight/30">
+              <div className="grid grid-cols-2 bg-surface-highlight p-0.5 rounded-lg border border-border w-full">
                 <button
                   onClick={() => {
                     setViewMode('all');
                     setCurrentPage(1);
                   }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === 'all'
-                    ? 'bg-surface text-primary shadow-sm'
-                    : 'text-text-muted hover:text-text-main'
+                  className={`flex items-center justify-center py-1.5 text-xs rounded-md transition-colors ${viewMode === 'all'
+                    ? 'bg-surface text-text-main font-semibold shadow-xs'
+                    : 'text-text-secondary hover:text-text-main font-medium'
                     }`}
                 >
-                  <List className="w-3.5 h-3.5" />
                   全ての取引
                 </button>
                 <button
@@ -550,12 +524,11 @@ const TransactionHistory: React.FC = () => {
                     setViewMode('depreciation');
                     setCurrentPage(1);
                   }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-1.5 text-xs font-bold rounded-lg transition-all ${viewMode === 'depreciation'
-                    ? 'bg-surface text-primary shadow-sm'
-                    : 'text-text-muted hover:text-text-main'
+                  className={`flex items-center justify-center py-1.5 text-xs rounded-md transition-colors ${viewMode === 'depreciation'
+                    ? 'bg-surface text-text-main font-semibold shadow-xs'
+                    : 'text-text-secondary hover:text-text-main font-medium'
                     }`}
                 >
-                  <Activity className="w-3.5 h-3.5" />
                   減価償却資産
                 </button>
               </div>
@@ -564,10 +537,10 @@ const TransactionHistory: React.FC = () => {
               paginatedTransactions.map((transaction) => (
                 <div
                   key={transaction.id}
-                  className="p-4 hover:bg-surface-highlight/50 transition-colors"
+                  className="px-3 py-2.5 hover:bg-surface-highlight/50 transition-colors"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center min-w-0 flex-1">
                       <input
                         type="checkbox"
                         checked={selectedTransactions.includes(transaction.id)}
@@ -576,62 +549,53 @@ const TransactionHistory: React.FC = () => {
                           toggleSelectTransaction(transaction.id)
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded border-border text-primary focus:ring-primary h-4 w-4 bg-background mr-3"
+                        className="rounded border-border text-primary focus:ring-primary h-4 w-4 bg-background mr-2 shrink-0"
                       />
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-medium uppercase tracking-wider">
-                        <Calendar className="w-2.5 h-2.5 opacity-40" />
-                        <span>
-                          {new Date(transaction.date).toLocaleDateString('ja-JP', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric'
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center flex-1 min-w-0">
                       <TransactionIcon item={transaction.item} category={transaction.category} size="sm" />
-                      <div className="flex flex-wrap items-center gap-2 min-w-0 ml-2">
-                        <div className="font-medium text-text-main truncate text-sm">{transaction.item}</div>
+                      <div className="flex items-center gap-1.5 min-w-0 ml-2">
+                        <div className="font-semibold text-text-main truncate text-xs sm:text-sm">{transaction.item}</div>
                         {transaction.recurring && (
-                          <div className="flex items-center gap-1 px-1 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold border border-primary/20 shrink-0">
+                          <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-primary/10 text-primary text-[9px] font-bold shrink-0">
                             <Repeat className="w-2.5 h-2.5" />
-                            <span>{{
+                            {{
                               'daily': '毎日',
                               'weekly': '毎週',
                               'monthly': '毎月',
                               'yearly': '毎年'
-                            }[transaction.recurring_frequency || 'monthly']}</span>
-                          </div>
+                            }[transaction.recurring_frequency || 'monthly']}
+                          </span>
                         )}
                       </div>
                     </div>
-                    <div className="text-right ml-3 shrink-0">
-                      <div className={`font-bold text-sm ${transaction.type === 'income' ? 'text-green-500' : 'text-text-main'}`}>
-                        {transaction.type === 'expense' ? '-' : transaction.type === 'income' ? '+' : ''}{transaction.amount.toLocaleString()}円
-                      </div>
+                    <div className={`font-bold text-sm tabular-nums shrink-0 ${transaction.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
+                      {transaction.type === 'expense' ? '-' : transaction.type === 'income' ? '+' : ''}¥{transaction.amount.toLocaleString()}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between mt-2.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 shrink-0" /> {/* Spacer for alignment */}
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-highlight text-text-secondary border border-border truncate">
+                  <div className="flex items-center justify-between pl-6 gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[10px] text-text-muted tabular-nums shrink-0">
+                        {new Date(transaction.date).toLocaleDateString('ja-JP', {
+                          year: 'numeric',
+                          month: '2-digit',
+                          day: '2-digit'
+                        })}
+                      </span>
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-highlight text-text-secondary border border-border truncate">
                         {transaction.category}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
                           setEditingTransaction(transaction)
                           setShowCreateForm(true)
                         }}
-                        className="w-11 h-11 rounded-full flex items-center justify-center bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-md active:scale-95"
+                        className="tbl-mobile-btn"
+                        aria-label="編集"
+                        title="編集"
                       >
                         <Edit className="w-5 h-5" />
                       </button>
@@ -640,7 +604,9 @@ const TransactionHistory: React.FC = () => {
                           e.stopPropagation()
                           deleteTransaction(transaction.id)
                         }}
-                        className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-md active:scale-95"
+                        className="tbl-mobile-btn-danger"
+                        aria-label="削除"
+                        title="削除"
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
@@ -667,11 +633,11 @@ const TransactionHistory: React.FC = () => {
                   setCurrentPage(1);
                 }}
                 className={`flex items-center gap-2.5 px-6 py-2 text-xs font-medium rounded-full transition-all duration-300 ${viewMode === 'all'
-                  ? 'bg-slate-100 dark:bg-[#1e293b] text-primary dark:text-indigo-400 shadow-sm'
+                  ? 'bg-surface text-primary shadow-xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
                   }`}
               >
-                <Wallet className={`w-4 h-4 ${viewMode === 'all' ? 'text-primary dark:text-indigo-400' : 'text-slate-400'}`} />
+                <Wallet className={`w-4 h-4 ${viewMode === 'all' ? 'text-primary' : 'text-text-muted'}`} />
                 <span>全ての取引</span>
               </button>
               <button
@@ -680,34 +646,34 @@ const TransactionHistory: React.FC = () => {
                   setCurrentPage(1);
                 }}
                 className={`flex items-center gap-2.5 px-6 py-2 text-xs font-medium rounded-full transition-all duration-300 ${viewMode === 'depreciation'
-                  ? 'bg-slate-100 dark:bg-[#1e293b] text-primary dark:text-indigo-400 shadow-sm'
+                  ? 'bg-surface text-primary shadow-xs'
                   : 'text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
                   }`}
               >
-                <Clock className={`w-4 h-4 ${viewMode === 'depreciation' ? 'text-primary dark:text-indigo-400' : 'text-slate-500'}`} />
+                <Clock className={`w-4 h-4 ${viewMode === 'depreciation' ? 'text-primary' : 'text-text-muted'}`} />
                 <span className={viewMode === 'depreciation' ? '' : 'opacity-75'}>減価償却資産</span>
               </button>
             </div>
 
             <table className="min-w-full divide-y divide-border">
-              <thead className="bg-slate-50 dark:bg-[#2a3245]">
+              <thead className="bg-surface-highlight border-b border-border">
                 <tr>
                   <th className="px-4 py-3 text-left w-12">
                     <input
                       type="checkbox"
                       checked={selectedTransactions.length === paginatedTransactions.length && paginatedTransactions.length > 0}
                       onChange={toggleSelectAll}
-                      className="rounded border-border text-primary focus:ring-primary h-4 w-4 bg-background"
+                      className="rounded border-border text-primary focus:ring-primary h-4 w-4 bg-surface"
                     />
                   </th>
-                  <th className="px-4 py-3 text-left text-[10px] font-medium text-text-muted uppercase tracking-wider">項目</th>
-                  <th className="px-4 py-3 text-right text-[10px] font-medium text-text-muted uppercase tracking-wider">金額</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold text-text-muted uppercase tracking-wider">項目</th>
+                  <th className="px-4 py-3 text-right text-[11px] font-semibold text-text-muted uppercase tracking-wider">金額</th>
                   {viewMode === 'depreciation' && (
-                    <th className="px-4 py-3 text-right text-[10px] font-medium text-text-muted uppercase tracking-wider">取得価額</th>
+                    <th className="px-4 py-3 text-right text-[11px] font-semibold text-text-muted uppercase tracking-wider">取得価額</th>
                   )}
-                  <th className="px-4 py-3 text-center text-[10px] font-medium text-text-muted uppercase tracking-wider hidden sm:table-cell">日付</th>
-                  <th className="px-4 py-3 text-center text-[10px] font-medium text-text-muted uppercase tracking-wider">カテゴリ</th>
-                  <th className="px-4 py-3 text-center text-[10px] font-medium text-text-muted uppercase tracking-wider">操作</th>
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-text-muted uppercase tracking-wider hidden sm:table-cell">日付</th>
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-text-muted uppercase tracking-wider">カテゴリ</th>
+                  <th className="px-4 py-3 text-right text-[11px] font-semibold text-text-muted uppercase tracking-wider">操作</th>
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-border">
@@ -724,32 +690,23 @@ const TransactionHistory: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-left">
                         <div className="flex items-center gap-2 min-w-0">
-                          <TransactionIcon item={transaction.item} category={transaction.category} size="xs" />
-                          <div className="flex flex-col min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-text-main truncate max-w-[200px]" title={transaction.item}>
-                                {transaction.item}
-                              </span>
-                              {transaction.recurring && (
-                                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold border border-primary/20 shrink-0">
-                                  <Repeat className="w-2.5 h-2.5" />
-                                  <span>{{
-                                    'daily': '毎日',
-                                    'weekly': '毎週',
-                                    'monthly': '毎月',
-                                    'yearly': '毎年'
-                                  }[transaction.recurring_frequency || 'monthly']}</span>
-                                </div>
-                              )}
-                            </div>
-                            <span className="text-[10px] text-text-muted truncate max-w-[200px] font-medium">
-                              {transaction.category}
+                          <span className="text-sm font-medium text-text-main truncate max-w-[240px]" title={transaction.item}>
+                            {transaction.item}
+                          </span>
+                          {transaction.recurring && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary text-[10px] font-medium border border-border shrink-0">
+                              <Repeat className="w-2.5 h-2.5" />
+                              {{
+                                'daily': '毎日',
+                                'weekly': '毎週',
+                                'monthly': '毎月',
+                                'yearly': '毎年'
+                              }[transaction.recurring_frequency || 'monthly']}
                             </span>
-                          </div>
+                          )}
                         </div>
-
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap text-right text-sm font-bold text-text-main">
+                      <td className={`px-4 py-3 whitespace-nowrap text-right text-sm font-semibold tabular-nums ${transaction.type === 'income' ? 'text-secondary' : 'text-text-main'}`}>
                         {(() => {
                           if (transaction.tags?.includes('depreciation_asset')) {
                             const newMatch = transaction.description?.match(/今期\(\d+年\)償却額:¥([\d,]+)/);
@@ -785,35 +742,33 @@ const TransactionHistory: React.FC = () => {
                           })()}
                         </td>
                       )}
-                      <td className="px-4 py-2.5 whitespace-nowrap text-center text-[11px] text-text-muted hidden sm:table-cell">
+                      <td className="px-4 py-3 whitespace-nowrap text-center text-xs text-text-muted tabular-nums hidden sm:table-cell">
                         {new Date(transaction.date).toLocaleDateString('ja-JP', {
                           year: 'numeric',
                           month: 'short',
                           day: 'numeric'
                         })}
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap text-center">
-                        <span className="whitespace-nowrap px-2 py-0.5 inline-flex text-[10px] leading-4 font-medium rounded-full bg-slate-500/10 text-text-secondary">
+                      <td className="px-4 py-3 whitespace-nowrap text-center">
+                        <span className="whitespace-nowrap px-2 py-0.5 inline-flex text-[11px] font-medium rounded-md bg-surface-highlight text-text-secondary border border-border">
                           {transaction.category}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap text-sm font-medium text-center">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="px-4 py-3 whitespace-nowrap text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => {
                               setEditingTransaction(transaction)
                               setShowCreateForm(true)
                             }}
-                            className="px-3 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all shadow-sm flex items-center gap-1 text-sm whitespace-nowrap"
+                            className="tbl-btn"
                           >
-                            <Edit className="w-4 h-4" />
                             編集
                           </button>
                           <button
                             onClick={() => deleteTransaction(transaction.id)}
-                            className="px-3 py-2 bg-rose-500/10 text-rose-500 rounded-lg hover:bg-rose-500 hover:text-white transition-all shadow-sm flex items-center gap-1 text-sm whitespace-nowrap"
+                            className="tbl-btn-danger"
                           >
-                            <Trash2 className="w-4 h-4" />
                             削除
                           </button>
                         </div>
@@ -843,8 +798,8 @@ const TransactionHistory: React.FC = () => {
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
                   className={`p-2 rounded-lg transition-colors ${currentPage === 1
-                    ? 'text-gray-300 cursor-not-allowed'
-                    : 'text-text-muted hover:text-text-secondary hover:bg-surface-highlight'
+                    ? 'text-text-disabled cursor-not-allowed'
+                    : 'text-text-muted hover:text-text-main hover:bg-surface-highlight'
                     }`}
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -865,9 +820,9 @@ const TransactionHistory: React.FC = () => {
                       <button
                         key={pageNumber}
                         onClick={() => setCurrentPage(pageNumber)}
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium transition-all ${currentPage === pageNumber
-                          ? 'bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary/90'
-                          : 'bg-surface text-text-muted hover:bg-surface-highlight hover:text-text-main border border-border'
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors tabular-nums ${currentPage === pageNumber
+                          ? 'text-primary font-bold border border-primary bg-transparent'
+                          : 'text-text-muted font-medium hover:text-text-main hover:bg-surface-highlight border border-transparent bg-transparent'
                           }`}
                       >
                         {pageNumber}
@@ -890,8 +845,8 @@ const TransactionHistory: React.FC = () => {
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
                   className={`p-2 rounded-lg transition-colors ${currentPage === totalPages
-                    ? 'text-gray-300 cursor-not-allowed'
-                    : 'text-text-muted hover:text-text-secondary hover:bg-surface-highlight'
+                    ? 'text-text-disabled cursor-not-allowed'
+                    : 'text-text-muted hover:text-text-main hover:bg-surface-highlight'
                     }`}
                 >
                   <ChevronRight className="w-4 h-4" />

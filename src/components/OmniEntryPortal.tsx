@@ -37,27 +37,37 @@ const OmniEntryPortal: React.FC<OmniEntryPortalProps> = ({ onClose, onSuccess })
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-            <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+        <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150"
+            onClick={onClose}
+        >
+            <div
+                className="bg-surface border-t sm:border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-hidden shadow-xl flex flex-col"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* モバイル用ドラッグハンドル */}
+                <div className="sm:hidden flex justify-center pt-2 pb-0.5">
+                    <div className="w-9 h-1 rounded-full bg-border-strong" />
+                </div>
+
                 {/* Header */}
-                <div className="p-4 border-b border-border flex items-center justify-between bg-surface/50">
+                <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-border flex items-center justify-between bg-surface">
                     <div>
-                        <h2 className="text-xl font-bold text-text-main flex items-center gap-2">
-                            <Sparkles className="w-5 h-5 text-primary" />
+                        <h2 className="text-base sm:text-lg font-bold text-text-main tracking-tight">
                             取引を記録する
                         </h2>
-                        <p className="text-sm text-text-muted mt-1">取引内容を入力してください</p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-lg hover:bg-surface-highlight transition-colors"
+                        className="p-1.5 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-highlight transition-colors"
+                        aria-label="閉じる"
                     >
-                        <X className="w-5 h-5 text-text-muted" />
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto px-4 pb-4 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto px-3.5 sm:px-5 pt-3 custom-scrollbar">
                     <TransactionForm onSubmit={handleManualSubmit} onCancel={onClose} />
                 </div>
             </div>
