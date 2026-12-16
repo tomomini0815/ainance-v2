@@ -208,7 +208,7 @@ const Step2Income: React.FC<Step2IncomeProps> = ({ data, onChange, onNext, onBac
                         : 'bg-surface-elevated text-text-muted cursor-not-allowed'
                         }`}
                 >
-                    次へ進む
+                    次へ
                 </button>
             </div>
         </div>

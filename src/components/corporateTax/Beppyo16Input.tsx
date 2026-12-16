@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CorporateTaxInputData, DepreciationAssetItem } from '../../types/corporateTaxInput';
 import { Plus, Trash2, Box } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { MoneyInput } from '../common/MoneyInput';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
     data: CorporateTaxInputData;
@@ -33,13 +34,21 @@ export const Beppyo16Input: React.FC<Props> = ({ data, onChange }) => {
         });
     };
 
+    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+
     const handleRemoveItem = (id: string) => {
+        setDeleteTargetId(id);
+    };
+
+    const handleConfirmRemove = () => {
+        if (!deleteTargetId) return;
         onChange({
             beppyo16: {
                 ...beppyo16,
-                assets: beppyo16.assets.filter(item => item.id !== id)
+                assets: beppyo16.assets.filter(item => item.id !== deleteTargetId)
             }
         });
+        setDeleteTargetId(null);
     };
 
     const handleItemChange = (id: string, field: keyof DepreciationAssetItem, value: any) => {
@@ -97,17 +106,17 @@ export const Beppyo16Input: React.FC<Props> = ({ data, onChange }) => {
                                     className="w-full p-2 border border-border rounded focus:ring-2 focus:ring-primary focus:border-transparent bg-surface"
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="min-w-0">
                                     <label className="text-xs text-text-muted block mb-1">取得日</label>
                                     <input
                                         type="date"
                                         value={item.acquisitionDate}
                                         onChange={(e) => handleItemChange(item.id, 'acquisitionDate', e.target.value)}
-                                        className="w-full p-2 border border-border rounded focus:ring-2 focus:ring-primary focus:border-transparent bg-surface"
+                                        className="w-full max-w-full min-w-0 p-2 border border-border rounded focus:ring-2 focus:ring-primary focus:border-transparent bg-surface"
                                     />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label className="text-xs text-text-muted block mb-1">取得価額</label>
                                     <MoneyInput
                                         value={item.acquisitionCost}
@@ -189,7 +198,7 @@ export const Beppyo16Input: React.FC<Props> = ({ data, onChange }) => {
                                                     type="date"
                                                     value={item.acquisitionDate}
                                                     onChange={(e) => handleItemChange(item.id, 'acquisitionDate', e.target.value)}
-                                                    className="w-full p-2 border border-border rounded focus:ring-2 focus:ring-primary focus:border-transparent bg-surface"
+                                                    className="w-full max-w-full min-w-0 p-2 border border-border rounded focus:ring-2 focus:ring-primary focus:border-transparent bg-surface"
                                                 />
                                             </td>
                                             <td className="px-4 py-2">
@@ -254,6 +263,19 @@ export const Beppyo16Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                 </div>
             )}
+
+            <ConfirmDialog
+                isOpen={deleteTargetId !== null}
+                title="資産を削除しますか？"
+                message={
+                    deleteTargetId
+                        ? `「${beppyo16.assets.find(a => a.id === deleteTargetId)?.name || 'この資産'}」を削除します。`
+                        : ''
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemove}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

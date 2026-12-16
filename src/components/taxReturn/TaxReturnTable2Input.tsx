@@ -391,11 +391,11 @@ export const TaxReturnTable2Input: React.FC<TaxReturnTable2InputProps> = ({ data
                                     })}
                                 />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <label className="text-xs text-text-muted">生年月日</label>
                                 <input
                                     type="date"
-                                    className="input-base py-1.5"
+                                    className="input-base max-w-full min-w-0 py-1.5"
                                     value={data.family_details.spouse.birth_date}
                                     onChange={(e) => onChange({
                                         family_details: {
@@ -437,11 +437,11 @@ export const TaxReturnTable2Input: React.FC<TaxReturnTable2InputProps> = ({ data
                                     onChange={(e) => handleUpdateDependent(index, { ...item, relationship: e.target.value })}
                                 />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <label className="text-xs text-text-muted">生年月日</label>
                                 <input
                                     type="date"
-                                    className="input-base py-1.5"
+                                    className="input-base max-w-full min-w-0 py-1.5"
                                     value={item.birth_date}
                                     onChange={(e) => handleUpdateDependent(index, { ...item, birth_date: e.target.value })}
                                 />

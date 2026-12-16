@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { findPotentialDuplicates } from '../utils/duplicateCheckUtils';
 import { STANDARD_CATEGORIES, determineCategoryByKeyword, getCategoryType, standardizeItemName } from '../services/keywordCategoryService';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 interface Transaction {
   id: string;
@@ -50,6 +51,12 @@ const ChatToBook: React.FC = () => {
     return now.getFullYear(); // 仮。useEffectで現在の会計年度に補正する
   });
   const [shouldBeListening, setShouldBeListening] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { type: 'single'; id: string; label: string }
+    | { type: 'bulk'; ids: string[] }
+    | null
+  >(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // const recognitionRef = useRef<any>(null); // Removed: Handled by hook
   const { user } = useAuth();
@@ -569,7 +576,15 @@ const ChatToBook: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
+    const target = transactions.find(t => t.id === id);
+    const label = target
+      ? `${target.description || 'この取引'}（¥${Math.abs(target.amount || 0).toLocaleString()}）`
+      : 'この取引';
+    setDeleteTarget({ type: 'single', id, label });
+  };
+
+  const executeSingleDelete = async (id: string) => {
     try {
       // DBから取引を削除
       const result = await deleteTransaction(id);
@@ -855,47 +870,51 @@ const ChatToBook: React.FC = () => {
     }
   };
 
-  // 一括削除機能を追加
-  const bulkDeleteTransactions = async () => {
+  // 一括削除機能を追加（確認ダイアログを開く）
+  const bulkDeleteTransactions = () => {
     if (selectedTransactions.length === 0) {
       alert('削除する取引を選択してください');
       return;
     }
+    setDeleteTarget({ type: 'bulk', ids: [...selectedTransactions] });
+  };
 
-    if (!window.confirm(`${selectedTransactions.length} 件の取引を削除してもよろしいですか？`)) {
-      return;
-    }
-
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     try {
-      // 選択された取引を一括で削除
-      const deletePromises = selectedTransactions.map(id => deleteTransaction(id));
-      const results = await Promise.allSettled(deletePromises);
-
-      const successful = results.filter(result => result.status === 'fulfilled').length;
-      const failed = results.filter(result => result.status === 'rejected').length;
-
-      // 失敗した取引のエラー情報をコンソールに出力
-      results.forEach((result, index) => {
-        if (result.status === 'rejected') {
-          console.error(`取引削除失敗(${index + 1}): `, result.reason);
-        }
-      });
-
-      if (failed > 0) {
-        alert(`${successful} 件の取引が正常に削除されましたが、${failed} 件の取引の削除に失敗しました。詳細はコンソールを確認してください。`);
+      if (deleteTarget.type === 'single') {
+        await executeSingleDelete(deleteTarget.id);
       } else {
-        alert(`${successful} 件の取引が正常に削除されました`);
+        const idsToDelete = deleteTarget.ids;
+        const deletePromises = idsToDelete.map(id => deleteTransaction(id));
+        const results = await Promise.allSettled(deletePromises);
+
+        const successful = results.filter(result => result.status === 'fulfilled').length;
+        const failed = results.filter(result => result.status === 'rejected').length;
+
+        results.forEach((result, index) => {
+          if (result.status === 'rejected') {
+            console.error(`取引削除失敗(${index + 1}): `, result.reason);
+          }
+        });
+
+        if (failed > 0) {
+          alert(`${successful} 件の取引が正常に削除されましたが、${failed} 件の取引の削除に失敗しました。詳細はコンソールを確認してください。`);
+        } else {
+          alert(`${successful} 件の取引が正常に削除されました`);
+        }
+
+        setTransactions(prev => prev.filter(t => !idsToDelete.includes(t.id)));
+        setSelectedTransactions([]);
+        await fetchTransactions();
       }
-
-      // 成功した取引をローカルリストから削除
-      setTransactions(prev => prev.filter(t => !selectedTransactions.includes(t.id)));
-      setSelectedTransactions([]);
-
-      // データの再取得
-      await fetchTransactions();
+      setDeleteTarget(null);
     } catch (error) {
-      console.error('取引の一括削除中にエラーが発生しました:', error);
-      alert('取引の一括削除に失敗しました: ' + (error as Error).message);
+      console.error('取引の削除中にエラーが発生しました:', error);
+      alert('取引の削除に失敗しました: ' + (error as Error).message);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -1022,19 +1041,19 @@ const ChatToBook: React.FC = () => {
 
             <div className="mb-3 sm:mb-4">
               <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs sm:text-sm font-medium text-text-muted mb-1 sm:mb-2">年度</label>
                   <select
                     value={selectedFiscalYear}
                     onChange={(e) => setSelectedFiscalYear(Number(e.target.value))}
-                    className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-[38px] sm:h-[40px] px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     {[selectedFiscalYear + 1, selectedFiscalYear, selectedFiscalYear - 1, selectedFiscalYear - 2].map(y => (
                       <option key={y} value={y}>{y}年度</option>
                     ))}
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs sm:text-sm font-medium text-text-muted mb-1 sm:mb-2">日付</label>
                   <input
                     type="date"
@@ -1042,7 +1061,7 @@ const ChatToBook: React.FC = () => {
                     min={fiscalRange.min}
                     max={fiscalRange.max}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full max-w-full min-w-0 h-[38px] sm:h-[40px] px-2.5 sm:px-3 py-1.5 sm:py-2 bg-background border border-border rounded-md text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -1226,7 +1245,7 @@ const ChatToBook: React.FC = () => {
                           <Circle className="w-5 h-5 text-text-muted" />
                         )}
                       </button>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="font-medium text-text-main">
                           {editingId === transaction.id ? (
                             <input
@@ -1239,13 +1258,13 @@ const ChatToBook: React.FC = () => {
                             transaction.description
                           )}
                         </div>
-                        <div className="text-sm text-text-muted mt-1">
+                        <div className="text-sm text-text-muted mt-1 min-w-0">
                           {editingId === transaction.id ? (
                             <input
                               type="date"
                               value={editData.date || transaction.date}
                               onChange={(e) => setEditData(prev => ({ ...prev, date: e.target.value }))}
-                              className="w-full px-2 py-1 bg-background border border-border rounded text-sm text-text-main"
+                              className="w-full max-w-full min-w-0 min-h-[34px] px-2 py-1 bg-background border border-border rounded text-sm text-text-main"
                             />
                           ) : (
                             transaction.date
@@ -1390,7 +1409,7 @@ const ChatToBook: React.FC = () => {
                             type="date"
                             value={editData.date || transaction.date}
                             onChange={(e) => setEditData(prev => ({ ...prev, date: e.target.value }))}
-                            className="w-full px-2 py-1 bg-background border border-border rounded text-sm text-text-main"
+                            className="w-full max-w-full min-w-0 min-h-[34px] px-2 py-1 bg-background border border-border rounded text-sm text-text-main"
                           />
                         ) : (
                           transaction.date
@@ -1510,6 +1529,20 @@ const ChatToBook: React.FC = () => {
           </div>
         </div >
       </main >
+
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        title={deleteTarget?.type === 'bulk' ? '選択した取引を削除しますか？' : '取引を削除しますか？'}
+        message={
+          deleteTarget?.type === 'bulk'
+            ? `選択中の ${deleteTarget.ids.length} 件の取引を削除します。\nこの操作は取り消せません。`
+            : `「${deleteTarget?.label ?? ''}」を削除します。\nこの操作は取り消せません。`
+        }
+        confirmLabel="削除する"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div >
   );
 };

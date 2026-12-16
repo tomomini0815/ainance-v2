@@ -158,13 +158,13 @@ const CreateBusinessTypeModal: React.FC<CreateBusinessTypeModalProps> = ({ isOpe
                                     placeholder="1234567890123"
                                 />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <label htmlFor="establishedDate" className="block text-sm font-medium text-text-secondary mb-1.5">設立日</label>
                                 <input
                                     id="establishedDate"
                                     type="date"
                                     name="established_date"
-                                    className="input-base"
+                                    className="input-base max-w-full min-w-0"
                                 />
                             </div>
                         </div>

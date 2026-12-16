@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import TransactionForm from './TransactionForm';
 import { useTransactions } from '../hooks/useTransactions';
@@ -36,13 +37,13 @@ const OmniEntryPortal: React.FC<OmniEntryPortalProps> = ({ onClose, onSuccess })
         }
     };
 
-    return (
+    return createPortal(
         <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150"
+            className="fixed inset-0 bg-slate-950/60 dark:bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-[80] animate-in fade-in duration-150"
             onClick={onClose}
         >
             <div
-                className="bg-surface border-t sm:border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-hidden shadow-xl flex flex-col"
+                className="bg-surface dark:bg-[#172033] border-t sm:border border-border dark:border-slate-600/60 dark:ring-1 dark:ring-white/10 rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-hidden shadow-2xl dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)] flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* モバイル用ドラッグハンドル */}
@@ -51,7 +52,7 @@ const OmniEntryPortal: React.FC<OmniEntryPortalProps> = ({ onClose, onSuccess })
                 </div>
 
                 {/* Header */}
-                <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-border flex items-center justify-between bg-surface">
+                <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-border dark:border-slate-700/80 flex items-center justify-between bg-surface dark:bg-[#172033]">
                     <div>
                         <h2 className="text-base sm:text-lg font-bold text-text-main tracking-tight">
                             取引を記録する
@@ -71,7 +72,8 @@ const OmniEntryPortal: React.FC<OmniEntryPortalProps> = ({ onClose, onSuccess })
                     <TransactionForm onSubmit={handleManualSubmit} onCancel={onClose} />
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

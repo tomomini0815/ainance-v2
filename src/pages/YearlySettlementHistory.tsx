@@ -23,6 +23,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
 import PreviousYearImportModal from '../components/PreviousYearImportModal';
 import BalanceSheetImportModal from '../components/BalanceSheetImportModal';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import toast from 'react-hot-toast';
 
 interface YearlyHistoryItem {
@@ -96,17 +97,28 @@ const YearlySettlementHistory: React.FC = () => {
         fetchHistory();
     }, [user?.id, businessType]);
 
-    const handleDelete = async (item: YearlyHistoryItem) => {
-        if (!window.confirm(`${item.year}年度の全データを削除してもよろしいですか？`)) return;
+    const [deleteTargetItem, setDeleteTargetItem] = useState<YearlyHistoryItem | null>(null);
+    const [isDeletingHistory, setIsDeletingHistory] = useState(false);
 
+    const handleDelete = (item: YearlyHistoryItem) => {
+        setDeleteTargetItem(item);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deleteTargetItem) return;
+        const item = deleteTargetItem;
+        setIsDeletingHistory(true);
         try {
             if (item.pl) await yearlySettlementService.delete(item.pl.id);
             if (item.bs) await yearlyBalanceSheetService.delete(item.bs.id);
             toast.success(`${item.year}年度のデータを削除しました`);
+            setDeleteTargetItem(null);
             fetchHistory();
         } catch (error) {
             console.error('Delete error:', error);
             toast.error('削除に失敗しました');
+        } finally {
+            setIsDeletingHistory(false);
         }
     };
 
@@ -479,6 +491,20 @@ const YearlySettlementHistory: React.FC = () => {
                     fetchHistory();
                     setIsBSModalOpen(false);
                 }}
+            />
+
+            <ConfirmDialog
+                isOpen={deleteTargetItem !== null}
+                title={`${deleteTargetItem?.year ?? ''}年度のデータを削除しますか？`}
+                message={
+                    deleteTargetItem
+                        ? `${deleteTargetItem.year}年度の決算データ（PL/BS）をすべて削除します。\nこの操作は取り消せません。`
+                        : ''
+                }
+                confirmLabel="削除する"
+                isLoading={isDeletingHistory}
+                onConfirm={handleConfirmDelete}
+                onCancel={() => setDeleteTargetItem(null)}
             />
         </div>
     );

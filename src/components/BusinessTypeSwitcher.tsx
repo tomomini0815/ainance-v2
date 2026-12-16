@@ -365,13 +365,13 @@ const BusinessTypeSwitcher: React.FC<BusinessTypeSwitcherProps> = ({
                       className="input-base"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-sm font-medium text-text-secondary mb-1.5">設立日</label>
                     <input
                       type="date"
                       name="established_date"
                       defaultValue={editingBusinessType.established_date}
-                      className="input-base"
+                      className="input-base max-w-full min-w-0"
                     />
                   </div>
                 </div>

@@ -275,13 +275,13 @@ const Step4Deductions: React.FC<Step4DeductionsProps> = ({
                                                 placeholder="例: 母"
                                             />
                                         </div>
-                                        <div>
+                                        <div className="min-w-0">
                                             <label className="block text-xs text-text-muted mb-1">生年月日</label>
                                             <input
                                                 type="date"
                                                 value={dep.birthDate}
                                                 onChange={(e) => handleDependentChange(index, 'birthDate', e.target.value)}
-                                                className="w-full px-3 py-2 bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                                                className="w-full max-w-full min-w-0 px-3 py-2 bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-primary"
                                             />
                                         </div>
                                         <div>
@@ -350,7 +350,7 @@ const Step4Deductions: React.FC<Step4DeductionsProps> = ({
                     onClick={onNext}
                     className="flex-1 sm:flex-none sm:ml-auto px-6 sm:px-8 py-3.5 sm:py-3 rounded-lg font-medium bg-primary text-white hover:bg-primary/90 transition-all shadow-sm"
                 >
-                    次へ進む
+                    次へ
                 </button>
             </div>
         </div>

@@ -1,5 +1,6 @@
-import React from 'react';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface DynamicListInputProps<T> {
     items: T[];
@@ -24,6 +25,8 @@ export function DynamicListInput<T>({
     addButtonLabel = '追加する',
     maxItems,
 }: DynamicListInputProps<T>) {
+    const [deleteTargetIndex, setDeleteTargetIndex] = useState<number | null>(null);
+
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">
@@ -56,7 +59,7 @@ export function DynamicListInput<T>({
                             </div>
                             <div className="absolute top-3 right-3 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 <button
-                                    onClick={() => onRemove(index)}
+                                    onClick={() => setDeleteTargetIndex(index)}
                                     className="p-1.5 text-error hover:bg-error-light rounded transition-colors"
                                     type="button"
                                     title="削除"
@@ -68,6 +71,20 @@ export function DynamicListInput<T>({
                     ))}
                 </div>
             )}
+
+            <ConfirmDialog
+                isOpen={deleteTargetIndex !== null}
+                title={`${title}を削除しますか？`}
+                message="この項目を削除します。"
+                confirmLabel="削除する"
+                onConfirm={() => {
+                    if (deleteTargetIndex !== null) {
+                        onRemove(deleteTargetIndex);
+                        setDeleteTargetIndex(null);
+                    }
+                }}
+                onCancel={() => setDeleteTargetIndex(null)}
+            />
         </div>
     );
 }

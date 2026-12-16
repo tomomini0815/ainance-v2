@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CorporateTaxInputData } from '../../types/corporateTaxInput';
 import { Plus, Trash2, Info } from 'lucide-react';
 import { MoneyInput } from '../common/MoneyInput';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
     data: CorporateTaxInputData;
@@ -25,13 +26,21 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
         });
     };
 
+    const [deleteTarget, setDeleteTarget] = useState<{ type: 'otherAdditions' | 'otherSubtractions'; id: string } | null>(null);
+
     const handleRemoveItem = (type: 'otherAdditions' | 'otherSubtractions', id: string) => {
+        setDeleteTarget({ type, id });
+    };
+
+    const handleConfirmRemove = () => {
+        if (!deleteTarget) return;
         onChange({
             beppyo4: {
                 ...data.beppyo4,
-                [type]: data.beppyo4[type].filter(item => item.id !== id)
+                [deleteTarget.type]: data.beppyo4[deleteTarget.type].filter(item => item.id !== deleteTarget.id)
             }
         });
+        setDeleteTarget(null);
     };
 
     const handleItemChange = (type: 'otherAdditions' | 'otherSubtractions', id: string, field: 'description' | 'amount', value: any) => {
@@ -246,6 +255,19 @@ export const Beppyo4Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                isOpen={deleteTarget !== null}
+                title="項目を削除しますか？"
+                message={
+                    deleteTarget
+                        ? `「${data.beppyo4[deleteTarget.type].find(i => i.id === deleteTarget.id)?.description || 'この項目'}」を削除します。`
+                        : ''
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemove}
+                onCancel={() => setDeleteTarget(null)}
+            />
         </div>
     );
 };

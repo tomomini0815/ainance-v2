@@ -199,7 +199,7 @@ const Step1BasicInfo: React.FC<Step1BasicInfoProps> = ({ data, onChange, onNext 
                         : 'bg-surface-elevated text-text-muted cursor-not-allowed'
                         }`}
                 >
-                    次へ進む
+                    次へ
                 </button>
             </div>
         </div>

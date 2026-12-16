@@ -25,6 +25,7 @@ import {
 } from '../services/csvImportService';
 import { useTransactions } from '../hooks/useTransactions';
 import { useAuth } from '../hooks/useAuth';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 type ImportStep = 'upload' | 'preview' | 'result';
 
@@ -33,6 +34,7 @@ const CSVImportPage: React.FC = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [step, setStep] = useState<ImportStep>('upload');
+    const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
@@ -172,10 +174,16 @@ const CSVImportPage: React.FC = () => {
         }
     }, []);
 
-    // プレビューから行を削除
+    // プレビューから行を削除（確認ダイアログを開く）
     const handleRemoveRow = useCallback((index: number) => {
-        setPreviewData(prev => prev.filter((_, i) => i !== index));
+        setDeleteRowIndex(index);
     }, []);
+
+    const handleConfirmRemoveRow = useCallback(() => {
+        if (deleteRowIndex === null) return;
+        setPreviewData(prev => prev.filter((_, i) => i !== deleteRowIndex));
+        setDeleteRowIndex(null);
+    }, [deleteRowIndex]);
 
     return (
         <div className="min-h-dvh bg-background">
@@ -573,6 +581,19 @@ const CSVImportPage: React.FC = () => {
                     )}
                 </AnimatePresence>
             </main>
+
+            <ConfirmDialog
+                isOpen={deleteRowIndex !== null}
+                title="この行を削除しますか？"
+                message={
+                    deleteRowIndex !== null && previewData[deleteRowIndex]
+                        ? `「${previewData[deleteRowIndex].item || 'この行'}（¥${Math.abs(previewData[deleteRowIndex].amount || 0).toLocaleString()}）」をインポート対象から削除します。`
+                        : 'この行をインポート対象から削除します。'
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemoveRow}
+                onCancel={() => setDeleteRowIndex(null)}
+            />
         </div>
     );
 };

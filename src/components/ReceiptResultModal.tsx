@@ -312,7 +312,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* 日付 */}
-                                <div>
+                                <div className="min-w-0">
                                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center">
                                         <span className="w-4 h-4 bg-green-100 dark:bg-green-900 rounded mr-1 flex items-center justify-center text-[8px]">
                                             📅
@@ -323,7 +323,7 @@ const ReceiptResultModal: React.FC<ReceiptResultModalProps> = ({
                                         type="date"
                                         value={editedData.date}
                                         onChange={(e) => handleFieldEdit('date', e.target.value)}
-                                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary bg-background text-text-main text-base sm:text-sm"
+                                        className="w-full max-w-full min-w-0 px-3 py-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary bg-background text-text-main text-base sm:text-sm"
                                     />
                                 </div>
 

@@ -201,6 +201,48 @@
   ::after {
     border-color: var(--border);
   }
+
+  /* 全ブラウザ（特にiOS Safari）で日付・年月入力がはみ出したり縦につぶれたりするのを防止 */
+  input[type="date"],
+  input[type="month"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.375rem;
+    line-height: 1.25rem;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="month"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.25rem;
+    line-height: 1.25rem;
+    margin: 0;
+    width: 100%;
+  }
+
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="month"]::-webkit-datetime-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="month"]::-webkit-calendar-picker-indicator {
+    flex-shrink: 0;
+    cursor: pointer;
+    margin-left: auto;
+  }
 }
 
 html,
@@ -638,6 +680,28 @@ table thead th {
 .dark .border-white\/40,
 .dark .border-white\/50 {
   border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* ============== モーダル全面表示保証 & ダークモードコントラスト強化 ============== */
+.fixed.inset-0 {
+  margin-top: 0 !important;
+}
+
+.dark .fixed.inset-0[class*="bg-black/"],
+.dark .fixed.inset-0[class*="bg-slate-950/"] {
+  background-color: rgba(2, 6, 23, 0.78);
+}
+
+.dark .fixed.inset-0 > div.bg-surface,
+.dark .fixed.inset-0 > div > div.bg-surface {
+  background-color: #172033;
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.dark .fixed.inset-0 .sticky.bottom-0.bg-surface {
+  background-color: #172033;
+  border-top-color: rgba(148, 163, 184, 0.2);
 }
 
 /* ============== モバイル高密度・操作性最適化 ============== */

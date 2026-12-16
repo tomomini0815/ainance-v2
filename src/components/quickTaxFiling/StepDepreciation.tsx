@@ -44,7 +44,7 @@ const StepDepreciation: React.FC<StepDepreciationProps> = ({
                     onClick={onNext}
                     className="btn-primary"
                 >
-                    次へ進む
+                    次へ
                     <ArrowRight className="w-5 h-5" />
                 </button>
             </div>

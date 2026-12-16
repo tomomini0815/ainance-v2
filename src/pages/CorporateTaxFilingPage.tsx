@@ -250,7 +250,7 @@ const Step1CompanyInfo: React.FC<Step1Props> = ({ corporateInfo, setCorporateInf
                     placeholder="東京都渋谷区..."
                 />
             </div>
-            <div>
+            <div className="min-w-0">
                 <label className="block text-sm font-medium text-text-main mb-2">
                     事業年度（開始）
                 </label>
@@ -258,10 +258,10 @@ const Step1CompanyInfo: React.FC<Step1Props> = ({ corporateInfo, setCorporateInf
                     type="date"
                     value={corporateInfo.fiscalYearStart}
                     onChange={(e) => handleInfoChange({ fiscalYearStart: e.target.value })}
-                    className="input-base"
+                    className="input-base max-w-full min-w-0"
                 />
             </div>
-            <div>
+            <div className="min-w-0">
                 <label className="block text-sm font-medium text-text-main mb-2">
                     事業年度（終了）
                 </label>
@@ -269,7 +269,7 @@ const Step1CompanyInfo: React.FC<Step1Props> = ({ corporateInfo, setCorporateInf
                     type="date"
                     value={corporateInfo.fiscalYearEnd}
                     onChange={(e) => handleInfoChange({ fiscalYearEnd: e.target.value })}
-                    className="input-base"
+                    className="input-base max-w-full min-w-0"
                 />
             </div>
             <div>
@@ -1430,7 +1430,7 @@ const CorporateTaxFilingPage: React.FC = () => {
                             onClick={goToNextStep}
                             className="btn-primary h-10 min-w-[140px] sm:min-w-[200px]"
                         >
-                            次へ進む
+                            次へ
                             <ArrowRight className="w-4 h-4 ml-1.5" />
                         </button>
                     ) : (

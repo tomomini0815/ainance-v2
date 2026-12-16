@@ -8,6 +8,7 @@ import TransactionForm from '../components/TransactionForm';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { findPotentialDuplicates } from '../utils/duplicateCheckUtils';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 const TransactionInbox: React.FC = () => {
     const { user } = useAuth();
@@ -16,6 +17,7 @@ const TransactionInbox: React.FC = () => {
     const [processingId, setProcessingId] = useState<string | null>(null);
     const [editingTransaction, setEditingTransaction] = useState<any | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
     const pendingTransactions = useMemo(() => {
         return transactions.filter(t => t.approval_status === 'pending');
@@ -45,12 +47,18 @@ const TransactionInbox: React.FC = () => {
         }
     };
 
-    const handleReject = async (id: string) => {
-        if (!window.confirm('この取引を削除しますか？')) return;
+    const handleReject = (id: string) => {
+        setDeleteTargetId(id);
+    };
+
+    const handleConfirmReject = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setProcessingId(id);
         try {
             const result = await deleteTransaction(id);
             if (result.error) throw result.error;
+            setDeleteTargetId(null);
         } catch (error) {
             console.error('Rejection failed:', error);
             alert('削除に失敗しました。');
@@ -366,6 +374,16 @@ const TransactionInbox: React.FC = () => {
                     </div>
                 )
             }
+
+            <ConfirmDialog
+                isOpen={deleteTargetId !== null}
+                title="取引を削除しますか？"
+                message="この未承認の取引を削除します。\nこの操作は取り消せません。"
+                confirmLabel="削除する"
+                isLoading={processingId !== null && processingId === deleteTargetId}
+                onConfirm={handleConfirmReject}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div >
     );
 };

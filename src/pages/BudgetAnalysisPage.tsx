@@ -145,7 +145,7 @@ const BudgetAnalysisPage: React.FC = () => {
 
 
     return (
-        <div className="min-h-screen pb-20 bg-background">
+        <div className="min-h-screen pb-20 md:pb-6 bg-background">
             <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-5 py-3">
                 <div className="flex items-center justify-end mb-4">
                     <button className="flex items-center gap-2 px-3.5 py-2 bg-surface border border-border rounded-lg text-xs sm:text-sm font-medium text-text-main hover:bg-surface-highlight transition-colors">

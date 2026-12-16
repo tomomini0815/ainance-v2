@@ -12,6 +12,7 @@ import { useFiscalYear } from '../context/FiscalYearContext'
 import { useTransactions } from '../hooks/useTransactions'
 import TransactionIcon from '../components/TransactionIcon';
 import { parseGeminiError } from '../utils/geminiErrorUtils';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 interface ReceiptData {
   id: string
@@ -88,6 +89,8 @@ const ReceiptProcessing: React.FC = () => {
 
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editData, setEditData] = useState<Partial<ReceiptData>>({})
+  const [deleteTargetReceipt, setDeleteTargetReceipt] = useState<ReceiptData | null>(null)
+  const [isDeletingReceipt, setIsDeletingReceipt] = useState(false)
 
   const [showCamera, setShowCamera] = useState(false)
 
@@ -358,17 +361,25 @@ const ReceiptProcessing: React.FC = () => {
     }
   }
 
-  const handleReject = async (id: string) => {
-    // UIから削除（楽観的更新）
-    setUploadedReceipts(prev => prev.filter(r => r.id !== id));
+  const handleReject = (id: string) => {
+    const target = uploadedReceipts.find(r => r.id === id) || null;
+    setDeleteTargetReceipt(target);
+  }
 
-    // Supabaseにも保存（ステータス更新または削除）
-    // updateReceiptStatus(id, 'rejected'); 
-    // 完全に削除する場合は deleteReceipt(id) などを呼ぶべきだが、
-    // ここではステータスをrejectedにしてリストから消す（裏では残る）か、
-    // 要件通り「リストから消える」を実現するために、ユーザー視点では削除と同様に振る舞う。
-    await updateReceiptStatus(id, 'rejected');
-    toast.success('レシートを削除しました');
+  const handleConfirmReject = async () => {
+    if (!deleteTargetReceipt) return;
+    const id = deleteTargetReceipt.id;
+    setIsDeletingReceipt(true);
+    try {
+      // UIから削除（楽観的更新）
+      setUploadedReceipts(prev => prev.filter(r => r.id !== id));
+
+      await updateReceiptStatus(id, 'rejected');
+      toast.success('レシートを削除しました');
+      setDeleteTargetReceipt(null);
+    } finally {
+      setIsDeletingReceipt(false);
+    }
   }
 
   // 再試行機能
@@ -627,7 +638,7 @@ const ReceiptProcessing: React.FC = () => {
                               value={editData.date || receipt.date}
                               onChange={(e) => setEditData(prev => ({ ...prev, date: e.target.value }))}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-28 px-1.5 py-1 border border-border rounded text-xs bg-background text-text-main"
+                              className="w-full max-w-[140px] min-w-0 min-h-[32px] px-1.5 py-1 border border-border rounded text-xs bg-background text-text-main"
                             />
                             <select
                               value={editData.category || receipt.category}
@@ -838,6 +849,20 @@ const ReceiptProcessing: React.FC = () => {
                 )
               }
             </AnimatePresence>
+
+            <ConfirmDialog
+              isOpen={deleteTargetReceipt !== null}
+              title="レシートを削除しますか？"
+              message={
+                deleteTargetReceipt
+                  ? `「${deleteTargetReceipt.merchant || 'このレシート'}（¥${(deleteTargetReceipt.amount || 0).toLocaleString()}）」を削除します。\nこの操作は取り消せません。`
+                  : ''
+              }
+              confirmLabel="削除する"
+              isLoading={isDeletingReceipt}
+              onConfirm={handleConfirmReject}
+              onCancel={() => setDeleteTargetReceipt(null)}
+            />
           </div>
         </div>
       </main >

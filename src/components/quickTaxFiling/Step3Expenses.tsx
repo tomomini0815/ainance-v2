@@ -189,7 +189,7 @@ const Step3Expenses: React.FC<Step3ExpensesProps> = ({
                     onClick={onNext}
                     className="flex-1 sm:flex-none sm:ml-auto px-6 sm:px-8 py-3.5 sm:py-3 rounded-lg font-medium bg-primary text-white hover:bg-primary/90 transition-all shadow-sm whitespace-nowrap text-sm sm:text-base"
                 >
-                    次へ進む
+                    次へ
                 </button>
             </div>
         </div>

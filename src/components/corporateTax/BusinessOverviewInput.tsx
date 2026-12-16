@@ -182,31 +182,31 @@ export const BusinessOverviewInput: React.FC<Props> = ({ data, onChange, current
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <div className="min-w-0">
                             <label className="block text-sm font-bold text-text-muted mb-1.5">事業年度 (自)</label>
                             <input
                                 type="date"
                                 value={data.companyInfo.fiscalYearStart || ''}
                                 onChange={(e) => handleCompanyInfoChange('fiscalYearStart', e.target.value)}
-                                className="input-base w-full"
+                                className="input-base w-full max-w-full min-w-0 px-3"
                             />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <label className="block text-sm font-bold text-text-muted mb-1.5">事業年度 (至)</label>
                             <input
                                 type="date"
                                 value={data.companyInfo.fiscalYearEnd || ''}
                                 onChange={(e) => handleCompanyInfoChange('fiscalYearEnd', e.target.value)}
-                                className="input-base w-full"
+                                className="input-base w-full max-w-full min-w-0 px-3"
                             />
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 md:gap-x-8 md:gap-y-4">
-                <div className="col-span-2 border-b border-border pb-2 mb-2 font-medium text-primary flex items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-x-8 md:gap-y-4">
+                <div className="sm:col-span-2 border-b border-border pb-2 mb-2 font-medium text-primary flex items-center gap-2">
                     <div className="w-1 h-4 bg-primary rounded-full"></div>
                     損益計算書項目
                 </div>
@@ -261,7 +261,7 @@ export const BusinessOverviewInput: React.FC<Props> = ({ data, onChange, current
                     />
                 </div>
 
-                <div className="col-span-2 border-b border-border pb-2 mb-2 mt-4 font-medium text-primary">主要科目の内訳</div>
+                <div className="sm:col-span-2 border-b border-border pb-2 mb-2 mt-4 font-medium text-primary">主要科目の内訳</div>
 
                 <div>
                     <label className="block text-sm font-medium text-text-main mb-1">役員給与</label>

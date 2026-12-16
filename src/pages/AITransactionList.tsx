@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react'
 import { useSupabaseTransactions } from '../hooks/useSupabaseTransactions'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Search, Check, CheckCircle, X, Brain, Eye, TrendingUp, SquareCheck as CheckSquare, Square, Target, Award, Clock, RefreshCw, Lightbulb, Activity, Cpu, Database, PieChart, Users, Globe, Star, Trophy, Gauge, Rocket, Sparkles, Trash2 } from 'lucide-react'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 
 // 金額範囲選択コンポーネント
 const AmountRangeSelector = ({ min, max, onMinChange, onMaxChange }: {
@@ -260,10 +261,33 @@ const AITransactionList: React.FC = () => {
     }
   }
 
+  const [rejectTarget, setRejectTarget] = useState<{ id: string; label: string } | null>(null)
+  const [isRejecting, setIsRejecting] = useState(false)
+
   // AI分類の確認処理（フィードバック付き）
   const handleVerification = async (transactionId: string, verified: boolean) => {
+    if (!verified) {
+      const target = filteredAITransactions.find(t => t.id === transactionId)
+      const label = target
+        ? `「${target.item || 'この取引'}（¥${Math.abs(target.amount || 0).toLocaleString()}）」`
+        : 'この取引'
+      setRejectTarget({ id: transactionId, label })
+      return
+    }
     await verifyAITransaction(transactionId, verified, feedbackText)
     setFeedbackText('')
+  }
+
+  const handleConfirmReject = async () => {
+    if (!rejectTarget) return
+    setIsRejecting(true)
+    try {
+      await verifyAITransaction(rejectTarget.id, false, feedbackText)
+      setFeedbackText('')
+      setRejectTarget(null)
+    } finally {
+      setIsRejecting(false)
+    }
   }
 
   // スマート一括承認（高信頼度のみ）
@@ -1092,6 +1116,20 @@ const AITransactionList: React.FC = () => {
           </p>
         </div>
       </main>
+
+      <ConfirmDialog
+        isOpen={rejectTarget !== null}
+        title="この仕訳を却下しますか？"
+        message={
+          rejectTarget
+            ? `${rejectTarget.label}のAI分類を却下します。`
+            : ''
+        }
+        confirmLabel="却下する"
+        isLoading={isRejecting}
+        onConfirm={handleConfirmReject}
+        onCancel={() => setRejectTarget(null)}
+      />
     </div>
   )
 }

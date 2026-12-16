@@ -488,13 +488,13 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
           )}
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-medium text-text-secondary mb-1">タイプ</label>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, type: 'expense' }))}
-                  className={`flex items-center justify-center px-2 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'expense'
+                  className={`flex items-center justify-center h-[38px] px-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'expense'
                     ? 'bg-error/10 border-error/40 text-error font-semibold'
                     : 'bg-surface border-border text-text-muted hover:bg-surface-highlight'
                     }`}
@@ -504,7 +504,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                 <button
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, type: 'income' }))}
-                  className={`flex items-center justify-center px-2 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'income'
+                  className={`flex items-center justify-center h-[38px] px-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors ${formData.type === 'income'
                     ? 'bg-secondary/10 border-secondary/40 text-secondary font-semibold'
                     : 'bg-surface border-border text-text-muted hover:bg-surface-highlight'
                     }`}
@@ -514,16 +514,16 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-medium text-text-secondary mb-1">日付</label>
-              <div className="relative">
+              <div className="relative min-w-0">
                 <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted w-3.5 h-3.5 pointer-events-none z-10" />
                 <input
                   type="date"
                   name="date"
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
+                  className="w-full max-w-full min-w-0 h-[38px] pl-8 pr-2.5 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                   required
                 />
               </div>
@@ -847,14 +847,14 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
           </div>
 
           {formData.recurring && (
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 p-2.5 bg-surface-highlight/50 border border-border rounded-lg animate-in fade-in duration-150">
-              <div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-2.5 bg-surface-highlight/50 border border-border rounded-lg animate-in fade-in duration-150">
+              <div className="col-span-2 sm:col-span-1 min-w-0">
                 <label className="block text-[11px] font-medium text-text-secondary mb-1">頻度</label>
                 <select
                   name="recurring_frequency"
                   value={formData.recurring_frequency}
                   onChange={handleChange}
-                  className="w-full px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
+                  className="w-full h-[36px] px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
                 >
                   <option value="daily">日次</option>
                   <option value="weekly">週次</option>
@@ -862,24 +862,24 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
                   <option value="yearly">年次</option>
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-[11px] font-medium text-text-secondary mb-1">開始日</label>
                 <input
                   type="date"
                   name="recurring_start_date"
                   value={formData.recurring_start_date}
                   onChange={handleChange}
-                  className="w-full min-w-0 appearance-none px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
+                  className="w-full max-w-full min-w-0 h-[36px] min-h-[36px] px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-[11px] font-medium text-text-secondary mb-1">終了日</label>
                 <input
                   type="date"
                   name="recurring_end_date"
                   value={formData.recurring_end_date}
                   onChange={handleChange}
-                  className="w-full min-w-0 appearance-none px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
+                  className="w-full max-w-full min-w-0 h-[36px] min-h-[36px] px-2 py-1.5 bg-surface border border-border rounded-md text-xs text-text-main outline-none"
                 />
               </div>
             </div>
@@ -938,30 +938,30 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
 
             {/* Date Row */}
             <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-text-secondary mb-1">取得年月日</label>
-                <div className="relative">
-                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none" />
+                <div className="relative min-w-0">
+                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none z-10" />
                   <input
                     type="date"
                     value={acqDate}
                     onChange={(e) => setAcqDate(e.target.value)}
-                    className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
+                    className="w-full max-w-full min-w-0 h-[38px] pl-8 pr-2.5 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                     required
                   />
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium text-text-secondary mb-1">計上年度の決算日等</label>
-                <div className="relative">
-                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none" />
+                <div className="relative min-w-0">
+                  <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted pointer-events-none z-10" />
                   <input
                     type="date"
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    className="w-full min-w-0 appearance-none pl-8 pr-2 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
+                    className="w-full max-w-full min-w-0 h-[38px] pl-8 pr-2.5 py-2 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary text-xs sm:text-sm text-text-main transition-colors outline-none"
                     required
                   />
                 </div>

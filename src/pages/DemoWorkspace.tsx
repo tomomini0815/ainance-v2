@@ -33,6 +33,7 @@ import { Bar } from 'react-chartjs-2';
 import toast from 'react-hot-toast';
 import BrandLogo from '../components/BrandLogo';
 import RevenueChart from '../components/RevenueChart';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import ExpenseChart from '../components/ExpenseChart';
 import BudgetControlCard from '../components/BudgetControlCard';
 import TransactionForm from '../components/TransactionForm';
@@ -290,11 +291,18 @@ const DemoWorkspace: React.FC = () => {
     toast.success('すべての確認待ち取引を承認しました');
   };
 
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
+
   const handleDelete = (id: string) => {
     const target = transactions.find((t) => t.id === id);
     const label = target ? `「${target.item}（¥${target.amount.toLocaleString()}）」` : 'この取引';
-    if (!window.confirm(`${label}を削除してもよろしいですか？`)) return;
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    setDeleteTarget({ id, label });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    setTransactions((prev) => prev.filter((t) => t.id !== deleteTarget.id));
+    setDeleteTarget(null);
     toast.success('取引を削除しました');
   };
 
@@ -579,7 +587,7 @@ const DemoWorkspace: React.FC = () => {
           </header>
 
           {/* Content */}
-          <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24">
+          <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6">
             <div className="max-w-7xl mx-auto">
               {activeTab !== 'dashboard' && (
                 <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-5">
@@ -1288,6 +1296,19 @@ const DemoWorkspace: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        title="取引を削除しますか？"
+        message={
+          deleteTarget
+            ? `${deleteTarget.label}を削除します。\nこの操作は取り消せません。`
+            : ''
+        }
+        confirmLabel="削除する"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

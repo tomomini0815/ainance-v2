@@ -7,6 +7,7 @@ import 'jspdf-autotable'
 import toast from 'react-hot-toast'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 
 interface Customer {
   id: string
@@ -136,9 +137,17 @@ const InvoiceCreation: React.FC = () => {
     }))
   }
 
-  // 商品・サービス削除
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null)
+
+  // 商品・サービス削除（確認ダイアログを開く）
   const removeItem = (id: string) => {
-    setItems(items.filter(item => item.id !== id))
+    setDeleteItemId(id)
+  }
+
+  const handleConfirmRemoveItem = () => {
+    if (!deleteItemId) return
+    setItems(items.filter(item => item.id !== deleteItemId))
+    setDeleteItemId(null)
   }
 
   // 顧客選択
@@ -872,7 +881,7 @@ const InvoiceCreation: React.FC = () => {
                         <User className="w-4 h-4 text-text-muted" />
                       </button>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-sm font-medium text-text-muted mb-2">
                         {documentType === 'invoice' ? '請求日' : '見積日'}
                       </label>
@@ -880,10 +889,10 @@ const InvoiceCreation: React.FC = () => {
                         type="date"
                         value={invoiceDate}
                         onChange={(e) => setInvoiceDate(e.target.value)}
-                        className="w-full bg-background border border-border rounded-lg px-4 py-2 text-text-main focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        className="w-full max-w-full min-w-0 bg-background border border-border rounded-lg px-3 sm:px-4 py-2 text-text-main focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-sm font-medium text-text-muted mb-2">
                         {documentType === 'invoice' ? '支払期限' : '有効期限'}
                       </label>
@@ -891,7 +900,7 @@ const InvoiceCreation: React.FC = () => {
                         type="date"
                         value={documentType === 'invoice' ? dueDate : estimateExpiryDate}
                         onChange={(e) => documentType === 'invoice' ? setDueDate(e.target.value) : setEstimateExpiryDate(e.target.value)}
-                        className="w-full bg-background border border-border rounded-lg px-4 py-2 text-text-main focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        className="w-full max-w-full min-w-0 bg-background border border-border rounded-lg px-3 sm:px-4 py-2 text-text-main focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
                   </div>
@@ -1549,6 +1558,19 @@ const InvoiceCreation: React.FC = () => {
             </div>
           </div>
         )}
+
+        <ConfirmDialog
+          isOpen={deleteItemId !== null}
+          title="明細行を削除しますか？"
+          message={
+            deleteItemId
+              ? `「${items.find(i => i.id === deleteItemId)?.description || 'この明細行'}」を削除します。`
+              : ''
+          }
+          confirmLabel="削除する"
+          onConfirm={handleConfirmRemoveItem}
+          onCancel={() => setDeleteItemId(null)}
+        />
       </div>
     </div>
   )

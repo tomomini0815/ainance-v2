@@ -6,7 +6,7 @@ import { useBusinessTypeContext } from '../context/BusinessTypeContext';
 const QuickActions: React.FC = () => {
   const { currentBusinessType } = useBusinessTypeContext();
   const isCorporation = currentBusinessType?.business_type === 'corporation';
-  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const actions = [
     {
@@ -67,28 +67,28 @@ const QuickActions: React.FC = () => {
 
   return (
     <div className="mb-2 sm:mb-3.5">
-      {/* モバイル用プルダウントグル（初期は省略表示） */}
+      {/* クイックメニュー プルダウントグル（モバイル・タブレット・PC共通で初期は省略表示） */}
       <button
         type="button"
-        onClick={() => setIsMobileExpanded((prev) => !prev)}
-        className="md:hidden w-full h-10 flex items-center justify-between px-3 bg-surface border border-border rounded-lg text-[13px] font-semibold text-text-main hover:bg-surface-highlight transition-colors shadow-xs active:scale-[0.99]"
-        aria-expanded={isMobileExpanded}
+        onClick={() => setIsExpanded((prev) => !prev)}
+        className="w-full h-10 flex items-center justify-between px-3 sm:px-4 bg-surface border border-border rounded-lg text-[13px] sm:text-sm font-semibold text-text-main hover:bg-surface-highlight transition-colors shadow-xs active:scale-[0.99]"
+        aria-expanded={isExpanded}
       >
         <span className="inline-flex items-center gap-2">
-          <LayoutGrid className="w-3.5 h-3.5 text-primary" />
+          <LayoutGrid className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
           <span>クイック移動</span>
           <span className="text-[11px] font-medium text-text-muted bg-surface-highlight border border-border px-1.5 py-0.5 rounded-md tabular-nums">
             {actions.length}メニュー
           </span>
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-text-muted transition-transform duration-200 ${isMobileExpanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-text-muted transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
         />
       </button>
 
-      {/* メニューグリッド（モバイルはプルダウン展開時のみ表示、md以上は常時表示） */}
+      {/* メニューグリッド（展開時のみ表示） */}
       <div
-        className={`${isMobileExpanded ? 'grid mt-2' : 'hidden'} md:grid grid-cols-3 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-1.5 sm:gap-4`}
+        className={`${isExpanded ? 'grid mt-2 sm:mt-3' : 'hidden'} grid-cols-3 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-1.5 sm:gap-3`}
       >
         {actions.map((action, index) => (
           <Link

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText, Plus, Edit, Trash2, Save, X, Eye } from 'lucide-react';
 import { getTaxDocumentTemplates, saveTaxDocumentTemplate, deleteTaxDocumentTemplate } from '../services/TaxFilingService';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 const TaxDocumentTemplates: React.FC = () => {
   // const navigate = useNavigate();
@@ -95,18 +96,27 @@ const TaxDocumentTemplates: React.FC = () => {
     }
   };
 
-  const handleDeleteTemplate = async (templateId: string) => {
-    if (!window.confirm('このテンプレートを削除してもよろしいですか？')) {
-      return;
-    }
+  const [deleteTemplateTarget, setDeleteTemplateTarget] = useState<{ id: string; name?: string } | null>(null);
+  const [isDeletingTemplate, setIsDeletingTemplate] = useState(false);
 
+  const handleDeleteTemplate = (templateId: string) => {
+    const target = templates.find(t => t.id === templateId);
+    setDeleteTemplateTarget({ id: templateId, name: target?.name });
+  };
+
+  const handleConfirmDeleteTemplate = async () => {
+    if (!deleteTemplateTarget) return;
+    setIsDeletingTemplate(true);
     try {
-      await deleteTaxDocumentTemplate(templateId);
+      await deleteTaxDocumentTemplate(deleteTemplateTarget.id);
+      setDeleteTemplateTarget(null);
       fetchTemplates();
       alert('テンプレートを削除しました。');
     } catch (error) {
       console.error('テンプレートの削除に失敗しました:', error);
       alert('テンプレートの削除に失敗しました。');
+    } finally {
+      setIsDeletingTemplate(false);
     }
   };
 
@@ -717,6 +727,20 @@ const TaxDocumentTemplates: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={deleteTemplateTarget !== null}
+        title="テンプレートを削除しますか？"
+        message={
+          deleteTemplateTarget?.name
+            ? `「${deleteTemplateTarget.name}」を削除します。\nこの操作は取り消せません。`
+            : 'このテンプレートを削除します。\nこの操作は取り消せません。'
+        }
+        confirmLabel="削除する"
+        isLoading={isDeletingTemplate}
+        onConfirm={handleConfirmDeleteTemplate}
+        onCancel={() => setDeleteTemplateTarget(null)}
+      />
     </div>
   );
 };

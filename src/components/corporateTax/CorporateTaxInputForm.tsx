@@ -437,9 +437,9 @@ export const CorporateTaxInputForm: React.FC = () => {
 
                 {/* Unified Card Container (Tabs + Form + Sidebar) */}
                 <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
-                    {/* 下線タブ（横スクロール対応） */}
-                    <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto scrollbar-hide">
-                        <nav className="flex space-x-4 sm:space-x-6 px-3 sm:px-5 min-w-max -mb-px">
+                    {/* 下線タブ（横スクロール専用・縦ブレ防止） */}
+                    <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain scrollbar-hide">
+                        <nav className="flex items-stretch space-x-4 sm:space-x-6 px-3 sm:px-5 min-w-max">
                             {Object.entries(tabDetails).map(([id, detail]) => {
                                 const Icon = detail.icon;
                                 const isActive = activeTab === id;
@@ -451,8 +451,9 @@ export const CorporateTaxInputForm: React.FC = () => {
                                 return (
                                     <button
                                         key={id}
+                                        type="button"
                                         onClick={() => setActiveTab(id as any)}
-                                        className={`flex flex-col items-center justify-center py-2.5 sm:py-3 px-1 border-b-2 transition-colors whitespace-nowrap ${isActive
+                                        className={`shrink-0 flex flex-col items-center justify-center min-h-[48px] py-2 sm:py-2.5 px-1 border-b-2 transition-colors whitespace-nowrap ${isActive
                                             ? 'border-primary text-primary font-semibold'
                                             : 'border-transparent text-text-muted hover:text-text-main font-medium'
                                             }`}

@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import MobileBottomNav from './MobileBottomNav';
+import OmniEntryPortal from './OmniEntryPortal';
 import { useAuth } from '../hooks/useAuth';
 import { useFiscalYear } from '../context/FiscalYearContext';
 import { getPageMeta } from '../utils/pageMeta';
@@ -11,6 +13,7 @@ const SIDEBAR_STORAGE_KEY = 'ainance_sidebar_expanded';
 
 const Layout: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
     const [isSidebarExpanded, setIsSidebarExpanded] = useState<boolean>(() => {
         try {
             const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
@@ -74,7 +77,7 @@ const Layout: React.FC = () => {
             >
                 <Header onMenuClick={toggleMobileSidebar} />
 
-                <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-24">
+                <main className="flex-1 px-3 py-3 sm:px-6 sm:py-5 lg:px-8 overflow-x-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6">
                     <div className="max-w-7xl mx-auto">
                         {pageMeta.showPageTitle && (
                             <div className="flex items-start gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
@@ -104,6 +107,17 @@ const Layout: React.FC = () => {
                     </div>
                 </main>
             </div>
+
+            <MobileBottomNav onOpenRecordModal={() => setIsRecordModalOpen(true)} />
+
+            {isRecordModalOpen && (
+                <OmniEntryPortal
+                    onClose={() => setIsRecordModalOpen(false)}
+                    onSuccess={() => {
+                        window.dispatchEvent(new CustomEvent('transactionRecorded'));
+                    }}
+                />
+            )}
         </div>
     );
 };

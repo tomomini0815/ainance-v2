@@ -221,7 +221,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   return (
     <>
       <header className="sticky top-0 z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 transition-colors duration-200">
-        <div className="px-3 sm:px-6 lg:px-8 h-full">
+        <div className="px-3.5 sm:px-6 lg:px-8 h-full">
           <div className="flex justify-between items-center h-full gap-2 sm:gap-3">
             {/* Left: Mobile Logo / Desktop Workspace Name (ページタイトルはページ内に配置) */}
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
@@ -238,7 +238,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             </div>
 
             {/* Right: Clean, minimal controls */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               {/* 1. Search (Desktop) */}
               <div className="hidden lg:block relative">
                 <form onSubmit={handleSearch} className={`relative flex items-center transition-all duration-200 ${isSearchExpanded ? 'w-64' : 'w-48'}`}>
@@ -566,7 +566,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
               {/* 6. Mobile Menu Button (Right Edge) */}
               <button
                 onClick={onMenuClick}
-                className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 -mr-1 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
                 aria-label="メニューを開く"
               >
                 <Menu className="w-5 h-5" />

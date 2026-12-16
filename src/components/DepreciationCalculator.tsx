@@ -5,6 +5,7 @@ import {
     calculateDepreciation,
     formatCurrency
 } from '../services/CorporateTaxService';
+import ConfirmDialog from './common/ConfirmDialog';
 
 interface DepreciationCalculatorProps {
     onCalculate: (totalDepreciation: number, assets: DepreciationAsset[]) => void;
@@ -82,8 +83,16 @@ const DepreciationCalculator: React.FC<DepreciationCalculatorProps> = ({
         setIsAdding(false);
     };
 
+    const [deleteAssetId, setDeleteAssetId] = useState<string | null>(null);
+
     const removeAsset = (id: string) => {
-        setAssets(assets.filter(a => a.id !== id));
+        setDeleteAssetId(id);
+    };
+
+    const handleConfirmRemoveAsset = () => {
+        if (!deleteAssetId) return;
+        setAssets(assets.filter(a => a.id !== deleteAssetId));
+        setDeleteAssetId(null);
     };
 
     return (
@@ -317,13 +326,13 @@ const DepreciationCalculator: React.FC<DepreciationCalculatorProps> = ({
                                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-xs pointer-events-none">円</span>
                                 </div>
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <label className="text-xs text-text-muted block mb-1">取得年月</label>
                                 <input
                                     type="month"
                                     value={newAsset.acquisitionDate}
                                     onChange={e => setNewAsset({ ...newAsset, acquisitionDate: e.target.value })}
-                                    className="input-base w-full"
+                                    className="input-base w-full max-w-full min-w-0"
                                     min={`${new Date().getFullYear() - 10}-01`}
                                     max={`${new Date().getFullYear() + 1}-12`}
                                 />
@@ -456,6 +465,19 @@ const DepreciationCalculator: React.FC<DepreciationCalculatorProps> = ({
                     </p>
                 </div>
             </div>
+
+            <ConfirmDialog
+                isOpen={deleteAssetId !== null}
+                title="減価償却資産を削除しますか？"
+                message={
+                    deleteAssetId
+                        ? `「${assets.find(a => a.id === deleteAssetId)?.name || 'この資産'}」を削除します。\nこの操作は取り消せません。`
+                        : ''
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemoveAsset}
+                onCancel={() => setDeleteAssetId(null)}
+            />
         </div >
     );
 };

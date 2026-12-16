@@ -188,7 +188,7 @@ const DashboardChatbot: React.FC = () => {
                                         ref={dateInputRef}
                                         value={selectedDate}
                                         onChange={(e) => setSelectedDate(e.target.value)}
-                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                        className="absolute inset-0 w-full h-full min-h-0 opacity-0 cursor-pointer"
                                     />
                                 </div>
 

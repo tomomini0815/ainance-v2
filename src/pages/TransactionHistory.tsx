@@ -8,6 +8,7 @@ import { useBusinessTypeContext } from '../context/BusinessTypeContext'
 import { useFiscalYear } from '../context/FiscalYearContext'
 import { useAuth } from '../hooks/useAuth'
 import OmniEntryPortal from '../components/OmniEntryPortal'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 
 const TransactionHistory: React.FC = () => {
   const { currentBusinessType } = useBusinessTypeContext()
@@ -27,6 +28,12 @@ const TransactionHistory: React.FC = () => {
   const [viewMode, setViewMode] = useState<'all' | 'depreciation'>('all')
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
+  const [deleteTarget, setDeleteTarget] = useState<
+    | { type: 'single'; id: string; label: string }
+    | { type: 'bulk'; ids: string[] }
+    | null
+  >(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   // データの再取得
   useEffect(() => {
@@ -259,17 +266,31 @@ const TransactionHistory: React.FC = () => {
     }
   }
 
-  // 一括削除
-  const handleBulkDelete = async () => {
-    if (window.confirm(`${selectedTransactions.length} 件の取引を削除してもよろしいですか？`)) {
-      try {
-        for (const id of selectedTransactions) {
+  // 一括削除（確認ダイアログを開く）
+  const handleBulkDelete = () => {
+    if (selectedTransactions.length === 0) return
+    setDeleteTarget({ type: 'bulk', ids: [...selectedTransactions] })
+  }
+
+  // 削除確定処理
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    try {
+      if (deleteTarget.type === 'single') {
+        await deleteTransaction(deleteTarget.id)
+        setSelectedTransactions(prev => prev.filter(id => id !== deleteTarget.id))
+      } else {
+        for (const id of deleteTarget.ids) {
           await deleteTransaction(id)
         }
         setSelectedTransactions([])
-      } catch (error) {
-        console.error('一括削除に失敗:', error)
       }
+      setDeleteTarget(null)
+    } catch (error) {
+      console.error('削除に失敗:', error)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -458,22 +479,22 @@ const TransactionHistory: React.FC = () => {
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[10px] font-medium text-text-muted mb-1">開始日</label>
                     <input
                       type="date"
                       value={dateRange.start}
                       onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-[11px] text-text-main"
+                      className="w-full max-w-full min-w-0 h-[34px] min-h-[34px] px-2 py-1 border border-border rounded bg-background text-xs text-text-main"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[10px] font-medium text-text-muted mb-1">終了日</label>
                     <input
                       type="date"
                       value={dateRange.end}
                       onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-[11px] text-text-main"
+                      className="w-full max-w-full min-w-0 h-[34px] min-h-[34px] px-2 py-1 border border-border rounded bg-background text-xs text-text-main"
                     />
                   </div>
                   <div>
@@ -602,7 +623,11 @@ const TransactionHistory: React.FC = () => {
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
-                          deleteTransaction(transaction.id)
+                          setDeleteTarget({
+                            type: 'single',
+                            id: transaction.id,
+                            label: `${transaction.item || transaction.description || 'この取引'}（¥${Math.abs(transaction.amount || 0).toLocaleString()}）`
+                          })
                         }}
                         className="tbl-mobile-btn-danger"
                         aria-label="削除"
@@ -766,7 +791,11 @@ const TransactionHistory: React.FC = () => {
                             編集
                           </button>
                           <button
-                            onClick={() => deleteTransaction(transaction.id)}
+                            onClick={() => setDeleteTarget({
+                              type: 'single',
+                              id: transaction.id,
+                              label: `${transaction.item || transaction.description || 'この取引'}（¥${Math.abs(transaction.amount || 0).toLocaleString()}）`
+                            })}
                             className="tbl-btn-danger"
                           >
                             削除
@@ -862,8 +891,8 @@ const TransactionHistory: React.FC = () => {
         showCreateForm && (
           <div className="z-50">
             {editingTransaction ? (
-              <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-                <div className="bg-surface rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl border border-border">
+              <div className="fixed inset-0 bg-slate-950/60 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-[80]">
+                <div className="bg-surface dark:bg-[#172033] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-border dark:border-slate-600/60">
                   <div className="p-4">
                     <div className="flex items-center justify-between mb-4">
                       <h2 className="text-xl font-bold text-text-main">
@@ -899,6 +928,20 @@ const TransactionHistory: React.FC = () => {
           </div>
         )
       }
+
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        title={deleteTarget?.type === 'bulk' ? '選択した取引を削除しますか？' : '取引を削除しますか？'}
+        message={
+          deleteTarget?.type === 'bulk'
+            ? `選択中の ${deleteTarget.ids.length} 件の取引を削除します。\nこの操作は取り消せません。`
+            : `「${deleteTarget?.label ?? ''}」を削除します。\nこの操作は取り消せません。`
+        }
+        confirmLabel="削除する"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div >
   )
 }

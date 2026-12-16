@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Plus, Check, RefreshCw, AlertCircle, Settings, Eye, EyeOff, Copy, Building2, User, Save, Loader2, Upload, FileText, ExternalLink, Edit, Trash2 } from 'lucide-react'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useBusinessTypeContext } from '../context/BusinessTypeContext'
 import { useAuth } from '../hooks/useAuth'
 import PreviousYearImportModal from '../components/PreviousYearImportModal'
@@ -151,9 +152,18 @@ const IntegrationSettings: React.FC = () => {
     }
   };
 
+  const [deleteApiKeyTarget, setDeleteApiKeyTarget] = useState<APIKey | null>(null)
+
+  const handleConfirmDeleteApiKey = () => {
+    if (!deleteApiKeyTarget) return
+    setApiKeys(prev => prev.filter(k => k.id !== deleteApiKeyTarget.id))
+    toast.success(`APIキー「${deleteApiKeyTarget.name}」を削除しました`)
+    setDeleteApiKeyTarget(null)
+  }
+
   const [integrations] = useState<Integration[]>([])
 
-  const [apiKeys] = useState<APIKey[]>([
+  const [apiKeys, setApiKeys] = useState<APIKey[]>([
     {
       id: '1',
       name: 'メインAPI',
@@ -482,7 +492,12 @@ const IntegrationSettings: React.FC = () => {
                       <button className="tbl-mobile-btn" aria-label="編集" title="編集">
                         <Edit className="w-5 h-5" />
                       </button>
-                      <button className="tbl-mobile-btn-danger" aria-label="削除" title="削除">
+                      <button
+                        onClick={() => setDeleteApiKeyTarget(apiKey)}
+                        className="tbl-mobile-btn-danger"
+                        aria-label="削除"
+                        title="削除"
+                      >
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
@@ -548,7 +563,12 @@ const IntegrationSettings: React.FC = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <button className="tbl-btn">編集</button>
-                            <button className="tbl-btn-danger">削除</button>
+                            <button
+                              onClick={() => setDeleteApiKeyTarget(apiKey)}
+                              className="tbl-btn-danger"
+                            >
+                              削除
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -764,13 +784,13 @@ const IntegrationSettings: React.FC = () => {
                         className="w-full bg-surface-highlight border border-border rounded-lg px-4 py-2 text-text-main focus:ring-2 focus:ring-primary/50 outline-none"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-xs text-text-muted mb-1">設立日・事業開始日</label>
                       <input
                         type="date"
                         value={establishedDate}
                         onChange={(e) => setEstablishedDate(e.target.value)}
-                        className="w-full bg-surface-highlight border border-border rounded-lg px-4 py-2 text-text-main focus:ring-2 focus:ring-primary/50 outline-none"
+                        className="w-full max-w-full min-w-0 bg-surface-highlight border border-border rounded-lg px-3 sm:px-4 py-2 text-text-main focus:ring-2 focus:ring-primary/50 outline-none"
                       />
                     </div>
                     <div>
@@ -1098,6 +1118,19 @@ const IntegrationSettings: React.FC = () => {
           </>
         )}
       </main>
+
+      <ConfirmDialog
+        isOpen={deleteApiKeyTarget !== null}
+        title="APIキーを削除しますか？"
+        message={
+          deleteApiKeyTarget
+            ? `「${deleteApiKeyTarget.name}」を削除します。\nこの操作は取り消せません。`
+            : ''
+        }
+        confirmLabel="削除する"
+        onConfirm={handleConfirmDeleteApiKey}
+        onCancel={() => setDeleteApiKeyTarget(null)}
+      />
     </div>
   )
 }

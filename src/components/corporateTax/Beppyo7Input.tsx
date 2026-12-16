@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CorporateTaxInputData, LossCarryforwardItem } from '../../types/corporateTaxInput';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
     data: CorporateTaxInputData;
@@ -32,22 +33,30 @@ export const Beppyo7Input: React.FC<Props> = ({ data, onChange }) => {
         onChange({ ...data, beppyo7: { ...b7, items } });
     };
 
+    const [deleteTargetIndex, setDeleteTargetIndex] = useState<number | null>(null);
+
     const removeItem = (index: number) => {
-        const items = b7.items.filter((_, i) => i !== index);
+        setDeleteTargetIndex(index);
+    };
+
+    const handleConfirmRemove = () => {
+        if (deleteTargetIndex === null) return;
+        const items = b7.items.filter((_, i) => i !== deleteTargetIndex);
         onChange({ ...data, beppyo7: { ...b7, items } });
+        setDeleteTargetIndex(null);
     };
 
     return (
         <div className="space-y-4">
             <h3 className="text-lg font-bold text-text-main">別表七（一）欠損金又は災害損失金の損金算入等に関する明細書</h3>
 
-            <div className="grid grid-cols-2 gap-4">
-                <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0">
                     <label className="block text-sm font-medium text-text-muted mb-1">控除前所得金額</label>
                     <input type="number" value={b7.preDeductionIncome} onChange={e => updateField('preDeductionIncome', Number(e.target.value))}
                         className="w-full px-3 py-2 border border-border rounded-lg bg-surface text-text-main text-right" />
                 </div>
-                <div>
+                <div className="min-w-0">
                     <label className="block text-sm font-medium text-text-muted mb-1">損金算入限度額</label>
                     <input type="number" value={b7.deductionLimit} onChange={e => updateField('deductionLimit', Number(e.target.value))}
                         className="w-full px-3 py-2 border border-border rounded-lg bg-surface text-text-main text-right" />
@@ -65,8 +74,8 @@ export const Beppyo7Input: React.FC<Props> = ({ data, onChange }) => {
                 {b7.items.length === 0 ? (
                     <p className="text-sm text-text-muted p-4 bg-surface-highlight rounded-lg text-center">繰越欠損金がある場合は「追加」をクリックしてください</p>
                 ) : (
-                    <div className="border border-border rounded-lg overflow-hidden">
-                        <table className="w-full text-sm">
+                    <div className="border border-border rounded-lg overflow-x-auto">
+                        <table className="w-full min-w-[560px] text-sm">
                             <thead className="bg-surface-highlight">
                                 <tr>
                                     <th className="px-3 py-2 text-left text-text-muted font-medium">欠損事業年度</th>
@@ -109,7 +118,7 @@ export const Beppyo7Input: React.FC<Props> = ({ data, onChange }) => {
                 )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4 bg-surface-highlight p-4 rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 bg-surface-highlight p-4 rounded-lg">
                 <div>
                     <label className="block text-sm font-medium text-text-muted mb-1">当期損金算入合計</label>
                     <div className="text-lg font-bold text-text-main text-right">
@@ -123,6 +132,19 @@ export const Beppyo7Input: React.FC<Props> = ({ data, onChange }) => {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                isOpen={deleteTargetIndex !== null}
+                title="欠損金明細を削除しますか？"
+                message={
+                    deleteTargetIndex !== null && b7.items[deleteTargetIndex]
+                        ? `「${b7.items[deleteTargetIndex].fiscalYear || 'この行'}」を削除します。`
+                        : 'この行を削除します。'
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemove}
+                onCancel={() => setDeleteTargetIndex(null)}
+            />
         </div>
     );
 };

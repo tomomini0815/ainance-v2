@@ -1,9 +1,10 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CorporateTaxInputData, Beppyo2Data, Shareholder } from '../../types/corporateTaxInput';
 import { Plus, Trash2, HelpCircle } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { MoneyInput } from '../common/MoneyInput';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
     data: CorporateTaxInputData;
@@ -48,13 +49,21 @@ export const Beppyo2Input: React.FC<Props> = ({ data, onChange }) => {
         });
     };
 
+    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+
     const handleRemoveItem = (id: string) => {
+        setDeleteTargetId(id);
+    };
+
+    const handleConfirmRemove = () => {
+        if (!deleteTargetId) return;
         onChange({
             beppyo2: {
                 ...beppyo2,
-                shareholders: beppyo2.shareholders.filter(item => item.id !== id)
+                shareholders: beppyo2.shareholders.filter(item => item.id !== deleteTargetId)
             }
         });
+        setDeleteTargetId(null);
     };
 
     const handleItemChange = (id: string, field: keyof Shareholder, value: any) => {
@@ -271,6 +280,19 @@ export const Beppyo2Input: React.FC<Props> = ({ data, onChange }) => {
                     </p>
                 </div>
             </div>
+
+            <ConfirmDialog
+                isOpen={deleteTargetId !== null}
+                title="株主情報を削除しますか？"
+                message={
+                    deleteTargetId
+                        ? `「${beppyo2.shareholders.find(s => s.id === deleteTargetId)?.name || 'この株主'}」を削除します。`
+                        : ''
+                }
+                confirmLabel="削除する"
+                onConfirm={handleConfirmRemove}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };
