@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { CorporateTaxInputData, Beppyo5Data } from '../../types/corporateTaxInput';
-import { Calculator, HelpCircle, Landmark } from 'lucide-react';
 import { MoneyInput } from '../common/MoneyInput';
 
 interface Props {
@@ -33,21 +32,17 @@ export const Beppyo5_1Input: React.FC<Props> = ({ data, onChange }) => {
 
     // 自動計算
     useEffect(() => {
-        // 各行の後期（期末）残高を計算
         const updatedItems = beppyo5.retainedEarningsItems.map(item => ({
             ...item,
             endAmount: (item.beginAmount || 0) + (item.increase || 0) - (item.decrease || 0)
         }));
 
-        // 合計を計算
         const totalBegin = updatedItems.reduce((sum, item) => sum + item.beginAmount, 0);
         const totalIncrease = updatedItems.reduce((sum, item) => sum + item.increase, 0);
         const totalDecrease = updatedItems.reduce((sum, item) => sum + item.decrease, 0);
         const totalEnd = updatedItems.reduce((sum, item) => sum + item.endAmount, 0);
-
         const capitalEnd = (beppyo5.capitalBegin || 0) + (beppyo5.capitalIncrease || 0) - (beppyo5.capitalDecrease || 0);
 
-        // 状態が実際に変更されている場合のみ更新（無限ループ回避）
         const hasItemChanges = updatedItems.some((item, i) => item.endAmount !== beppyo5.retainedEarningsItems[i].endAmount);
 
         if (hasItemChanges ||
@@ -74,148 +69,146 @@ export const Beppyo5_1Input: React.FC<Props> = ({ data, onChange }) => {
         beppyo5.capitalDecrease
     ]);
 
-    return (
-        <div className="space-y-4">
-            {/* 1. 利益積立金額の計算 */}
-            <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-border bg-surface-highlight">
-                    <div className="flex justify-between items-center">
-                        <h4 className="flex items-center gap-2 text-md font-black text-text-main uppercase tracking-tight">
-                            <Calculator className="w-5 h-5 text-primary" />
-                            I. 利益積立金額の計算 (別表5-1)
-                        </h4>
-                        <div className="px-3 py-1 bg-primary/10 rounded-full">
-                            <span className="text-[10px] font-bold text-primary italic uppercase">Retained Earnings Breakdown</span>
-                        </div>
-                    </div>
-                </div>
+    const cellInputClass =
+        'w-full px-2 py-1.5 bg-transparent hover:bg-surface-highlight focus:bg-surface border border-transparent focus:border-primary rounded-md text-right font-mono tabular-nums text-sm outline-none transition-colors';
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-surface-highlight text-[10px] uppercase font-black text-text-muted tracking-widest border-b border-border">
-                                <th className="px-4 py-3 w-48">区分 (明細)</th>
-                                <th className="px-4 py-3 text-right">① 期首現在高</th>
-                                <th className="px-4 py-3 text-right">② 当期中の減</th>
-                                <th className="px-4 py-3 text-right">③ 当期中の増</th>
-                                <th className="px-4 py-3 text-right bg-surface-highlight">④ 翌期首現在高</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {beppyo5.retainedEarningsItems.map((item) => (
-                                <tr key={item.id} className="hover:bg-surface-highlight transition-colors">
-                                    <td className="px-4 py-3">
-                                        <div className="font-bold text-xs text-text-main">{item.description}</div>
-                                        <div className="text-[9px] text-text-muted mt-1 leading-tight">
-                                            {item.description.includes('未納') ? '※ 法人税等不算入項目' : '※ 内部留保項目'}
-                                        </div>
+    const inputClass =
+        'w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm font-mono tabular-nums text-right text-text-main focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors';
+
+    return (
+        <div className="space-y-5">
+            {/* I. 利益積立金額の計算 */}
+            <section className="space-y-2.5">
+                <h3 className="text-xs font-semibold text-text-muted tracking-wide">
+                    I. 利益積立金額の計算
+                </h3>
+
+                <div className="bg-surface rounded-xl border border-border overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[560px] text-left border-collapse">
+                            <thead>
+                                <tr className="bg-surface-highlight text-[11px] font-semibold text-text-muted border-b border-border">
+                                    <th className="px-4 py-2.5 whitespace-nowrap">区分</th>
+                                    <th className="px-3 py-2.5 text-right whitespace-nowrap">① 期首現在高</th>
+                                    <th className="px-3 py-2.5 text-right whitespace-nowrap">② 当期中の減</th>
+                                    <th className="px-3 py-2.5 text-right whitespace-nowrap">③ 当期中の増</th>
+                                    <th className="px-4 py-2.5 text-right whitespace-nowrap">④ 翌期首現在高</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-border">
+                                {beppyo5.retainedEarningsItems.map((item) => (
+                                    <tr key={item.id} className="hover:bg-surface-highlight/50 transition-colors">
+                                        <td className="px-4 py-2 text-xs sm:text-sm font-medium text-text-main whitespace-nowrap">
+                                            {item.description}
+                                        </td>
+                                        <td className="px-2 py-1.5">
+                                            <MoneyInput
+                                                value={item.beginAmount}
+                                                onChange={(val) => handleItemChange(item.id, 'beginAmount', val)}
+                                                className={`${cellInputClass} text-text-main`}
+                                            />
+                                        </td>
+                                        <td className="px-2 py-1.5">
+                                            <MoneyInput
+                                                value={item.decrease}
+                                                onChange={(val) => handleItemChange(item.id, 'decrease', val)}
+                                                className={`${cellInputClass} text-error`}
+                                            />
+                                        </td>
+                                        <td className="px-2 py-1.5">
+                                            <MoneyInput
+                                                value={item.increase}
+                                                onChange={(val) => handleItemChange(item.id, 'increase', val)}
+                                                className={`${cellInputClass} text-secondary`}
+                                            />
+                                        </td>
+                                        <td className="px-4 py-2 text-right font-mono tabular-nums text-sm font-semibold text-text-main whitespace-nowrap">
+                                            {item.endAmount.toLocaleString()}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                            <tfoot>
+                                <tr className="bg-surface-highlight/70 border-t border-border font-semibold text-sm">
+                                    <td className="px-4 py-3 text-xs text-text-secondary whitespace-nowrap">合計</td>
+                                    <td className="px-4 py-3 text-right font-mono tabular-nums text-text-main whitespace-nowrap">
+                                        {beppyo5.retainedEarningsBegin.toLocaleString()}
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <MoneyInput
-                                            value={item.beginAmount}
-                                            onChange={(val) => handleItemChange(item.id, 'beginAmount', val)}
-                                            className="w-full bg-transparent border-none text-right font-mono text-sm focus:ring-0"
-                                        />
+                                    <td className="px-4 py-3 text-right font-mono tabular-nums text-error whitespace-nowrap">
+                                        {beppyo5.currentDecrease > 0 ? `−${beppyo5.currentDecrease.toLocaleString()}` : '0'}
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <MoneyInput
-                                            value={item.decrease}
-                                            onChange={(val) => handleItemChange(item.id, 'decrease', val)}
-                                            className="w-full bg-transparent border-none text-right font-mono text-sm focus:ring-0 text-error"
-                                        />
+                                    <td className="px-4 py-3 text-right font-mono tabular-nums text-secondary whitespace-nowrap">
+                                        {beppyo5.currentIncrease.toLocaleString()}
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <MoneyInput
-                                            value={item.increase}
-                                            onChange={(val) => handleItemChange(item.id, 'increase', val)}
-                                            className="w-full bg-transparent border-none text-right font-mono text-sm focus:ring-0 text-success"
-                                        />
-                                    </td>
-                                    <td className="px-4 py-3 bg-surface-highlight/30 font-bold text-right font-mono text-sm">
-                                        {item.endAmount.toLocaleString()}
+                                    <td className="px-4 py-3 text-right font-mono tabular-nums text-primary font-bold whitespace-nowrap">
+                                        {beppyo5.totalRetainedEarningsEnd.toLocaleString()}
                                     </td>
                                 </tr>
-                            ))}
-                        </tbody>
-                        <tfoot>
-                            <tr className="bg-surface-highlight text-text-main font-bold border-t-2 border-primary/20">
-                                <td className="px-4 py-4 text-xs uppercase tracking-widest">合計 (利益積立金)</td>
-                                <td className="px-4 py-4 text-right font-mono">{beppyo5.retainedEarningsBegin.toLocaleString()}</td>
-                                <td className="px-4 py-4 text-right font-mono text-error">△ {beppyo5.currentDecrease.toLocaleString()}</td>
-                                <td className="px-4 py-4 text-right font-mono text-success">{beppyo5.currentIncrease.toLocaleString()}</td>
-                                <td className="px-4 py-4 text-right font-mono text-primary text-lg">{beppyo5.totalRetainedEarningsEnd.toLocaleString()}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            {/* 2. 資本金等の額の計算 */}
-            <div className="bg-surface rounded-2xl border border-border shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-border bg-surface-highlight">
-                    <h4 className="flex items-center gap-2 text-md font-black text-text-main uppercase tracking-tight">
-                        <Landmark className="w-5 h-5 text-secondary" />
-                        II. 資本金等の額の計算
-                    </h4>
-                </div>
+            {/* II. 資本金等の額の計算 */}
+            <section className="space-y-2.5">
+                <h3 className="text-xs font-semibold text-text-muted tracking-wide">
+                    II. 資本金等の額の計算
+                </h3>
 
-                <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-[10px] font-black text-text-muted uppercase tracking-widest mb-2">期首資本金等の額</label>
-                            <div className="relative">
-                                <MoneyInput
-                                    value={beppyo5.capitalBegin}
-                                    onChange={(val) => handleMainFieldChange('capitalBegin', val)}
-                                    className="w-full pl-5 pr-10 py-3 border border-border rounded-xl font-mono text-xl text-right bg-surface"
-                                />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted font-bold">円</span>
-                            </div>
+                <div className="bg-surface rounded-xl border border-border overflow-hidden">
+                    <div className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div className="min-w-0">
+                            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                                期首資本金等の額
+                            </label>
+                            <MoneyInput
+                                value={beppyo5.capitalBegin}
+                                onChange={(val) => handleMainFieldChange('capitalBegin', val)}
+                                className={inputClass}
+                            />
                         </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                            <div className="min-w-0">
-                                <label className="block text-[10px] font-black text-success uppercase tracking-widest mb-2">当期中の増</label>
-                                <MoneyInput
-                                    value={beppyo5.capitalIncrease}
-                                    onChange={(val) => handleMainFieldChange('capitalIncrease', val)}
-                                    className="w-full px-3 py-2 border border-success/20 rounded-lg font-mono text-sm text-right bg-success/10"
-                                />
-                            </div>
-                            <div className="min-w-0">
-                                <label className="block text-[10px] font-black text-error uppercase tracking-widest mb-2">当期中の減</label>
-                                <MoneyInput
-                                    value={beppyo5.capitalDecrease}
-                                    onChange={(val) => handleMainFieldChange('capitalDecrease', val)}
-                                    className="w-full px-3 py-2 border border-error/20 rounded-lg font-mono text-sm text-right bg-error/10"
-                                />
-                            </div>
+                        <div className="min-w-0">
+                            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                                当期中の増
+                            </label>
+                            <MoneyInput
+                                value={beppyo5.capitalIncrease}
+                                onChange={(val) => handleMainFieldChange('capitalIncrease', val)}
+                                className={inputClass}
+                            />
+                        </div>
+                        <div className="min-w-0">
+                            <label className="block text-xs font-medium text-text-secondary mb-1.5">
+                                当期中の減
+                            </label>
+                            <MoneyInput
+                                value={beppyo5.capitalDecrease}
+                                onChange={(val) => handleMainFieldChange('capitalDecrease', val)}
+                                className={inputClass}
+                            />
                         </div>
                     </div>
 
-                    <div className="bg-primary/5 rounded-2xl p-4 flex flex-col justify-center items-center md:items-end border border-primary/10">
-                        <span className="text-[10px] font-black text-primary uppercase tracking-widest mb-2 italic">Closing Capital Balance</span>
-                        <div className="text-4xl font-mono font-black text-primary">
+                    <div className="px-4 py-3 bg-surface-highlight border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <div>
+                            <span className="text-xs sm:text-sm font-semibold text-text-main">
+                                翌期首現在資本金等の額
+                            </span>
+                            <span className="ml-2 text-[11px] text-text-muted">
+                                （別表一「資本金等の額」と一致）
+                            </span>
+                        </div>
+                        <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-primary sm:text-right">
                             ¥{beppyo5.capitalEnd.toLocaleString()}
                         </div>
-                        <div className="mt-2 text-[10px] text-text-muted text-right">
-                            翌期首現在資本金等の額 (別表一「資本金等の額」と一致)
-                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div className="flex items-start gap-4 p-4 bg-warning/5 rounded-xl border border-warning/10">
-                <HelpCircle className="w-6 h-6 text-warning flex-shrink-0 mt-0.5" />
-                <div className="text-xs text-text-secondary leading-relaxed">
-                    <p className="font-extrabold text-text-main mb-1 tracking-tight uppercase">法務・税務担当者へのアドバイス</p>
-                    <p>
-                        別表五(一)は税務上の貸借対照表と呼ばれ、会計上の内部留保と税務上の内部留保の差異を管理する非常に重要な書類です。<br />
-                        特に<span className="font-bold underline">「未納法人税」</span>などの項目は、別表四の申告調整（法人税等不算入）と密接に関連します。<br />
-                        「差引翌期首現在利益積立金額」が翌期の「期首現在利益積立金額」と完全に一致することを確認してください。
-                    </p>
-                </div>
-            </div>
+            <p className="text-xs text-text-muted leading-relaxed">
+                ※「翌期首現在利益積立金額」が翌期の期首現在高と一致することを確認してください。未払法人税等は別表四の申告調整と連動します。
+            </p>
         </div>
     );
 };

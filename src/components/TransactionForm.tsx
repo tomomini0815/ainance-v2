@@ -885,7 +885,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
             </div>
           )}
 
-          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-3.5 bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
             <button
               type="button"
               onClick={onCancel}
@@ -1080,7 +1080,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ transaction, onSubmit
             </p>
           </div>
 
-          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <div className="sticky bottom-0 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-3.5 bg-surface border-t border-border grid grid-cols-2 sm:flex sm:justify-end gap-2">
             <button
               type="button"
               onClick={onCancel}

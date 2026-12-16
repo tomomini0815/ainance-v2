@@ -412,23 +412,12 @@ const LandingPage: React.FC = () => {
               {/* Glow effect - Blue/Emerald */}
               <div className="absolute inset-0 bg-gradient-to-r from-blue-600/15 via-sky-500/15 to-emerald-500/15 blur-[80px] rounded-full transform scale-110"></div>
 
-              {/* Mockup images */}
-              <div className="relative w-full overflow-visible flex justify-center max-w-7xl mx-auto px-4">
-                {/* PC Mockup */}
+              {/* Mockup image (PC + Mobile unified) */}
+              <div className="relative w-full overflow-visible flex justify-center max-w-6xl mx-auto px-2 sm:px-4">
                 <img
-                  src="/hero-mockup.png"
-                  alt="Ainance Dashboard Mockup PC"
-                  className="w-full h-auto object-contain max-h-[340px] sm:max-h-[800px] drop-shadow-[0_20px_50px_rgba(37,99,235,0.3)] relative z-10"
-                />
-
-                {/* Mobile Mockup */}
-                <motion.img
-                  src="/mobile-mockup.png"
-                  alt="Ainance Dashboard Mockup Mobile"
-                  initial={{ opacity: 0, y: 50, x: 20 }}
-                  animate={{ opacity: 1, y: 0, x: 0 }}
-                  transition={{ delay: 1.5, duration: 1, type: 'spring', bounce: 0.4 }}
-                  className="absolute -right-2 md:right-[2%] bottom-[-12%] md:bottom-[-18%] w-[45%] sm:w-[40%] md:w-[32%] max-w-[400px] h-auto object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.7)] z-20"
+                  src="/hero-devices-dark.png"
+                  alt="Ainance Dashboard Mockup PC & Mobile"
+                  className="w-full h-auto object-contain max-h-[380px] sm:max-h-[780px] drop-shadow-[0_24px_56px_rgba(37,99,235,0.28)] relative z-10"
                 />
               </div>
             </div>

@@ -48,8 +48,17 @@ const DemoWorkspace: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const isEmbedPreview = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
 
-  const [activeTab, setActiveTab] = useState<DemoTab>('dashboard');
-  const [analysisSubTab, setAnalysisSubTab] = useState<'analysis' | 'pl'>('analysis');
+  const [activeTab, setActiveTab] = useState<DemoTab>(() => {
+    const tabParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+    if (tabParam === 'dashboard' || tabParam === 'transactions' || tabParam === 'inbox' || tabParam === 'analysis') {
+      return tabParam;
+    }
+    return 'dashboard';
+  });
+  const [analysisSubTab, setAnalysisSubTab] = useState<'analysis' | 'pl'>(() => {
+    const subParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('subtab') : null;
+    return subParam === 'pl' ? 'pl' : 'analysis';
+  });
   const [businessType, setBusinessType] = useState<'individual' | 'corporation'>('individual');
   const [transactions, setTransactions] = useState<DemoTransaction[]>(INITIAL_DEMO_TRANSACTIONS);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(!isEmbedPreview);
@@ -505,7 +514,7 @@ const DemoWorkspace: React.FC = () => {
           }`}
         >
           {/* Workspace Header (モバイル時は濃紺ダークモード) */}
-          <header className={`sticky ${isEmbedPreview ? 'top-0' : 'top-10'} z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2`}>
+          <header className={`sticky ${isEmbedPreview ? 'top-0' : 'top-10'} z-30 bg-[#0F172A] border-b border-slate-800/80 md:bg-surface md:border-border h-[52px] sm:h-16 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2`}>
             {/* Left: Mobile Logo / Desktop Workspace Name (ページタイトルはページ内に配置) */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -524,7 +533,7 @@ const DemoWorkspace: React.FC = () => {
             </div>
 
             {/* Right: Simple & Clean */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <span className="inline-flex items-center px-2.5 h-8 bg-white/[0.08] border border-white/15 md:bg-surface md:border-border rounded-lg text-xs font-semibold text-white md:text-text-main tabular-nums">
                 {DEMO_YEAR}
                 <span className="hidden sm:inline">年度</span>
@@ -578,7 +587,7 @@ const DemoWorkspace: React.FC = () => {
               {/* Mobile Menu Button (Right Edge) */}
               <button
                 onClick={() => setIsMobileSidebarOpen(true)}
-                className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 -mr-1 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0 active:scale-95"
                 aria-label="メニューを開く"
               >
                 <Menu className="w-5 h-5" />
@@ -1296,6 +1305,84 @@ const DemoWorkspace: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* モバイル専用ボトムナビゲーション（本番と同一5項目・左右対称） */}
+      <nav
+        aria-label="デモモバイルナビゲーション"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-t border-border shadow-[0_-4px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.45)] pt-1 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]"
+      >
+        <div className="grid grid-cols-5 items-end h-14 px-1.5 max-w-lg mx-auto">
+          {[
+            { id: 'dashboard' as DemoTab, label: 'ホーム', icon: Home },
+            { id: 'inbox' as DemoTab, label: '確認待ち', icon: Inbox, badge: stats.pendingCount },
+          ].map((item) => {
+            const active = activeTab === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`relative flex flex-col items-center justify-end gap-1 h-full pb-2.5 min-w-0 flex-1 transition-colors active:scale-95 ${
+                  active
+                    ? 'text-primary font-semibold'
+                    : 'text-text-secondary hover:text-text-main font-medium'
+                }`}
+                aria-current={active ? 'page' : undefined}
+              >
+                {active && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-primary" />
+                )}
+                <div className="relative">
+                  <Icon className={`w-5 h-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] leading-none tracking-tight whitespace-nowrap">{item.label}</span>
+              </button>
+            );
+          })}
+
+          {/* 中央：取引を記録するメインボタン */}
+          <div className="relative flex flex-col items-center justify-end h-full pb-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingTransaction(null);
+                setShowCreateModal(true);
+              }}
+              aria-label="取引を記録する"
+              className="absolute -top-7 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-primary hover:bg-primary-hover text-white flex items-center justify-center shadow-lg shadow-primary/30 ring-4 ring-surface dark:ring-[#0d1424] active:scale-95 transition-transform"
+            >
+              <Plus className="w-6 h-6 stroke-[2.5]" />
+            </button>
+            <span className="text-[11px] font-semibold text-primary leading-none tracking-tight whitespace-nowrap">
+              記録
+            </span>
+          </div>
+
+          {[
+            { label: '音声', icon: Mic },
+            { label: 'レシート', icon: Camera },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => toast('無料アカウント登録ですべての機能がご利用いただけます', { icon: '✨' })}
+                className="relative flex flex-col items-center justify-end gap-1 h-full pb-2.5 min-w-0 flex-1 text-text-secondary hover:text-text-main font-medium transition-colors active:scale-95"
+              >
+                <Icon className="w-5 h-5 stroke-[1.75]" />
+                <span className="text-[11px] leading-none tracking-tight whitespace-nowrap">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       <ConfirmDialog
         isOpen={deleteTarget !== null}

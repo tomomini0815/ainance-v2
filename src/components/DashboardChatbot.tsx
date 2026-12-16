@@ -6,10 +6,16 @@ import { useBusinessTypeContext } from '../context/BusinessTypeContext';
 import { parseChatTransactionWithAI } from '../services/geminiAIService';
 import { determineCategoryByKeyword, standardizeItemName } from '../services/keywordCategoryService';
 
+const getLocalTodayString = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 const DashboardChatbot: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState('');
-    const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState<string>(getLocalTodayString);
+    const [isDateManuallySelected, setIsDateManuallySelected] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const dateInputRef = useRef<HTMLInputElement>(null);
     const [messages, setMessages] = useState<{ role: 'user' | 'assistant', content: string }[]>([
@@ -45,13 +51,18 @@ const DashboardChatbot: React.FC = () => {
             const aiData = await parseChatTransactionWithAI(userMessage);
             let transactionData;
 
+            // テキスト内に明示的な日付表現があるか簡易判定
+            const hasExplicitDateInText = /(\d{1,2}\s*[月\/\-]\s*\d{1,2}|昨日|一昨日|おととい|きのう|今日|きょう|先週|先月)/.test(userMessage);
+            const resolvedDate = isDateManuallySelected
+                ? selectedDate
+                : (hasExplicitDateInText && aiData?.date ? aiData.date : selectedDate);
+
             if (aiData) {
                 transactionData = {
                     item: aiData.item || 'AIチャット入力',
                     description: aiData.description || aiData.item,
                     amount: aiData.amount,
-                    // AIが日付を特定できなかった場合は、ユーザーが選択した「基準日」を使用する
-                    date: aiData.date || selectedDate,
+                    date: resolvedDate,
                     category: aiData.category || '未分類',
                     type: (aiData.type as 'income' | 'expense') || 'expense',
                     creator: user.id,
@@ -104,7 +115,7 @@ const DashboardChatbot: React.FC = () => {
 
             setMessages(prev => [...prev, {
                 role: 'assistant',
-                content: `✅ 記録しました！\n科目: ${transactionData.category}\n金額: ¥${transactionData.amount.toLocaleString()}\n(確認待ちに追加されました)`
+                content: `✅ 記録しました！\n日付: ${transactionData.date}\n科目: ${transactionData.category}\n金額: ¥${transactionData.amount.toLocaleString()}\n(確認待ちに追加されました)`
             }]);
 
             window.dispatchEvent(new CustomEvent('transactionRecorded'));
@@ -121,7 +132,7 @@ const DashboardChatbot: React.FC = () => {
     };
 
     return (
-        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end transition-all duration-200 pointer-events-none">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end transition-all duration-200 pointer-events-none">
             {/* Chat Window */}
             {isOpen && (
                 <div className="relative bg-surface border border-border shadow-xl rounded-xl w-80 sm:w-96 h-[480px] mb-3 flex flex-col overflow-hidden pointer-events-auto">
@@ -169,16 +180,16 @@ const DashboardChatbot: React.FC = () => {
                                     <button
                                         type="button"
                                         onClick={() => dateInputRef.current?.showPicker()}
-                                        className={`p-2.5 rounded-xl transition-all ${selectedDate !== new Date().toISOString().split('T')[0]
+                                        className={`p-2.5 rounded-xl transition-all ${isDateManuallySelected || selectedDate !== getLocalTodayString()
                                             ? 'bg-primary text-white shadow-lg shadow-primary/25'
                                             : 'bg-surface-highlight text-text-muted hover:text-text-main hover:bg-surface-highlight/80'
                                             }`}
-                                        title="日付を選択 (基準日)"
+                                        title={`日付を選択 (${selectedDate})`}
                                     >
                                         <Calendar className="w-5 h-5" />
                                     </button>
-                                    {selectedDate !== new Date().toISOString().split('T')[0] && (
-                                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                                    {(isDateManuallySelected || selectedDate !== getLocalTodayString()) && (
+                                        <span className="absolute -top-1 -right-1 flex h-3 w-3 pointer-events-none">
                                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                                             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
                                         </span>
@@ -187,8 +198,22 @@ const DashboardChatbot: React.FC = () => {
                                         type="date"
                                         ref={dateInputRef}
                                         value={selectedDate}
-                                        onChange={(e) => setSelectedDate(e.target.value)}
-                                        className="absolute inset-0 w-full h-full min-h-0 opacity-0 cursor-pointer"
+                                        onChange={(e) => {
+                                            if (e.target.value) {
+                                                setSelectedDate(e.target.value);
+                                                setIsDateManuallySelected(true);
+                                            }
+                                        }}
+                                        onClick={(e) => {
+                                            try {
+                                                e.currentTarget.showPicker?.();
+                                            } catch {
+                                                // showPicker未対応ブラウザではネイティブ挙動に委ねる
+                                            }
+                                        }}
+                                        aria-label="日付を選択 (基準日)"
+                                        title="日付を選択 (基準日)"
+                                        className="absolute inset-0 w-full h-full min-h-0 opacity-0 cursor-pointer z-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                                     />
                                 </div>
 

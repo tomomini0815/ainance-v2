@@ -255,35 +255,54 @@ export const TaxReturnInputForm: React.FC = () => {
     };
 
     const tabDetails = {
-        check: { label: '申告前チェック', icon: ShieldCheck },
-        table1: { label: '第一表（収入・控除）', icon: Activity },
-        table2: { label: '第二表（内訳・詳細）', icon: CreditCard },
-        blue: { label: '青色申告決算書', icon: FileText },
+        check: {
+            label: '申告前チェック',
+            title: '申告前チェック',
+            description: '申告書の出力前に、未入力項目や整合性の確認を行います。',
+        },
+        table1: {
+            label: '第一表（収入・控除）',
+            title: '確定申告書 第一表（収入金額・所得金額・所得控除）',
+            description: '事業収入・給与収入や各種所得控除・税額計算の項目を編集します。',
+        },
+        table2: {
+            label: '第二表（内訳・詳細）',
+            title: '確定申告書 第二表（所得の内訳・控除の詳細）',
+            description: '所得の内訳、社会保険料・生命保険料控除、配偶者・扶養親族の詳細を入力します。',
+        },
+        blue: {
+            label: '青色申告決算書（収支・B/S）',
+            title: '青色申告決算書（損益計算書・貸借対照表）',
+            description: '青色申告特別控除の適用に必要な損益計算書と貸借対照表の項目を編集します。',
+        },
     };
 
     return (
         <div className="bg-background min-h-dvh">
             <div className="max-w-[1280px] mx-auto px-0 sm:px-2 py-1 sm:py-2 space-y-3">
-                {/* 3つのクイックアクションボタン（上部横並び） */}
-                <div className="grid grid-cols-3 sm:flex sm:items-center sm:justify-end gap-1.5 sm:gap-2">
+                {/* 3つのクイックアクションボタン（モバイルのみ上部表示） */}
+                <div className="grid grid-cols-3 gap-1.5 md:hidden">
                     <button
+                        type="button"
                         onClick={handleImportFromTransactions}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
                     >
                         <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span className="truncate">データ転記</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handlePreviewPDF}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
                     >
                         <Eye className="w-3.5 h-3.5 text-text-secondary shrink-0" />
                         <span className="truncate">プレビュー</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handleSave}
                         disabled={saveStatus === 'saving'}
-                        className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${hasUnsavedChanges
+                        className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${hasUnsavedChanges
                             ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
                             : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
                             }`}
@@ -299,25 +318,31 @@ export const TaxReturnInputForm: React.FC = () => {
 
                 {/* 下線タブ＆フォーム一体化カード */}
                 <div className="bg-surface rounded-xl shadow-xs border border-border overflow-hidden">
-                    <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto scrollbar-hide">
-                        <nav className="flex space-x-4 sm:space-x-6 px-3 sm:px-6 min-w-max -mb-px">
+                    {/* 下線タブ（横スクロール専用・縦ブレ防止） */}
+                    <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain scrollbar-hide">
+                        <nav className="flex items-stretch space-x-4 sm:space-x-6 px-3 sm:px-5 min-w-max">
                             {Object.entries(tabDetails).map(([id, detail]) => {
-                                const Icon = detail.icon;
                                 const isActive = activeTab === id;
                                 const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
                                 const mainLabel = match ? match[1] : detail.label;
+                                const subLabel = match ? match[2].replace(/[（()）]/g, '') : null;
 
                                 return (
                                     <button
                                         key={id}
+                                        type="button"
                                         onClick={() => setActiveTab(id as any)}
-                                        className={`inline-flex items-center gap-1.5 py-3 sm:py-3.5 px-1 border-b-2 text-sm sm:text-base transition-colors whitespace-nowrap ${isActive
+                                        className={`shrink-0 flex flex-col items-center justify-center min-h-[48px] py-2 sm:py-2.5 px-1 border-b-2 transition-colors whitespace-nowrap ${isActive
                                             ? 'border-primary text-primary font-semibold'
                                             : 'border-transparent text-text-muted hover:text-text-main font-medium'
                                             }`}
                                     >
-                                        <Icon className="w-4 h-4 shrink-0" />
-                                        <span>{mainLabel}</span>
+                                        <span className="text-xs sm:text-sm tracking-tight">{mainLabel}</span>
+                                        {subLabel && (
+                                            <span className="text-[10px] opacity-80 mt-0.5">
+                                                {subLabel}
+                                            </span>
+                                        )}
                                     </button>
                                 );
                             })}
@@ -327,7 +352,16 @@ export const TaxReturnInputForm: React.FC = () => {
                     {/* Main Content Area with Compact Sidebar */}
                     <div className="flex flex-col lg:flex-row">
                         {/* Form Content */}
-                        <div className="flex-1 p-3 sm:p-5 overflow-auto min-w-0">
+                        <div className="flex-1 p-3 sm:p-5 min-w-0">
+                            {/* Dynamic Document Title & Description */}
+                            <div className="mb-3.5 pb-3 border-b border-border">
+                                <h2 className="text-base sm:text-xl font-bold text-text-main">
+                                    {tabDetails[activeTab].title}
+                                </h2>
+                                <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
+                                    {tabDetails[activeTab].description}
+                                </p>
+                            </div>
                             {activeTab === 'check' && (
                                 <TaxReturnPreflightCheck data={data} transactions={transactions} onChange={handleDataChange} />
                             )}
@@ -342,10 +376,51 @@ export const TaxReturnInputForm: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Right Sidebar - PDF Export & Utilities */}
+                        {/* Right Sidebar - Actions & PDF Export */}
                         <div className="w-full lg:w-64 border-t lg:border-t-0 lg:border-l border-border bg-surface-highlight/30">
-                            <div className="p-3 sm:p-4 sticky top-0 space-y-3">
-                                <div>
+                            <div className="p-3 sm:p-4 sticky top-0 space-y-4">
+                                {/* アクションセクション（タブレット・PCのみサイドバーに統合） */}
+                                <div className="hidden md:block">
+                                    <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2">
+                                        アクション
+                                    </div>
+                                    <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleImportFromTransactions}
+                                            className="w-full h-9 px-2.5 lg:px-3 bg-surface border border-border text-text-main rounded-lg text-xs sm:text-sm font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap"
+                                        >
+                                            <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
+                                            <span className="truncate">データ転記</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handlePreviewPDF}
+                                            className="w-full h-9 px-2.5 lg:px-3 bg-surface border border-border text-text-main rounded-lg text-xs sm:text-sm font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap"
+                                        >
+                                            <Eye className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+                                            <span className="truncate">プレビュー</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleSave}
+                                            disabled={saveStatus === 'saving'}
+                                            className={`w-full h-9 px-2.5 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap ${hasUnsavedChanges
+                                                ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
+                                                : 'bg-surface border border-border text-text-main hover:bg-surface-highlight'
+                                                }`}
+                                        >
+                                            {saveStatus === 'saving' ? (
+                                                <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                            ) : (
+                                                <Save className="w-3.5 h-3.5 shrink-0" />
+                                            )}
+                                            <span>{saveStatus === 'saved' ? '保存済' : '保存'}</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="md:pt-3 md:border-t md:border-border">
                                     <div className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2">
                                         確認用PDF出力
                                     </div>

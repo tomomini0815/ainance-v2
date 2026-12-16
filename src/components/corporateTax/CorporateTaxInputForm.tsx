@@ -402,26 +402,29 @@ export const CorporateTaxInputForm: React.FC = () => {
     return (
         <div className="bg-background min-h-dvh">
             <div className="max-w-[1280px] mx-auto px-0 sm:px-2 py-1 sm:py-2 space-y-3">
-                {/* 3つのクイックアクションボタン（上部横並び） */}
-                <div className="grid grid-cols-3 sm:flex sm:items-center sm:justify-end gap-1.5 sm:gap-2">
+                {/* 3つのクイックアクションボタン（モバイルのみ上部表示） */}
+                <div className="grid grid-cols-3 gap-1.5 md:hidden">
                     <button
+                        type="button"
                         onClick={handleImport}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
                     >
                         <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span className="truncate">データ転記</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handlePreviewPDF}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-2 bg-surface border border-border hover:bg-surface-highlight text-text-main rounded-lg text-xs font-medium transition-colors whitespace-nowrap active:scale-[0.98]"
                     >
                         <Eye className="w-3.5 h-3.5 text-text-secondary shrink-0" />
                         <span className="truncate">プレビュー</span>
                     </button>
                     <button
+                        type="button"
                         onClick={handleSave}
                         disabled={saveStatus === 'saving'}
-                        className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${hasUnsavedChanges
+                        className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap active:scale-[0.98] ${hasUnsavedChanges
                             ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
                             : 'bg-surface border border-border text-text-muted hover:bg-surface-highlight'
                             }`}
@@ -441,7 +444,6 @@ export const CorporateTaxInputForm: React.FC = () => {
                     <div className="border-b border-border bg-surface-highlight/40 overflow-x-auto overflow-y-hidden touch-pan-x overscroll-x-contain scrollbar-hide">
                         <nav className="flex items-stretch space-x-4 sm:space-x-6 px-3 sm:px-5 min-w-max">
                             {Object.entries(tabDetails).map(([id, detail]) => {
-                                const Icon = detail.icon;
                                 const isActive = activeTab === id;
 
                                 const match = detail.label.match(/^(.+?)([（(].+[）)])$/);
@@ -458,10 +460,7 @@ export const CorporateTaxInputForm: React.FC = () => {
                                             : 'border-transparent text-text-muted hover:text-text-main font-medium'
                                             }`}
                                     >
-                                        <div className="flex items-center gap-1.5">
-                                            <Icon className="w-3.5 h-3.5 shrink-0" />
-                                            <span className="text-xs sm:text-sm tracking-tight">{mainLabel}</span>
-                                        </div>
+                                        <span className="text-xs sm:text-sm tracking-tight">{mainLabel}</span>
                                         {subLabel && (
                                             <span className="text-[10px] opacity-80 mt-0.5">
                                                 {subLabel}
@@ -478,9 +477,8 @@ export const CorporateTaxInputForm: React.FC = () => {
                         <div className="flex-1 p-3 sm:p-5 min-w-0">
                             {/* Dynamic Document Title & Description */}
                             <div className="mb-3.5 pb-3 border-b border-border">
-                                <h2 className="text-base sm:text-xl font-bold text-text-main flex items-center gap-2">
-                                    {React.createElement(tabDetails[activeTab].icon, { className: "w-5 h-5 text-primary shrink-0" })}
-                                    <span>{tabDetails[activeTab].title}</span>
+                                <h2 className="text-base sm:text-xl font-bold text-text-main">
+                                    {tabDetails[activeTab].title}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
                                     {tabDetails[activeTab].description}
@@ -528,8 +526,47 @@ export const CorporateTaxInputForm: React.FC = () => {
 
                         {/* Right Sidebar */}
                         <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-border bg-surface-highlight/30">
-                            <div className="p-3 sm:p-4 sticky top-0 space-y-3">
-                                <h3 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">出力・エクスポート</h3>
+                            <div className="p-3 sm:p-4 sticky top-0 space-y-4">
+                                {/* アクションセクション（タブレット・PCのみサイドバーに統合） */}
+                                <div className="hidden md:block">
+                                    <h3 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mb-2">アクション</h3>
+                                    <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleImport}
+                                            className="w-full h-9 px-2.5 lg:px-3 bg-surface border border-border text-text-main rounded-lg text-xs sm:text-sm font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap"
+                                        >
+                                            <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
+                                            <span className="truncate">データ転記</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handlePreviewPDF}
+                                            className="w-full h-9 px-2.5 lg:px-3 bg-surface border border-border text-text-main rounded-lg text-xs sm:text-sm font-medium hover:bg-surface-highlight transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap"
+                                        >
+                                            <Eye className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+                                            <span className="truncate">プレビュー</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleSave}
+                                            disabled={saveStatus === 'saving'}
+                                            className={`w-full h-9 px-2.5 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] whitespace-nowrap ${hasUnsavedChanges
+                                                ? 'bg-primary text-white hover:bg-primary-hover shadow-xs'
+                                                : 'bg-surface border border-border text-text-main hover:bg-surface-highlight'
+                                                }`}
+                                        >
+                                            {saveStatus === 'saving' ? (
+                                                <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                            ) : (
+                                                <Save className="w-3.5 h-3.5 shrink-0" />
+                                            )}
+                                            <span>{saveStatus === 'saved' ? '保存済' : '保存'}</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <h3 className="text-[11px] font-semibold text-text-muted uppercase tracking-wider md:pt-3 md:border-t md:border-border">出力・エクスポート</h3>
                                 <div className="space-y-2.5">
                                     <button
                                         onClick={handleDownloadOfficialPDF}

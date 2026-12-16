@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Home, ReceiptJapaneseYen, FileText, BarChart3, MessageSquare, FileCheck2, Target,
     Settings, LogOut, PanelLeftClose, PanelLeftOpen, X, Upload, Edit, Sun, Moon,
-    History as HistoryIcon, Building2, User
+    History as HistoryIcon, Building2, User, Inbox
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
@@ -51,6 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             title: '概要',
             items: [
                 { path: '/dashboard', label: 'ダッシュボード', icon: Home },
+                { path: '/transaction-inbox', label: '確認待ち', icon: Inbox },
                 { path: '/chat-to-book', label: '音声で記録', icon: MessageSquare },
                 { path: '/receipt-processing', label: 'レシート処理', icon: ReceiptJapaneseYen },
             ],
