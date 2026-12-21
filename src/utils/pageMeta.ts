@@ -71,7 +71,7 @@ export const getPageMeta = (pathname: string, selectedYear: number): PageMeta =>
       title: '取引履歴',
       subtitle: 'すべての取引履歴を検索・編集・管理できます',
       showBack: true,
-      showPageTitle: true,
+      showPageTitle: false,
     },
     '/transaction-inbox': {
       title: '確認待ちインボックス',

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Inbox, Plus, Mic, Camera } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -11,9 +11,16 @@ interface MobileBottomNavProps {
 
 const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenRecordModal }) => {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { currentBusinessType } = useBusinessTypeContext();
-  const { transactions } = useTransactions(user?.id, currentBusinessType?.business_type);
+  const { transactions, fetchTransactions } = useTransactions(user?.id, currentBusinessType?.business_type);
+
+  // 認証完了後や画面遷移時に確認待ち件数を最新化
+  useEffect(() => {
+    if (!authLoading && user?.id && currentBusinessType?.business_type) {
+      fetchTransactions({ silent: true });
+    }
+  }, [authLoading, user?.id, currentBusinessType?.business_type, location.pathname, fetchTransactions]);
 
   const pendingCount = useMemo(
     () => transactions.filter((t) => t.approval_status === 'pending').length,
@@ -57,7 +64,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenRecordModal }) 
         <div className="relative">
           <Icon className={`w-5 h-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
           {item.badge !== undefined && item.badge > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+            <span className="absolute -top-1.5 -right-2.5 z-10 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9px] leading-none font-bold flex items-center justify-center tabular-nums pointer-events-none">
               {item.badge > 99 ? '99+' : item.badge}
             </span>
           )}

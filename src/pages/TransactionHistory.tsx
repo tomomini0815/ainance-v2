@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Search, Filter, Plus, JapaneseYen, FileText, Trash2, Edit, TrendingUp, TrendingDown, X, Repeat, ChevronLeft, ChevronRight, Calendar, List, Activity, Wallet, Clock } from 'lucide-react'
 import TransactionIcon from '../components/TransactionIcon'
 import { useTransactions } from '../hooks/useTransactions'
@@ -11,6 +11,7 @@ import OmniEntryPortal from '../components/OmniEntryPortal'
 import ConfirmDialog from '../components/common/ConfirmDialog'
 
 const TransactionHistory: React.FC = () => {
+  const navigate = useNavigate()
   const { currentBusinessType } = useBusinessTypeContext()
   const { user: authUser } = useAuth();
   const { selectedYear } = useFiscalYear();
@@ -341,19 +342,46 @@ const TransactionHistory: React.FC = () => {
     )
   }
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1)
+    } else {
+      navigate('/dashboard')
+    }
+  }
+
   return (
-    <div className="min-h-dvh bg-background">
-      <main className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-5 py-1 sm:py-3">
-        {/* アクションバー */}
-        <div className="flex justify-end items-center mb-2.5 sm:mb-4">
+    <div className="space-y-3 sm:space-y-5">
+      {/* タイトル行 + 新規取引ボタン（右端配置） */}
+      <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
           <button
-            onClick={() => setShowCreateForm(true)}
-            className="btn-primary flex items-center px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm whitespace-nowrap"
+            onClick={handleBack}
+            className="mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-text-secondary hover:text-text-main hover:bg-surface-highlight transition-colors shrink-0 active:scale-95"
+            title="前の画面へ戻る"
+            aria-label="前の画面へ戻る"
           >
-            <Plus className="w-4 h-4 mr-1" />
-            新規取引
+            <ArrowLeft className="w-4 h-4" />
           </button>
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-text-main tracking-tight leading-snug">
+              取引履歴
+            </h1>
+            <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
+              すべての取引履歴を検索・編集・管理できます
+            </p>
+          </div>
         </div>
+        <button
+          onClick={() => setShowCreateForm(true)}
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3 sm:px-3.5 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors text-xs sm:text-sm font-semibold shadow-xs whitespace-nowrap shrink-0 active:scale-[0.98]"
+        >
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>新規取引</span>
+        </button>
+      </div>
+
+      <div>
 
         {/* 統計カード（Executive Cobalt モノクロ統一） */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mb-3 sm:mb-5">
@@ -883,8 +911,8 @@ const TransactionHistory: React.FC = () => {
               </div>
             )
           }
-        </div >
-      </main >
+        </div>
+      </div>
 
       {/* 新規取引作成/編集モーダル */}
       {

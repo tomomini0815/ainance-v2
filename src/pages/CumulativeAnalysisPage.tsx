@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTransactions } from '../hooks/useTransactions';
 import { useAuth } from '../hooks/useAuth';
 import { useBusinessTypeContext } from '../context/BusinessTypeContext';
+import { useFiscalYear } from '../context/FiscalYearContext';
 import { ArrowLeft, Download, TrendingUp, AlertCircle } from 'lucide-react';
 import {
     Chart as ChartJS,
@@ -31,6 +32,7 @@ ChartJS.register(
 const CumulativeAnalysisPage: React.FC = () => {
     const navigate = useNavigate();
     const { currentBusinessType } = useBusinessTypeContext();
+    const { selectedYear } = useFiscalYear();
     const { user } = useAuth();
     const { transactions } = useTransactions(user?.id, currentBusinessType?.business_type);
 
@@ -46,9 +48,15 @@ const CumulativeAnalysisPage: React.FC = () => {
             return 0;
         };
 
-        const allExpenses = transactions.map(t => {
+        const yearTransactions = transactions.filter(t => {
+            if (!t.date) return false;
+            const d = new Date(t.date);
+            return !isNaN(d.getTime()) && d.getFullYear() === selectedYear;
+        });
+
+        const allExpenses = yearTransactions.map(t => {
             if (t.tags?.includes('depreciation_asset') && t.description) {
-                const match = t.description.match(/今期.*?償却額:¥([0-9,]+)/);
+                const match = t.description.match(/今期.*?償却額:¥([0-9,]+)/) || t.description.match(/年間償却費:\s*¥([0-9,]+)/);
                 if (match) {
                     const depreciationAmount = parseInt(match[1].replace(/,/g, ''), 10);
                     return { ...t, amount: depreciationAmount };
@@ -104,7 +112,7 @@ const CumulativeAnalysisPage: React.FC = () => {
             categories,
             monthCount
         };
-    }, [transactions, budget]);
+    }, [transactions, budget, selectedYear]);
 
     const handleExportCSV = () => {
         const headers = ['勘定科目', '累計実績(円)', '構成比(%)'];
@@ -114,7 +122,7 @@ const CumulativeAnalysisPage: React.FC = () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `cumulative_analysis_${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `cumulative_analysis_${selectedYear}_${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     };
@@ -190,7 +198,7 @@ const CumulativeAnalysisPage: React.FC = () => {
                             累積分析
                         </h1>
                         <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-relaxed">
-                            全期間（{analysis.monthCount}ヶ月分）の累計予実と支出内訳を確認できます
+                            {selectedYear}年度（{analysis.monthCount}ヶ月分）の累計予実と支出内訳を確認できます
                         </p>
                     </div>
                 </div>
@@ -312,7 +320,7 @@ const CumulativeAnalysisPage: React.FC = () => {
                     INSIGHT · 累計分析のアドバイス
                 </div>
                 <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    全期間（{analysis.monthCount}ヶ月）の累計支出は、月ごとの変動を吸収した長期的な財務健全性を示します。
+                    {selectedYear}年度（{analysis.monthCount}ヶ月）の累計支出は、月ごとの変動を吸収した長期的な財務健全性を示します。
                     {analysis.variance >= 0
                         ? `現在、累計予算（¥${analysis.cumulativeBudget.toLocaleString()}）に対して¥${Math.abs(analysis.variance).toLocaleString()}の余裕があります。長期的な投資や節税対策などを検討する余地があります。`
                         : `累計予算を¥${Math.abs(analysis.variance).toLocaleString()}超過しています。固定費の見直しや、大きな支出が発生した月の原因を特定することで改善が期待できます。`}

@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import toast from 'react-hot-toast';
 import { addDays, addWeeks, addMonths, addYears } from 'date-fns';
+
+const TRANSACTIONS_UPDATED_EVENT = 'transactionsUpdated';
 
 interface Transaction {
   id: string;
@@ -44,6 +46,17 @@ interface DeleteTransactionResult {
 export const useTransactions = (userId?: string, businessType?: 'individual' | 'corporation') => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(false);
+  const instanceIdRef = useRef(`tx-${Math.random().toString(36).slice(2)}`);
+
+  const notifyTransactionsUpdated = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(TRANSACTIONS_UPDATED_EVENT, {
+          detail: { sourceId: instanceIdRef.current },
+        })
+      );
+    }
+  }, []);
 
   // 業態形態に応じてテーブル名を決定
   const getTableName = useCallback(() => {
@@ -54,15 +67,16 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
   // ユーザーIDの正規化（未ログイン時はデフォルトIDを使用）
   const creatorId = useMemo(() => userId || "00000000-0000-0000-0000-000000000000", [userId]);
 
-  const fetchTransactions = useCallback(async () => {
+  const fetchTransactions = useCallback(async (options?: { silent?: boolean }) => {
+    const isSilent = Boolean(options && typeof options === 'object' && 'silent' in options && options.silent);
     if (!creatorId || !businessType) {
       console.log('fetchTransactions - ユーザーIDまたはビジネスタイプがありません。待機中...', { creatorId, businessType });
-      setLoading(false);
+      if (!isSilent) setLoading(false);
       return;
     }
 
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       const tableName = getTableName();
       console.log('取引データを取得中:', { creatorId, businessType, tableName });
       const { data, error } = await supabase
@@ -95,12 +109,12 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
       });
 
       setTransactions(normalizedTransactions);
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     } catch (error: any) {
       console.error(`取引データの取得に失敗しました ${getTableName()}:`, error);
       toast.error(`取引データの取得に失敗しました: ${error.message || '不明なエラー'}`, { id: 'fetch-transactions' });
       setTransactions([]);
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   }, [creatorId, businessType, getTableName]);
 
@@ -212,6 +226,7 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
         console.warn('createTransaction - 挿入されたデータが返されませんでした');
         // 最新データを再取得して同期を図る
         fetchTransactions();
+        notifyTransactionsUpdated();
         return { data: null, error: null };
       }
       const normalizedNew = (createdData || []).map((d: any) => ({
@@ -223,6 +238,7 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
       console.log('createTransaction - 正規化後の新規データ:', normalizedNew);
 
       setTransactions(prev => [...normalizedNew, ...prev]);
+      notifyTransactionsUpdated();
       return { data: normalizedNew[0] || null, error: null };
     } catch (error: any) {
       console.error('取引の作成に失敗しました (useTransactions):', error);
@@ -274,6 +290,7 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
       setTransactions(prev =>
         prev.map(t => t.id === id ? { ...updatedTransaction, amount: Number(updatedTransaction.amount) } : t)
       );
+      notifyTransactionsUpdated();
       toast.success('取引を更新しました', { id: 'transaction-update' });
       return { data: updatedTransaction, error: null };
     } catch (error) {
@@ -299,6 +316,7 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
       if (error) throw error;
 
       setTransactions(prev => prev.filter(t => t.id !== id));
+      notifyTransactionsUpdated();
       toast.success('取引を削除しました', { id: 'transaction-delete' });
       return { error: null };
     } catch (error) {
@@ -331,6 +349,7 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
       setTransactions(prev =>
         prev.map(t => t.id === id ? { ...updatedTransaction, amount: Number(updatedTransaction.amount) } : t)
       );
+      notifyTransactionsUpdated();
       toast.success('取引を承認しました', { id: 'transaction-approve' });
 
       // 関連するレシートがあれば、それも承認する
@@ -361,6 +380,36 @@ export const useTransactions = (userId?: string, businessType?: 'individual' | '
   // 初期読み込み
   useEffect(() => {
     fetchTransactions();
+  }, [fetchTransactions]);
+
+  // 他のコンポーネントでの取引変更イベントを購読して自動同期
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleSilentRefresh = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        fetchTransactions({ silent: true });
+      }, 100);
+    };
+
+    const handleTransactionsUpdated = (event: Event) => {
+      const customEvent = event as CustomEvent<{ sourceId?: string }>;
+      if (customEvent.detail?.sourceId === instanceIdRef.current) return;
+      scheduleSilentRefresh();
+    };
+
+    window.addEventListener(TRANSACTIONS_UPDATED_EVENT, handleTransactionsUpdated);
+    window.addEventListener('transactionRecorded', scheduleSilentRefresh);
+    window.addEventListener('transactionApproved', scheduleSilentRefresh);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener(TRANSACTIONS_UPDATED_EVENT, handleTransactionsUpdated);
+      window.removeEventListener('transactionRecorded', scheduleSilentRefresh);
+      window.removeEventListener('transactionApproved', scheduleSilentRefresh);
+    };
   }, [fetchTransactions]);
 
   return {
