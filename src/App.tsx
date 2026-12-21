@@ -2,6 +2,7 @@ import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import './App.css'
+import { lazyWithRetry, isChunkLoadError, tryReloadForChunkError } from './utils/lazyWithRetry'
 
 // Components
 import { AuthProvider } from './components/AuthProvider'
@@ -13,107 +14,107 @@ import Layout from './components/Layout'
 
 // Pages
 // Pages (Lazy Loaded)
-const LandingPage = React.lazy(() => import('./pages/LandingPage'));
-const Dashboard = React.lazy(() => import('./pages/Dashboard'));
-const ReceiptProcessing = React.lazy(() => import('./pages/ReceiptProcessing'));
-const BudgetAnalysisPage = React.lazy(() => import('./pages/BudgetAnalysisPage'));
-const QuickReceiptScan = React.lazy(() => import('./pages/QuickReceiptScan'));
-const InvoiceCreation = React.lazy(() => import('./pages/InvoiceCreation'));
-const BusinessAnalysis = React.lazy(() => import('./pages/BusinessAnalysis'));
-const ChatToBook = React.lazy(() => import('./pages/ChatToBook'));
-const BusinessConversion = React.lazy(() => import('./pages/BusinessConversion'));
-const IntegrationSettings = React.lazy(() => import('./pages/IntegrationSettings'));
-const AccountSettings = React.lazy(() => import('./pages/AccountSettings'));
-const TransactionHistory = React.lazy(() => import('./pages/TransactionHistory'));
-const ExpenseCategoryDetailsPage = React.lazy(() => import('./pages/ExpenseCategoryDetailsPage'));
-const AITransactionList = React.lazy(() => import('./pages/AITransactionList'));
-const SubsidyMatching = React.lazy(() => import('./pages/SubsidyMatching'));
-const TaxFilingWizard = React.lazy(() => import('./pages/TaxFilingWizard'));
-const TaxReturnInputForm = React.lazy(() => import('./components/taxReturn/TaxReturnInputForm').then(module => ({ default: module.TaxReturnInputForm })));
-const CorporateTaxInputForm = React.lazy(() => import('./components/corporateTax/CorporateTaxInputForm').then(module => ({ default: module.CorporateTaxInputForm })));
-const TaxFilingGuidePage = React.lazy(() => import('./pages/TaxFilingGuidePage'));
-const CorporateTaxFilingPage = React.lazy(() => import('./pages/CorporateTaxFilingPage'));
-const CorporateTaxGuidePage = React.lazy(() => import('./pages/CorporateTaxGuidePage'));
-const CSVImportPage = React.lazy(() => import('./pages/CSVImportPage'));
-const QuickTaxFilingPage = React.lazy(() => import('./pages/QuickTaxFilingPage'));
-const TransactionInbox = React.lazy(() => import('./pages/TransactionInbox'));
-const CumulativeAnalysisPage = React.lazy(() => import('./pages/CumulativeAnalysisPage'));
-const TaxReportPage = React.lazy(() => import('./pages/TaxReportPage'));
-const YearlySettlementHistory = React.lazy(() => import('./pages/YearlySettlementHistory'));
-const LP_Test = React.lazy(() => import('./pages/LP_Test'));
-const DemoWorkspace = React.lazy(() => import('./pages/DemoWorkspace'));
+const LandingPage = lazyWithRetry(() => import('./pages/LandingPage'));
+const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
+const ReceiptProcessing = lazyWithRetry(() => import('./pages/ReceiptProcessing'));
+const BudgetAnalysisPage = lazyWithRetry(() => import('./pages/BudgetAnalysisPage'));
+const QuickReceiptScan = lazyWithRetry(() => import('./pages/QuickReceiptScan'));
+const InvoiceCreation = lazyWithRetry(() => import('./pages/InvoiceCreation'));
+const BusinessAnalysis = lazyWithRetry(() => import('./pages/BusinessAnalysis'));
+const ChatToBook = lazyWithRetry(() => import('./pages/ChatToBook'));
+const BusinessConversion = lazyWithRetry(() => import('./pages/BusinessConversion'));
+const IntegrationSettings = lazyWithRetry(() => import('./pages/IntegrationSettings'));
+const AccountSettings = lazyWithRetry(() => import('./pages/AccountSettings'));
+const TransactionHistory = lazyWithRetry(() => import('./pages/TransactionHistory'));
+const ExpenseCategoryDetailsPage = lazyWithRetry(() => import('./pages/ExpenseCategoryDetailsPage'));
+const AITransactionList = lazyWithRetry(() => import('./pages/AITransactionList'));
+const SubsidyMatching = lazyWithRetry(() => import('./pages/SubsidyMatching'));
+const TaxFilingWizard = lazyWithRetry(() => import('./pages/TaxFilingWizard'));
+const TaxReturnInputForm = lazyWithRetry(() => import('./components/taxReturn/TaxReturnInputForm').then(module => ({ default: module.TaxReturnInputForm })));
+const CorporateTaxInputForm = lazyWithRetry(() => import('./components/corporateTax/CorporateTaxInputForm').then(module => ({ default: module.CorporateTaxInputForm })));
+const TaxFilingGuidePage = lazyWithRetry(() => import('./pages/TaxFilingGuidePage'));
+const CorporateTaxFilingPage = lazyWithRetry(() => import('./pages/CorporateTaxFilingPage'));
+const CorporateTaxGuidePage = lazyWithRetry(() => import('./pages/CorporateTaxGuidePage'));
+const CSVImportPage = lazyWithRetry(() => import('./pages/CSVImportPage'));
+const QuickTaxFilingPage = lazyWithRetry(() => import('./pages/QuickTaxFilingPage'));
+const TransactionInbox = lazyWithRetry(() => import('./pages/TransactionInbox'));
+const CumulativeAnalysisPage = lazyWithRetry(() => import('./pages/CumulativeAnalysisPage'));
+const TaxReportPage = lazyWithRetry(() => import('./pages/TaxReportPage'));
+const YearlySettlementHistory = lazyWithRetry(() => import('./pages/YearlySettlementHistory'));
+const LP_Test = lazyWithRetry(() => import('./pages/LP_Test'));
+const DemoWorkspace = lazyWithRetry(() => import('./pages/DemoWorkspace'));
 
-const Login = React.lazy(() => import('./pages/Login'));
-const DatabaseTestPage = React.lazy(() => import('./pages/DatabaseTestPage'));
-const Privacy = React.lazy(() => import('./pages/Privacy'));
-const TermsOfService = React.lazy(() => import('./pages/TermsOfService'));
-const Contact = React.lazy(() => import('./pages/Contact'));
-const LegalNotice = React.lazy(() => import('./pages/LegalNotice'));
-const Signup = React.lazy(() => import('./pages/Signup'));
-const Pricing = React.lazy(() => import('./pages/Pricing'));
-const Support = React.lazy(() => import('./pages/Support'));
-const ReceiptTips = React.lazy(() => import('./pages/support/ReceiptTips'));
-const InvoiceCompliance = React.lazy(() => import('./pages/support/InvoiceCompliance'));
-const AccountDeletion = React.lazy(() => import('./pages/support/AccountDeletion'));
-const MultiDevice = React.lazy(() => import('./pages/support/MultiDevice'));
-const AccountHelp = React.lazy(() => import('./pages/support/AccountHelp'));
-const PaymentHelp = React.lazy(() => import('./pages/support/PaymentHelp'));
-const FeatureHelp = React.lazy(() => import('./pages/support/FeatureHelp'));
-const Troubleshooting = React.lazy(() => import('./pages/support/Troubleshooting'));
-const AccountCreate = React.lazy(() => import('./pages/support/AccountCreate'));
-const LoginIssues = React.lazy(() => import('./pages/support/LoginIssues'));
-const SocialLogin = React.lazy(() => import('./pages/support/SocialLogin'));
-const TwoFactorAuth = React.lazy(() => import('./pages/support/TwoFactorAuth'));
-const ChangePassword = React.lazy(() => import('./pages/support/ChangePassword'));
-const ForgotPassword = React.lazy(() => import('./pages/support/ForgotPassword'));
-const LoginHistory = React.lazy(() => import('./pages/support/LoginHistory'));
-const SuspiciousActivity = React.lazy(() => import('./pages/support/SuspiciousActivity'));
-const ProfileEdit = React.lazy(() => import('./pages/support/ProfileEdit'));
-const EmailChange = React.lazy(() => import('./pages/support/EmailChange'));
-const NotificationSettings = React.lazy(() => import('./pages/support/NotificationSettings'));
-const PaymentPlans = React.lazy(() => import('./pages/support/PaymentPlans'));
-const FreeVsPaid = React.lazy(() => import('./pages/support/FreeVsPaid'));
-const PlanUpgrade = React.lazy(() => import('./pages/support/PlanUpgrade'));
-const Cancellation = React.lazy(() => import('./pages/support/Cancellation'));
-const PaymentMethods = React.lazy(() => import('./pages/support/PaymentMethods'));
-const UpdateCard = React.lazy(() => import('./pages/support/UpdateCard'));
-const BankTransfer = React.lazy(() => import('./pages/support/BankTransfer'));
-const BillingDate = React.lazy(() => import('./pages/support/BillingDate'));
-const InvoiceIssuance = React.lazy(() => import('./pages/support/InvoiceIssuance'));
-const ReceiptDownload = React.lazy(() => import('./pages/support/ReceiptDownload'));
-const QualifiedInvoice = React.lazy(() => import('./pages/support/QualifiedInvoice'));
-const BillingHistory = React.lazy(() => import('./pages/support/BillingHistory'));
-const ReceiptPhotoGuide = React.lazy(() => import('./pages/support/ReceiptPhotoGuide'));
-const ManualEntry = React.lazy(() => import('./pages/support/ManualEntry'));
-const CsvImport = React.lazy(() => import('./pages/support/CsvImport'));
-const ChatUsage = React.lazy(() => import('./pages/support/ChatUsage'));
-const VoiceInputTips = React.lazy(() => import('./pages/support/VoiceInputTips'));
-const LineIntegration = React.lazy(() => import('./pages/support/LineIntegration'));
-const UnknownEntry = React.lazy(() => import('./pages/support/UnknownEntry'));
-const TaxReturnGuide = React.lazy(() => import('./pages/support/TaxReturnGuide'));
-const EtaxLinkage = React.lazy(() => import('./pages/support/EtaxLinkage'));
-const InvoiceCreationGuide = React.lazy(() => import('./pages/support/InvoiceCreationGuide'));
-const FormDownload = React.lazy(() => import('./pages/support/FormDownload'));
-const DashboardGuide = React.lazy(() => import('./pages/support/DashboardGuide'));
-const ManagementReport = React.lazy(() => import('./pages/support/ManagementReport'));
-const CashFlowForecast = React.lazy(() => import('./pages/support/CashFlowForecast'));
-const CustomReport = React.lazy(() => import('./pages/support/CustomReport'));
-const LoginFailedError = React.lazy(() => import('./pages/support/LoginFailedError'));
-const ImageUploadError = React.lazy(() => import('./pages/support/ImageUploadError'));
+const Login = lazyWithRetry(() => import('./pages/Login'));
+const DatabaseTestPage = lazyWithRetry(() => import('./pages/DatabaseTestPage'));
+const Privacy = lazyWithRetry(() => import('./pages/Privacy'));
+const TermsOfService = lazyWithRetry(() => import('./pages/TermsOfService'));
+const Contact = lazyWithRetry(() => import('./pages/Contact'));
+const LegalNotice = lazyWithRetry(() => import('./pages/LegalNotice'));
+const Signup = lazyWithRetry(() => import('./pages/Signup'));
+const Pricing = lazyWithRetry(() => import('./pages/Pricing'));
+const Support = lazyWithRetry(() => import('./pages/Support'));
+const ReceiptTips = lazyWithRetry(() => import('./pages/support/ReceiptTips'));
+const InvoiceCompliance = lazyWithRetry(() => import('./pages/support/InvoiceCompliance'));
+const AccountDeletion = lazyWithRetry(() => import('./pages/support/AccountDeletion'));
+const MultiDevice = lazyWithRetry(() => import('./pages/support/MultiDevice'));
+const AccountHelp = lazyWithRetry(() => import('./pages/support/AccountHelp'));
+const PaymentHelp = lazyWithRetry(() => import('./pages/support/PaymentHelp'));
+const FeatureHelp = lazyWithRetry(() => import('./pages/support/FeatureHelp'));
+const Troubleshooting = lazyWithRetry(() => import('./pages/support/Troubleshooting'));
+const AccountCreate = lazyWithRetry(() => import('./pages/support/AccountCreate'));
+const LoginIssues = lazyWithRetry(() => import('./pages/support/LoginIssues'));
+const SocialLogin = lazyWithRetry(() => import('./pages/support/SocialLogin'));
+const TwoFactorAuth = lazyWithRetry(() => import('./pages/support/TwoFactorAuth'));
+const ChangePassword = lazyWithRetry(() => import('./pages/support/ChangePassword'));
+const ForgotPassword = lazyWithRetry(() => import('./pages/support/ForgotPassword'));
+const LoginHistory = lazyWithRetry(() => import('./pages/support/LoginHistory'));
+const SuspiciousActivity = lazyWithRetry(() => import('./pages/support/SuspiciousActivity'));
+const ProfileEdit = lazyWithRetry(() => import('./pages/support/ProfileEdit'));
+const EmailChange = lazyWithRetry(() => import('./pages/support/EmailChange'));
+const NotificationSettings = lazyWithRetry(() => import('./pages/support/NotificationSettings'));
+const PaymentPlans = lazyWithRetry(() => import('./pages/support/PaymentPlans'));
+const FreeVsPaid = lazyWithRetry(() => import('./pages/support/FreeVsPaid'));
+const PlanUpgrade = lazyWithRetry(() => import('./pages/support/PlanUpgrade'));
+const Cancellation = lazyWithRetry(() => import('./pages/support/Cancellation'));
+const PaymentMethods = lazyWithRetry(() => import('./pages/support/PaymentMethods'));
+const UpdateCard = lazyWithRetry(() => import('./pages/support/UpdateCard'));
+const BankTransfer = lazyWithRetry(() => import('./pages/support/BankTransfer'));
+const BillingDate = lazyWithRetry(() => import('./pages/support/BillingDate'));
+const InvoiceIssuance = lazyWithRetry(() => import('./pages/support/InvoiceIssuance'));
+const ReceiptDownload = lazyWithRetry(() => import('./pages/support/ReceiptDownload'));
+const QualifiedInvoice = lazyWithRetry(() => import('./pages/support/QualifiedInvoice'));
+const BillingHistory = lazyWithRetry(() => import('./pages/support/BillingHistory'));
+const ReceiptPhotoGuide = lazyWithRetry(() => import('./pages/support/ReceiptPhotoGuide'));
+const ManualEntry = lazyWithRetry(() => import('./pages/support/ManualEntry'));
+const CsvImport = lazyWithRetry(() => import('./pages/support/CsvImport'));
+const ChatUsage = lazyWithRetry(() => import('./pages/support/ChatUsage'));
+const VoiceInputTips = lazyWithRetry(() => import('./pages/support/VoiceInputTips'));
+const LineIntegration = lazyWithRetry(() => import('./pages/support/LineIntegration'));
+const UnknownEntry = lazyWithRetry(() => import('./pages/support/UnknownEntry'));
+const TaxReturnGuide = lazyWithRetry(() => import('./pages/support/TaxReturnGuide'));
+const EtaxLinkage = lazyWithRetry(() => import('./pages/support/EtaxLinkage'));
+const InvoiceCreationGuide = lazyWithRetry(() => import('./pages/support/InvoiceCreationGuide'));
+const FormDownload = lazyWithRetry(() => import('./pages/support/FormDownload'));
+const DashboardGuide = lazyWithRetry(() => import('./pages/support/DashboardGuide'));
+const ManagementReport = lazyWithRetry(() => import('./pages/support/ManagementReport'));
+const CashFlowForecast = lazyWithRetry(() => import('./pages/support/CashFlowForecast'));
+const CustomReport = lazyWithRetry(() => import('./pages/support/CustomReport'));
+const LoginFailedError = lazyWithRetry(() => import('./pages/support/LoginFailedError'));
+const ImageUploadError = lazyWithRetry(() => import('./pages/support/ImageUploadError'));
 
-const WhiteScreen = React.lazy(() => import('./pages/support/WhiteScreen'));
-const OfflineMode = React.lazy(() => import('./pages/support/OfflineMode'));
-const SyncError = React.lazy(() => import('./pages/support/SyncError'));
+const WhiteScreen = lazyWithRetry(() => import('./pages/support/WhiteScreen'));
+const OfflineMode = lazyWithRetry(() => import('./pages/support/OfflineMode'));
+const SyncError = lazyWithRetry(() => import('./pages/support/SyncError'));
 
-const SlowPerformance = React.lazy(() => import('./pages/support/SlowPerformance'));
+const SlowPerformance = lazyWithRetry(() => import('./pages/support/SlowPerformance'));
 
-const SystemRequirements = React.lazy(() => import('./pages/support/SystemRequirements'));
-const ClearCache = React.lazy(() => import('./pages/support/ClearCache'));
-const BugReport = React.lazy(() => import('./pages/support/BugReport'));
+const SystemRequirements = lazyWithRetry(() => import('./pages/support/SystemRequirements'));
+const ClearCache = lazyWithRetry(() => import('./pages/support/ClearCache'));
+const BugReport = lazyWithRetry(() => import('./pages/support/BugReport'));
 
 // プリロード関数
 const preloadRoute = (importFunc: () => Promise<any>) => {
-  importFunc();
+  importFunc().catch(() => {});
 };
 
 // 重要なページをプリロード
@@ -131,6 +132,54 @@ const PageLoader = () => (
   </div>
 );
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; isChunkError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, isChunkError: false };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('AppErrorBoundary caught error:', error);
+    if (isChunkLoadError(error)) {
+      tryReloadForChunkError();
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-dvh flex items-center justify-center bg-background p-4">
+          <div className="bg-surface border border-border rounded-xl p-6 max-w-md w-full text-center shadow-xs space-y-3">
+            <h2 className="text-base sm:text-lg font-bold text-text-main">
+              {this.state.isChunkError
+                ? 'アプリが最新バージョンに更新されました'
+                : 'ページの表示中にエラーが発生しました'}
+            </h2>
+            <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+              再読み込みすると最新の内容が正しく表示されます。
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center justify-center h-10 px-5 bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-semibold transition-colors active:scale-[0.98]"
+            >
+              再読み込みする
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   return (
     <ThemeProvider>
@@ -138,6 +187,7 @@ function App() {
         <FiscalYearProvider>
           <BusinessTypeProvider>
             <Toaster position="top-right" />
+            <AppErrorBoundary>
             <React.Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* パブリックルート */}
@@ -435,6 +485,7 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </React.Suspense>
+            </AppErrorBoundary>
           </BusinessTypeProvider>
         </FiscalYearProvider>
       </AuthProvider>
